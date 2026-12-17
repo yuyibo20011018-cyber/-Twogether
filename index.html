@@ -183,7 +183,7 @@ dialog:not(.atlas) section>button.action,#studio .action{background:#377665;colo
 <script>
 (function(){
 const screen=document.getElementById('startScreen'),msg=document.getElementById('stageText'),bar=document.getElementById('startMeter'),retry=document.getElementById('retryLion'),hint=document.getElementById('renderState')
-window.lionSoft=location.hash!=='#normal'
+window.lionSoft=location.hash==='#soft'
 let stopped=false,ready=false
 retry.textContent=lionSoft?'以普通模式重试':'兼容模式启动'
 retry.onclick=()=>{location.hash=lionSoft?'normal':'soft';location.reload()}
@@ -4124,9 +4124,9 @@ const $=x=>document.querySelector(x),v=(...x)=>new T.Vector3(...x),scene=new T.S
 function createRenderer(){
  if(!window.lionSoft)try{
  const canvas=document.createElement('canvas')
- const context=canvas.getContext('webgl2',{alpha:true,antialias:false,preserveDrawingBuffer:false})
+ const context=canvas.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:false}) || canvas.getContext('webgl2',{alpha:true,antialias:false,preserveDrawingBuffer:false})
  if(context){
- const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:false,preserveDrawingBuffer:false})
+ const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:!!context.getContextAttributes()?.antialias,preserveDrawingBuffer:false})
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lionFail(new Error('图形加速中断，请切换兼容模式'))})
  return renderer
  }
@@ -6420,9 +6420,9 @@ await lionStep('正在读取家庭模型',54);let g=await new GLTFLoader().parse
  btn('#tools','◉',()=>{hideLabels=!hideLabels;speak(hideLabels?'隐藏互动标签':'显示互动标签',1)},'card round').title='互动标签'
  btn('#tools',icon('help'),help,'card round').title='玩法'
  $('#where').style.cursor='pointer';$('#where').onclick=()=>{};$('#where').title=''
- let pref=0;try{if(['0','1','2'].includes(localStorage.lionQuality))pref=+localStorage.lionQuality}catch{}
+ let pref=2;try{if(['0','1','2'].includes(localStorage.lionQuality))pref=+localStorage.lionQuality}catch{}
  if(social12().ties['小霖']){social12().ties['霖霖']=(social12().ties['霖霖']||0)+social12().ties['小霖'];delete social12().ties['小霖']}
- spawn20();$('#bag20').onclick=bag;$('#wallet19').onclick=town19;$('#wallet19').textContent='● '+purse.cash+'  ·  小镇';initMap16();choose(window.lionSoft?0:pref);await lionStep('正在布置客厅',76);go(1);hideLabels=true;dress19();await lionStep('正在绘制第一帧',92);miniMode10(0);bind13();run.disabled=false;$('#load').remove();speak(purse.check.Lion&&Date.now()-purse.check.Lion>=604800000?'Lion 该去北区复查啦':purse.check['来喜']&&Date.now()-purse.check['来喜']>=604800000?'来喜该去北区复查啦':'欢迎回家，点「去小区」出门散步',5);requestAnimationFrame(tick)
+ spawn20();$('#bag20').onclick=bag;$('#wallet19').onclick=town19;$('#wallet19').textContent='● '+purse.cash+'  ·  小镇';initMap16();choose(r.isWebGLRenderer?pref:0);await lionStep('正在布置客厅',76);go(1);hideLabels=true;dress19();await lionStep('正在绘制第一帧',92);miniMode10(0);bind13();run.disabled=false;$('#load').remove();speak(purse.check.Lion&&Date.now()-purse.check.Lion>=604800000?'Lion 该去北区复查啦':purse.check['来喜']&&Date.now()-purse.check['来喜']>=604800000?'来喜该去北区复查啦':'欢迎回家，点「去小区」出门散步',5);requestAnimationFrame(tick)
  setInterval(()=>{if(document.hidden||dialog.open||playing9||level>=5)return;data.time++;if(data.time%60===0){data.litter++;if(level===1)poop.visible=true}for(let k of ['water','food','mood'])data[k]=Math.max(0,data[k]-(k==='water'?3:2));stats();let n=data.water<=35?'water':data.food<=35?'food':data.litter?'litter':'play';},60000)
 }
 // V12: neighborhood geometry, encounters and local progression.
