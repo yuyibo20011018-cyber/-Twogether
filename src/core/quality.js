@@ -2,8 +2,13 @@ export function registerCoreQuality(game) {
   function resize() {
     let original = Math.min(devicePixelRatio, innerWidth < 820 ? 1.24 : 1.65);
     let ratio = Math.min(original, [.76, 1, original][game.tier], Math.sqrt([680000, 1450000, Infinity][game.tier] / (innerWidth * innerHeight)));
-    game.r.setPixelRatio(ratio);
-    game.r.setSize(innerWidth, innerHeight);
+    const key = [innerWidth, innerHeight, ratio, game.tier].join('/');
+    if (game.lastViewport !== key || game.lastRenderer !== game.r) {
+      game.r.setPixelRatio(ratio);
+      game.r.setSize(innerWidth, innerHeight);
+      game.lastViewport = key;
+      game.lastRenderer = game.r;
+    }
     game.$('#backend').textContent = (game.r.isWebGLRenderer ? 'WebGL 2' : '软件渲染') + ' · ' + game.canvas.width + ' × ' + game.canvas.height + ' · ' + game.rates[game.tier];
   }
   function choose(i) {
@@ -20,7 +25,7 @@ export function registerCoreQuality(game) {
     game.sun.shadow.needsUpdate = true;
     game.frames = 0;
     game.since = 0;
-    game.slowHD = false;
+    game.resetTiming();
     resize();
   }
   function finishBench(msg) {
@@ -31,16 +36,7 @@ export function registerCoreQuality(game) {
     game.results.textContent = msg;
   }
   function sample(time) {
-    if (!game.since) {
-      game.since = time;
-      game.frames = 0;
-    } else if (++game.frames && time - game.since >= 1000) {
-      const fpsHD = 1000 * game.frames / (time - game.since);
-      if (fpsHD < 27) game.slowHD = true;else if (fpsHD > 36) game.slowHD = false;
-      game.$('#fps').textContent = fpsHD.toFixed(1) + ' FPS';
-      game.since = time;
-      game.frames = 0;
-    }
+    game.trackFrame(time);
     if (!game.bench) return;
     if (game.bench.scene !== game.world || game.bench.wide !== game.wide11 || game.dialog.open) return finishBench('场景变化，请重新测试。');
     if (!game.bench.start) game.bench.start = time;

@@ -1,8 +1,38 @@
 export function registerCorePerformance(game) {
+  // Sample one second at a time. Require sustained pressure and slower recovery.
+  let pressure = 0, bad = 0, good = 0, previous, samples = [];
+  function resetTiming() {
+    pressure = bad = good = game.frames = game.since = 0;
+    previous = undefined;
+    samples.length = 0;
+    game.lastSunHD = -Infinity;
+  }
+  function trackFrame(time) {
+    if (previous !== undefined && time > previous) samples.push(time - previous);
+    previous = time;
+    if (game.since == null || !samples.length) game.since = time;
+    const elapsed = time - game.since;
+    if (elapsed < 1000) return;
+    const fps = samples.length * 1000 / elapsed;
+    samples.sort((a,b) => a-b);
+    const p95 = samples[Math.ceil(samples.length * .95)-1];
+    bad = fps < 54 || p95 > 26 ? bad + 1 : 0;
+    good = fps >= 58 && p95 <= 20 ? good + 1 : 0;
+    if (bad >= 2 || good >= 4) {
+      pressure = Math.max(0, Math.min(2, pressure + (bad >= 2 ? 1 : -1)));
+      bad = good = 0;
+    }
+    game.frameStats = { fps, p95, pressure, shadowMs: [32, 50, 83][pressure] };
+    const meter = game.$('#fps');
+    meter.textContent = fps.toFixed(1) + ' FPS';
+    meter.title = '95% 帧耗时 ≤ ' + p95.toFixed(1) + ' ms';
+    samples.length = 0;
+    game.since = time;
+  }
   function renderHomeHD(time) {
     if (game.r.isWebGLRenderer && game.tier > 0) {
       game.sun.shadow.autoUpdate = false;
-      if (game.lastSceneHD !== game.world || time - game.lastSunHD >= (game.slowHD ? 76 : 32) || game.sun.shadow.needsUpdate || !game.sun.shadow.map) {
+      if (game.lastSceneHD !== game.world || time - game.lastSunHD >= [32, 50, 83][pressure] || game.sun.shadow.needsUpdate || !game.sun.shadow.map) {
         game.sun.shadow.needsUpdate = true;
         game.lastSunHD = time;
         game.lastSceneHD = game.world;
@@ -11,10 +41,10 @@ export function registerCorePerformance(game) {
     game.r.render(game.scene, game.cam);
   }
   Object.assign(game, {
-    renderHomeHD
+    renderHomeHD, trackFrame, resetTiming
   });
   return function initialize() {
-    game.slowHD = false;
+    resetTiming();
     game.last = 0;
     game.nextAuto = 0;
     game.lastFloorHD = -99;
@@ -22,7 +52,7 @@ export function registerCorePerformance(game) {
     game.lastSceneHD = null;
     document.addEventListener('visibilitychange', () => {
       game.last = performance.now();
-      game.lastSunHD = -Infinity;
+      resetTiming();
     });
   };
 }

@@ -57,3 +57,19 @@ for(const [t,expected] of [[0,true],[16,false],[33,true],[50,false]]){
 }
 assert.equal(renders,4)
 console.log('Modules, model, routes, renderer fallbacks, viewport ratios and shadow scheduling passed')
+game.resetTiming()
+let at=0
+game.trackFrame(at)
+function windowOf(n){
+  for(let i=1;i<=n;i++) game.trackFrame(at+i*1000/n)
+  at+=1000
+  return game.frameStats.pressure
+}
+assert.deepEqual([40,40,30,30,60,60,60,60,60,60,60,60].map(windowOf),[0,1,1,2,2,2,2,1,1,1,1,0])
+assert.equal(game.tier,2)
+assert(Math.abs(game.frameStats.p95-1000/60)<.001)
+game.resetTiming()
+at+=60000
+game.trackFrame(at)
+assert.equal(windowOf(60),0)
+assert(game.frameStats.p95<17)

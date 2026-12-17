@@ -1,11 +1,12 @@
 export function registerCoreFrame(game) {
   function tick(time) {
+    if (document.hidden) return requestAnimationFrame(tick);
     if (game.bench && game.dialog.open) game.finishBench("请关闭弹窗后重新测试。");
     let dt = Math.min(.33, (time - game.last) / 1000);
     game.last = time;
     if (game.dialog.open || game.playing9 && game.paused9 || game.E13.paused) dt = 0;
     game.clock += dt;
-    if (game.dialog.open) return requestAnimationFrame(tick);
+    if (game.dialog.open) { game.resetTiming(); return requestAnimationFrame(tick); }
     game.advance9(dt);
     if (!game.E13.running) game.tourTick10(dt);
     let p = game.cat.position,
@@ -113,12 +114,12 @@ export function registerCoreFrame(game) {
     game.sample(time);
     game.map15();
     if (game.level < 5 && !game.mini10 && !game.hideLabels && !game.E13.running) game.labels();
-    let q = p.clone();
-    q.y += napTime ? .74 : 1.24;
-    q.project(game.cam);
     let b = game.$('#say');
     if (b.hidden !== game.clock > game.until) b.hidden = game.clock > game.until;
     if (!b.hidden) {
+      const q = p.clone();
+      q.y += napTime ? .74 : 1.24;
+      q.project(game.cam);
       b.style.left = game.T.MathUtils.clamp((q.x + 1) * innerWidth / 2, b.offsetWidth / 2 + 6, innerWidth - b.offsetWidth / 2 - 6) + 'px';
       b.style.top = Math.max(innerWidth < 661 && innerHeight > 570 ? 214 : 83, (1 - q.y) * innerHeight / 2) + 'px';
     }
