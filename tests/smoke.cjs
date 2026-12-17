@@ -123,6 +123,30 @@ Object.assign(global, {
     runtime.go(i);
     step();
     assert.equal(runtime.level, i);
+    if (i === 4) {
+      const {total,active} = runtime.regionStats;
+      assert(active > 0 && active < total);
+      const revision = runtime.regionRevision;
+      runtime.updateRegions();
+      assert.equal(runtime.regionRevision, revision);
+      const blocks = runtime.blocks;
+      runtime.wide11 = true;
+      step();
+      assert.equal(runtime.regionStats.active, total);
+      const simplified = runtime.regionStats.simplified;
+      assert(simplified > 0);
+      const overview = runtime.world.children.filter(o=>o.isInstancedMesh);
+      runtime.wide11 = false;
+      runtime.focus.set(-135,.57,-24);
+      runtime.cat.position.set(-135,.083,-24);
+      runtime.rot = 2;
+      step();
+      assert(runtime.regionStats.active < total);
+      assert(overview.some(o=>!o.parent));
+      assert.equal(runtime.regionStats.simplified,0);
+      assert.strictEqual(runtime.blocks,blocks);
+      console.log({total,active,simplified,remote:runtime.regionStats.active});
+    } else assert.equal(runtime.regionStats.total,0);
     assert(Number.isFinite(runtime.cam.position.x));
   }
   runtime.go(4);

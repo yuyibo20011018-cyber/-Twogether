@@ -104,6 +104,7 @@ export function registerCoreFrame(game) {
       game.r.render(stage.room, game.cam);
     } else {
       game.cull16();
+      if (game.level === 4) game.updateRegions();
       game.renderHomeHD(time);
     }
     if (game.firstFrame) {

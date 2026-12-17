@@ -9,6 +9,7 @@
   "actors/placement",
   "world/rooms",
   "world/geometry",
+  "world/regions",
   "world/weather",
   "world/garden",
   "world/living",

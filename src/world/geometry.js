@@ -46,7 +46,7 @@ export function registerWorldGeometry(game) {
     game.holder = p;
     return game.targets.at(-1)[0];
   }
-  function batch(g) {
+  function batch(g, regional = false) {
     const batched = new Set();
     let batches = {};
     for (let o of [...g.children]) if (o.isMesh && !o.userData.dynamic) {
@@ -55,6 +55,11 @@ export function registerWorldGeometry(game) {
       (batches[k] ??= []).push(o);
     }
     for (let ar of Object.values(batches)) if (ar.length > 1) {
+      if (regional) {
+        game.queueRegion(ar);
+        for (const o of ar) { o.parent = null; batched.add(o); }
+        continue;
+      }
       let m = new game.T.InstancedMesh(ar[0].geometry, game.cache[game.white] ??= new game.T.MeshStandardMaterial({
         color: game.white
       }), ar.length);

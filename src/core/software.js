@@ -7,7 +7,7 @@ export function registerCoreSoftware(game) {
       inst = new game.T.Matrix4(),
       color = new game.T.Color(),
       D = game.v(-.408, .816, .408);
-    let lastWorld,
+    let lastWorld, lastRevision,
       baked = new Float32Array(shadow.length),
       pixels,
       depth,
@@ -164,7 +164,8 @@ export function registerCoreSoftware(game) {
       }
       if (w > 120 && tier > 0 && game.world) {
         light = true;
-        if (lastWorld !== game.world) {
+        if (lastWorld !== game.world || lastRevision !== game.regionRevision) {
+          lastRevision = game.regionRevision;
           shadow.fill(-100);
           game.world.traverseVisible(o => {
             if (!o.isMesh) return;

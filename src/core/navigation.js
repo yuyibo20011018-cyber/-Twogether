@@ -2,6 +2,7 @@ export function registerCoreNavigation(game) {
   function go(l, x = l === 4 ? 3.55 : l === 0 ? 9.91 : l === 2 ? 5.21 : l === 3 ? .49 : -1.53, z = l === 4 ? .36 : l === 0 ? 13.4 : l === 2 ? 4.32 : l === 3 ? 3.57 : 1) {
     const parking = l === 0 && z > 10;
     game.resetTiming();
+    game.clearRegions();
     game.grid16 = null;
     game.towers16 = [];
     game.cast17 = {};
@@ -47,7 +48,7 @@ export function registerCoreNavigation(game) {
       game.living();
     } else if (l === 2) game.dining();else game.beds();
     if (l) game.lightAt(x, 3.25, z, 1.31);
-    game.batch(game.world);
+    game.batch(game.world, l === 4);
     if (game.data.tidy === game.day()) game.crumbs.forEach(o => o.visible = false);
     if (l === 4) game.hideLabels = true;
     if (l === 0 && !game.E13.running) game.hideLabels = false;
