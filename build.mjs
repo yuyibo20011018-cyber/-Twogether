@@ -1,0 +1,41 @@
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { Script } from 'node:vm'
+import { fileURLToPath } from 'node:url'
+process.chdir(fileURLToPath(new URL('.', import.meta.url)))
+const read = name => readFileSync(name, 'utf8')
+const version = JSON.parse(read('package.json')).version
+const modules = JSON.parse(read('src/modules.json'))
+const names = new Set()
+const code = modules.map(path => {
+  const source = read('src/' + path + '.js')
+  const name = source.match(/^export function (register\w+)\(game\)/)?.[1]
+  if (!name || names.has(name)) throw Error('Invalid module ' + path)
+  names.add(name)
+  return '// ' + path + '\n' + source.replace(/^export /, '')
+})
+const game = [
+  ';(() => {',
+  ...code,
+  'const game = {}',
+  'const registrations = [' + Array.from(names).join(',') + ']',
+  'const initializers = registrations.map(register => register(game))',
+  'for (const initialize of initializers) initialize?.()',
+  'game.boot11().catch(lionFail)',
+  '})();'
+].join('\n')
+const parts = {
+  version, game, css: read('src/ui/style.css'),
+  startup: read('src/startup.js'), vendor: read('vendor/lion-three.js'),
+  model: 'window.LionModel=' + JSON.stringify(read('assets/family.lz4.b64').trim()) + ';',
+  speech: 'window.LionSpeech=' + JSON.stringify(JSON.parse(read('assets/speech.json'))).replaceAll('<','\\u003c') + ';'
+}
+const page = read('src/shell.html').replace(/\{\{(\w+)\}\}/g, (_, key) => {
+  if (!Object.hasOwn(parts,key)) throw Error(key)
+  return parts[key]
+})
+const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/gi)]
+if (scripts.length !== 5) throw Error('Unexpected script count')
+for (const [,src] of scripts) new Script(src)
+mkdirSync('dist',{recursive:true})
+writeFileSync('dist/index.html', page)
+console.log('Twogether', version, modules.length, 'modules',Buffer.byteLength(page),'bytes')

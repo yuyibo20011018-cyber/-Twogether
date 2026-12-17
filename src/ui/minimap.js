@@ -1,0 +1,127 @@
+export function registerUiMinimap(game) {
+  function initMap16() {
+    let area = game.$('#district'),
+      map = game.$('#localMap'),
+      bg = '';
+    let fold = document.createElement('button');
+    fold.textContent = '收起';
+    game.$('#district footer').append(fold);
+    fold.onclick = () => {
+      area.classList.remove('large');
+      area.classList.add('folded');
+      game.$('#resize16').textContent = '放大';
+    };
+    game.$('#fold18').onclick = () => area.classList.remove('folded');
+    if (innerHeight < 510) area.classList.add('folded');
+    let rect = (x, z, w, d, c, r = .6) => '<rect x="' + (x - w / 2) + '" y="' + (z - d / 2) + '" width="' + w + '" height="' + d + '" fill="' + c + '" rx="' + r + '"/>';
+    let txt = (x, z, t, c = '#314e45', size = 3.4) => '<text x="' + x + '" y="' + z + '" font-size="' + size + '" fill="' + c + '" text-anchor="middle" stroke="#f5f5e5" stroke-width=".8" paint-order="stroke">' + t + '</text>';
+    bg += rect(-72, -26, 181, 148, '#bad2ad') + rect(11, -35, 13, 128, '#83bfcb') + rect(2.35, -10, 4.9, 60, '#d2ad81');
+    let streets = [...game.streets16, [-13, -34, -13, 19], [-39, 16, -13, 16], [-13, 0, 0, 0], [-13, -12, 0, -12], [-13, -24, 0, -24], [-13, -34, 0, -34]];
+    for (let [x, z, a, b] of streets) bg += rect((x + a) / 2, (z + b) / 2, Math.abs(x - a) + 3.25, Math.abs(z - b) + 3.25, '#f8f6e7', 1.4);
+    for (let [n, x, z] of game.homes16) bg += rect(x, z + .78, 8.6, 7, '#8d9a87') + rect(x, z, 8.6, 7, '#f2e4d4') + txt(x, z + 1.07, n, '#72685b', 2.92);
+    for (let [x, z, w, h] of [[-22, -11.5, 8, 11], [-24, -25, 12, 8], [-7, -18, 9, 8], [-7, -29, 9, 8]]) bg += rect(x, z, w, h, '#629c88') + rect(x, z, w, .37, '#fff');
+    bg += rect(-63, -30, 18, 14, '#df995e', 4) + rect(-63, -8, 19, 11, '#82b674', 4) + rect(-34, -6, 12, 10, '#eece9f') + rect(-26, 7, 19, 13, '#96ba80') + rect(-9, 6, 5, 4, '#ec9264');
+    bg += '<path d="M-22 16 V2 H-34 V-3" stroke="#fff7da" stroke-width="1.8" fill="none"/>';
+    for (let [name, x, z] of [['乐园', -63, -29], ['花园', -63, -7], ['西门', -130, -34], ['南门', -76, 21], ['球场', -20, -19], ['菜店', -8, 9], ['湖畔', 5, -4]]) bg += txt(x, z, name);
+    bg += '<circle cx="-32" cy="5" r="4.8" fill="#3585ee" stroke="white" stroke-width="1.2"/><path fill="white" d="M-35 5 L-32 2 L-29 5 H-30 V7 H-34 V5Z"/>' + txt(-33, 13, '29幢', '#15549f', 4) + txt(6, -81, '北');
+    bg += rect(-77, 24, 113, 5, '#a9aaa0') + rect(-136, -36, 5, 110, '#a9aaa0') + rect(-145, -36, 10, 20, '#f0b658') + txt(-145, -35, '幼儿园');
+    for (let [id, name, c] of game.shops17) {
+      let x = game.errands17[id][3];
+      bg += rect(x, 32, 8.9, 8, '#' + c.toString(16).padStart(6, '0')) + txt(x, 33, {
+        aid: '药房',
+        fruit: '水果',
+        parcel: '驿站',
+        bread: '面包'
+      }[id], '#214337', 3.16);
+    }
+    for (let [a, b, label] of [[-85, -90, '宠物医院'], [-66, -90, '美容院'], [-100, 33, '宠物店'], [-53, 33, '鱼铺'], [-101, 5, '霖霖家'], [6, -18, '摩天轮'], [-55, -25, '秋千']]) bg += txt(a, b, label, '#863f21', 3.06);
+    bg += '<g id="star20" style="display:none"><circle r="4.1" fill="#663d6c" stroke="white" stroke-width=".55"/><path fill="#ffd767" d="M0 -3.7 L1 -1.2 L3.6 -1.1 L1.52 .64 L2.23 3.1 L0 1.74 L-2.23 3.1 L-1.52 .64 L-3.6 -1.1 L-1 -1.2Z"/></g>';
+    bg += '<g id="lin17"><circle r="2.8" fill="#834bb5" stroke="white" stroke-width=".8"/>' + txt(0, -4, '霖霖', '#613591') + '</g>';
+    map.innerHTML = bg + '<polyline id="walk16" fill="none" stroke="#aa532c" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="2 2"/><g id="marker16"><circle r="5" fill="#f2763d" opacity=".27"/><circle r="2.65" fill="#e75b2c" stroke="white" stroke-width="1"/></g>';
+    game.$('#resize16').onclick = () => {
+      area.classList.toggle('large');
+      game.$('#resize16').textContent = area.classList.contains('large') ? '缩小' : '放大';
+    };
+    game.$('#home16').onclick = () => {
+      if (game.level > 0 && game.level < 4 && !game.E13.running && !game.playing9) {
+        area.classList.remove('large');
+        game.$('#resize16').textContent = '放大';
+        game.coast11();
+        return;
+      }
+      if (game.E13.running) return game.speak('活动进行中，结束后可自由走动');
+      area.classList.remove('large');
+      game.$('#resize16').textContent = '放大';
+      game.through15(false, false);
+    };
+    map.onclick = e => {
+      if (game.E13.running || game.playing9) return game.speak('活动进行中，结束后可自由走动');
+      let b = map.getBoundingClientRect(),
+        x = -155 + 170 * (e.clientX - b.left) / b.width,
+        z = -94 + 136 * (e.clientY - b.top) / b.height;
+      if (game.level !== 4) {
+        if (game.level === 0) return game.speak('从庭院出门后可在小区走动');
+        return game.speak('先出门，再点击地图散步');
+      }
+      area.classList.remove('large');
+      game.$('#resize16').textContent = '放大';
+      if (game.m20.guest != null && Math.hypot(x - game.places20[game.m20.guest][0], z - game.places20[game.m20.guest][1]) < 4.2) return game.guest20();
+      if (z < -86 && x > -96 && x < -58) return game.care19();
+      if (Math.hypot(x + 101, z - 7) < 5) return game.villaMenu19();
+      if (z > 26 && x < -94 && x > -106) return game.quick13('store19');
+      if (z > 26 && x > -58 && x < -48) return game.quick13('sell19');
+      if (Math.hypot(x + 55, z + 25) < 3.9) return game.quick13('swing19');
+      if (x > 0 && Math.abs(z + 18) < 4) return game.quick13('pier19');
+      if (z > 26) for (let [id] of game.shops17) if (Math.abs(x - game.errands17[id][3]) < 4.5) return game.invite17(id);
+      if (x < -138 && Math.abs(z + 36) < 11) return game.invite17('school');
+      if (game.lin17 && Math.hypot(game.lin17.position.x - x, game.lin17.position.z - z) < 4.3) return game.invite17('lin');
+      if (x > -41 && x < -17 && z > -5 && z < 14) return game.through15(false, false);
+      let point = game.sights16.find(([n, a, b]) => Math.hypot(x - a, z - b) < 5);
+      if (Math.abs(x + 63) < 9 && Math.abs(z + 30) < 7) point = game.sights16[2];
+      let building = game.homes16.find(([n, a, b]) => Math.abs(x - a) < 4.4 && Math.abs(z - b) < 3.6);
+      if (building) point = [building[0] + ' 幢', building[1], building[2] + 5.35];
+      if (point) {
+        let [n, a, b] = point;
+        game.move(a, b);
+        game.speak('去' + n);
+        return;
+      }
+      game.move(x, z);
+    };
+  }
+  function drawMap16() {
+    let area = game.$('#district');
+    const label = game.level > 0 && game.level < 4 && !game.playing9 ? '去小区' : '回庭院';
+    if (game.$('#home16').textContent !== label) game.$('#home16').textContent = label;
+    const closedHD = !!(game.mini10 || game.level >= 5 || game.E13.props?.room);
+    if (area.hidden !== closedHD) area.hidden = closedHD;
+    if (area.hidden || game.clock - game.lastMap16 < .09) return;
+    game.lastMap16 = game.clock;
+    let x = game.cat.position.x,
+      z = game.cat.position.z;
+    if (game.level === 0) {
+      x = x * .78 - 29.7376;
+      z = z * .55 + 5.2955;
+    } else if (game.level !== 4) {
+      x = -34;
+      z = -6;
+    }
+    let g20 = game.m20.guest;
+    if (game.level >= 1 && game.level <= 3 && !game.lin17 && area._fixedHD === game.level + ':' + g20) return;
+    area._fixedHD = game.level >= 1 && game.level <= 3 && !game.lin17 ? game.level + ':' + g20 : null;
+    game.$('#star20').style.display = g20 == null ? 'none' : '';
+    if (g20 != null) game.$('#star20').setAttribute('transform', 'translate(' + game.places20[g20].slice(0, 2).join(' ') + ')');
+    game.$('#lin17').style.display = game.lin17 ? '' : 'none';
+    if (game.lin17) game.$('#lin17').setAttribute('transform', 'translate(' + game.lin17.position.x + ' ' + game.lin17.position.z + ')');
+    game.$('#marker16').setAttribute('transform', 'translate(' + x + ' ' + z + ')');
+    game.$('#walk16').setAttribute('points', game.level === 4 && game.moving.length ? [[x, z], ...game.moving.filter((p, i) => i % 5 === 0), game.moving.at(-1)].map(a => a.join(',')).join(' ') : '');
+    game.$('#where16').textContent = game.level === 0 ? '庭院' : game.level !== 4 ? game.level + ' 楼' : z > 20 ? '南门街' : x < -132 ? '幼儿园' : x < -106 ? '西区' : z < -41 ? '北区' : x < -49 ? z < -18 ? '儿童乐园' : '中心花园' : x > 0 ? '湖畔' : z < -6 ? '运动区' : '南区';
+  }
+  Object.assign(game, {
+    initMap16,
+    drawMap16
+  });
+  return function initialize() {
+    game.lastMap16 = -1;
+  };
+}

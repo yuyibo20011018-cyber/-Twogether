@@ -1,0 +1,133 @@
+export function registerCoreFrame(game) {
+  function tick(time) {
+    if (game.bench && game.dialog.open) game.finishBench("请关闭弹窗后重新测试。");
+    let dt = Math.min(.33, (time - game.last) / 1000);
+    game.last = time;
+    if (game.dialog.open || game.playing9 && game.paused9 || game.E13.paused) dt = 0;
+    game.clock += dt;
+    if (game.dialog.open) return requestAnimationFrame(tick);
+    game.advance9(dt);
+    if (!game.E13.running) game.tourTick10(dt);
+    let p = game.cat.position,
+      k = game.dialog.open || game.pcKeys.open || !game.$('#planner13').hidden || game.auto10 || game.walk10 || game.playing9 ? {} : game.keys,
+      dx = +(k.d || k.arrowright || 0) - (k.a || k.arrowleft || 0),
+      dz = +(k.s || k.arrowdown || 0) - (k.w || k.arrowup || 0),
+      step = Math.min(.27, dt) * (game.level === 4 ? game.clock < game.rideUntil12 ? 13 : 8 : 5);
+    game.walk = false;
+    if (dt && !game.E13.running && (dx || dz)) {
+      step = Math.min(step, .32);
+      game.wake();
+      let a = Math.atan2(dx, dz) + game.rot,
+        x = p.x + step * Math.sin(a),
+        z = p.z + step * Math.cos(a);
+      if (game.free(x, p.z)) p.x = x;
+      if (game.free(p.x, z)) p.z = z;
+      game.cat.rotation.y = a;
+      game.walk = true;
+    } else if (dt && game.moving.length) {
+      while (game.moving.length > 1 && Math.hypot(game.moving[0][0] - p.x, game.moving[0][1] - p.z) < step) {
+        let [a, b] = game.moving.shift();
+        step -= Math.hypot(a - p.x, b - p.z);
+        p.x = a;
+        p.z = b;
+      }
+      let [x, z] = game.moving[0],
+        a = Math.atan2(x - p.x, z - p.z);
+      if (Math.hypot(x - p.x, z - p.z) <= step) {
+        p.x = x;
+        p.z = z;
+        game.moving.shift();
+      } else {
+        p.x += Math.sin(a) * step;
+        p.z += Math.cos(a) * step;
+      }
+      game.cat.rotation.y = a;
+      game.walk = true;
+      game.idle = game.clock;
+    } else if (game.done && dt) {
+      let f = game.done;
+      game.done = null;
+      game.action = '';
+      f();
+    }
+    if (game.action && game.clock > game.end && game.action !== 'play') game.wake();
+    if (!game.E13.running && !game.auto10 && !game.playing9 && game.level === 1 && !game.helpingActive() && !game.moving.length && !game.done && !game.stepNo && !game.action && !game.walk && game.clock - game.idle > 7 && game.clock > game.nextAuto && (game.data.water <= 35 || game.data.food <= 35)) {
+      game.nextAuto = game.clock + 15;
+      let water = game.data.water <= 35 && (game.data.food > 35 || game.data.water <= game.data.food);
+      game.move(-4.83, water ? -.77 : .66);
+      game.speak(water ? '口渴啦，去电视下喝水。' : '闻到猫粮的香味啦。');
+    }
+    if (game.level < 4 && !game.E13.running && !game.auto10 && !game.playing9 && !game.moving.length && !game.stepNo && !game.helpingActive() && game.clock - game.idle > 25 && !game.action && !game.dialog.open) {
+      if (game.clock - game.idle >= 300) game.nap(false);else if (Math.sin(game.clock * 1.3) > .997) {
+        let rest = game.idle;
+        game.move(p.x + game.rand() * 4 - 2, p.z + game.rand() * 4 - 2);
+        game.idle = rest;
+      }
+    }
+    let napTime = game.updateLionPose(p, dt);
+    game.familyTick(p);
+    game.companions14(dt);
+    game.activityTick13(dt);
+    game.poseTick13();
+    if (game.petObj10) {
+      game.petObj10.position.copy(p);
+      game.petObj10.rotation.y = game.cat.rotation.y;
+      game.petObj10.getObjectByName('Curl').rotation.y = .46 * Math.sin(game.clock * 5);
+      for (let i = 0; i < 4; i++) game.petObj10.getObjectByName('Shin' + i).rotation.x = game.walk ? .47 * Math.sin(game.clock * 13 + (i === 0 || i === 3 ? 0 : Math.PI)) : 0;
+    }
+    if (game.prop) {
+      game.prop.position.lerp(game.v(p.x + .97, 1.37 + .18 * Math.sin(game.clock * 3), p.z - .23), .18);
+      game.prop.rotation.y += dt * 2;
+    }
+    let active = game.level;
+    if (game.lastFloorHD !== active) {
+      game.lastFloorHD = active;
+      [...game.$('#floors').children].forEach((b, i) => b.className = i === (active === 4 ? 4 : 3 - active) ? 'on' : '');
+    }
+    game.locate();
+    const ratio = game.updateCamera(p, dt);
+    let stage = game.E13.props;
+    if (stage?.room) {
+      let h = Math.max(stage.span, stage.span * 1.08 / ratio),
+        w = h * ratio;
+      Object.assign(game.cam, {
+        left: -w / 2,
+        right: w / 2,
+        top: h / 2,
+        bottom: -h / 2
+      });
+      game.cam.position.set(2.6, 4.55, 10);
+      game.cam.lookAt(game.v(0, 1.36, 0));
+      game.cam.updateProjectionMatrix();
+      for (let sign of Object.values(game.signs17)) sign.hidden = true;
+      game.r.render(stage.room, game.cam);
+    } else {
+      game.cull16();
+      game.renderHomeHD(time);
+    }
+    if (game.firstFrame) {
+      game.firstFrame = false;
+      lionDone();
+    }
+    game.drawMap16();
+    game.sample(time);
+    game.map15();
+    if (game.level < 5 && !game.mini10 && !game.hideLabels && !game.E13.running) game.labels();
+    let q = p.clone();
+    q.y += napTime ? .74 : 1.24;
+    q.project(game.cam);
+    let b = game.$('#say');
+    if (b.hidden !== game.clock > game.until) b.hidden = game.clock > game.until;
+    if (!b.hidden) {
+      b.style.left = game.T.MathUtils.clamp((q.x + 1) * innerWidth / 2, b.offsetWidth / 2 + 6, innerWidth - b.offsetWidth / 2 - 6) + 'px';
+      b.style.top = Math.max(innerWidth < 661 && innerHeight > 570 ? 214 : 83, (1 - q.y) * innerHeight / 2) + 'px';
+    }
+    requestAnimationFrame(tick);
+  }
+  Object.assign(game, {
+    tick
+  });
+  return function initialize() {
+    game.firstFrame = true;
+  };
+}

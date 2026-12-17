@@ -1,0 +1,150 @@
+const fs = require('fs'),
+  assert = require('assert'),
+  vm = require('vm');
+const file = process.argv[2] || 'dist/index.html';
+const src = [...fs.readFileSync(file, 'utf8').matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
+for (let s of src) new Function(s);
+global.window = global.self = global;
+const crypto = require('node:crypto');
+let frame,
+  seed = 937;
+Math.random = () => (seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296;
+const NativeDate = Date;
+global.Date = class extends NativeDate {
+  constructor(...args) {
+    super(...(args.length ? args : [Date.UTC(2026, 7, 9, 4, 30)]));
+  }
+  static now() {
+    return +new Date();
+  }
+};
+let refs = {},
+  noop = () => {},
+  queue = [];
+function el() {
+  let t = {
+    style: {},
+    dataset: {},
+    children: [],
+    classList: {
+      add: noop,
+      remove: noop,
+      toggle: noop,
+      contains: () => false
+    },
+    append(...args) {
+      t.children.push(...args);
+    },
+    querySelector: get,
+    querySelectorAll: () => [],
+    textContent: '',
+    hidden: false,
+    open: false,
+    value: '',
+    getContext: k => k === '2d' ? el() : null,
+    putImageData: image => {
+      frame = Buffer.from(image.data);
+    },
+    createImageData: (w, h) => ({
+      data: new Uint8ClampedArray(w * h * 4)
+    }),
+    createRadialGradient: el,
+    createLinearGradient: el,
+    toDataURL: () => '',
+    getBoundingClientRect: () => ({
+      left: 0,
+      top: 0,
+      width: 800,
+      height: 600
+    })
+  };
+  return new Proxy(t, {
+    get: (o, k) => k in o ? o[k] : noop
+  });
+}
+function get(k) {
+  return refs[k] ??= el();
+}
+Object.assign(global, {
+  MutationObserver: el,
+  ResizeObserver: el,
+  document: {
+    createElement: el,
+    body: el(),
+    documentElement: el(),
+    querySelector: get,
+    querySelectorAll: () => [],
+    getElementById: k => get('#' + k),
+    addEventListener: noop,
+    createElementNS: el
+  },
+  localStorage: {
+    getItem: () => null,
+    setItem: noop
+  },
+  location: {
+    hash: '#soft'
+  },
+  innerWidth: 1280,
+  innerHeight: 720,
+  devicePixelRatio: 1,
+  addEventListener: noop,
+  requestAnimationFrame: f => queue.push(f),
+  cancelAnimationFrame: noop,
+  setInterval: noop,
+  Image: el,
+  matchMedia: () => ({
+    matches: false
+  })
+});
+(async () => {
+  for (let i = 0; i < 4; i++) vm.runInThisContext(src[i]);
+  global.lionStep = async () => {};
+  global.lionFail = e => {
+    throw e;
+  };
+  const runner = src[4].replace('game.boot11().catch(lionFail)', 'global.runtime=game;global.readyHD=game.boot11()');
+  vm.runInThisContext(runner);
+  await readyHD;
+  let t = 0;
+  function step() {
+    runtime.tick(t += 16);
+    assert(frame?.length > 100000);
+    return crypto.createHash('sha256').update(frame).digest('hex');
+  }
+  for (const i of [0, 1, 2]) {
+    runtime.choose(i);
+    step();
+    assert.equal(runtime.canvas.width, [820, 960, 1280][i]);
+    console.log('quality', get('#backend').textContent);
+  }
+  runtime.choose(0);
+  for (let i of [1, 2, 3, 0, 4, 1]) {
+    runtime.go(i);
+    step();
+    assert.equal(runtime.level, i);
+    assert(Number.isFinite(runtime.cam.position.x));
+  }
+  runtime.go(4);
+  runtime.startFish13();
+  assert.equal(runtime.E13.props.type, 'fish');
+  runtime.cleanProps13();
+  runtime.tennis13();
+  assert.equal(runtime.E13.props.type, 'tennis');
+  runtime.cleanProps13();
+  runtime.go(1);
+  runtime.save();
+  assert.equal(JSON.parse(localStorage.lionFamily8).name, 'Lion');
+  for (const [w, h] of [[390, 844], [844, 390]]) {
+    global.innerWidth = w;
+    global.innerHeight = h;
+    runtime.resize();
+    step();
+    assert(runtime.canvas.width > 0 && runtime.canvas.height > 0);
+  }
+  console.log('Scene changes, fishing, tennis, save and mobile layout sizes passed');
+  process.exit(0);
+})().catch(e => {
+  console.error(e.stack.slice(-900));
+  process.exit(1);
+});

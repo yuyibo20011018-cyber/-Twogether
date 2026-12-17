@@ -1,0 +1,133 @@
+export function registerCoreBoot(game) {
+  function unpackFamily(encoded) {
+    const block = atob(encoded),
+      out = new Uint8Array(2599604);
+    let i = 0,
+      j = 0;
+    function lengthOf(n) {
+      if (n === 15) {
+        let x;
+        do {
+          x = block.charCodeAt(i++);
+          n += x;
+        } while (x === 255);
+      }
+      return n;
+    }
+    while (i < block.length) {
+      const tag = block.charCodeAt(i++),
+        literal = lengthOf(tag >>> 4);
+      if (i + literal > block.length || j + literal > out.length) throw Error('模型数据残缺');
+      for (let k = 0; k < literal; k++) out[j++] = block.charCodeAt(i++);
+      if (i === block.length) break;
+      const back = block.charCodeAt(i++) + (block.charCodeAt(i++) << 8),
+        count = 4 + lengthOf(tag & 15);
+      if (!back || back > j || j + count > out.length) throw Error('模型数据异常');
+      for (let k = 0; k < count; k++) {
+        out[j] = out[j - back];
+        j++;
+      }
+    }
+    if (j !== out.length || new DataView(out.buffer).getUint32(8, true) !== j) throw Error('模型长度异常');
+    return out.buffer;
+  }
+  async function boot11() {
+    await lionStep('正在唤醒 Lion', 36);
+    let raw = unpackFamily(window.LionModel);
+    window.LionModel = null;
+    await lionStep('正在读取家庭模型', 54);
+    let g = await new game.GLTFLoader().parseAsync(raw, '');
+    game.family = g.scene;
+    game.family.traverse(o => {
+      if (o.isMesh) {
+        o.castShadow = o.receiveShadow = true;
+        if (o.name.startsWith('Blink')) game.eyes.push(o);
+        if (o.name.startsWith('Paw')) game.feet.push(o);
+      }
+    });
+    game.cat = game.family.getObjectByName('Lion');
+    game.head = game.family.getObjectByName('KittyHead');
+    game.tail = game.family.getObjectByName('Tail');
+    game.scene.add(game.cat);
+    game.people = ['Dad', 'Mom', 'Boy', 'Girl'].map(n => game.family.getObjectByName(n));
+    game.spots = [[0, 13.12, 1.07], [1, -3.83, -1.93], [1, -1.61, -.78], [2, 2.58, -2.72]];
+    game.people.forEach((o, i) => {
+      o.scale.set(game.heights[i] * (i === 0 ? .95 : i === 1 ? .935 : 1), game.heights[i], game.heights[i]);
+      game.btn('#family', game.names[i] + '<small>' + game.jobs[i] + '</small>', () => game.visit(i));
+    });
+    game.cat.scale.setScalar(game.size);
+    game.animateFamily();
+    game.stats();
+    game.$('#pet').onclick = game.settings;
+    game.$('#bag').innerHTML = game.icon('bag') + '背包';
+    game.$('#bag').onclick = game.bag;
+    game.$('#weather').onclick = game.timeMenu;
+    for (let i of [3, 2, 1, 0, 4]) game.btn('#floors', i === 4 ? '湖畔' : i ? i + 'F' : '庭院', () => i === 0 ? game.go(0, 10.11, -5.69) : game.go(i));
+    let audio = game.btn('#tools', game.icon(game.data.sound ? 'sound' : 'mute'), () => {
+      game.data.sound = !game.data.sound;
+      audio.innerHTML = game.icon(game.data.sound ? 'sound' : 'mute');
+      game.save();
+    }, 'card round');
+    audio.title = '音效';
+    game.btn('#tools', game.icon('camera'), () => {
+      if (game.zoom === 1) {
+        game.zoom = 2;
+        game.rot = 0;
+        game.tilt = 1.569;
+        game.focus.set(0, 0, 0);
+      } else {
+        game.zoom = 1;
+        game.rot = game.level === 1 ? .405 : .088;
+        game.tilt = game.level === 1 ? .57 : .95;
+      }
+    }, 'card round').title = '俯瞰 / 跟随';
+    game.btn('#tools', '◉', () => {
+      game.hideLabels = !game.hideLabels;
+      game.speak(game.hideLabels ? '隐藏互动标签' : '显示互动标签', 1);
+    }, 'card round').title = '互动标签';
+    game.btn('#tools', game.icon('help'), game.help, 'card round').title = '玩法';
+    game.$('#where').style.cursor = 'pointer';
+    game.$('#where').onclick = () => {};
+    game.$('#where').title = '';
+    let pref = 2;
+    try {
+      if (['0', '1', '2'].includes(localStorage.lionQuality)) pref = +localStorage.lionQuality;
+    } catch {}
+    if (game.social12().ties['小霖']) {
+      game.social12().ties['霖霖'] = (game.social12().ties['霖霖'] || 0) + game.social12().ties['小霖'];
+      delete game.social12().ties['小霖'];
+    }
+    game.spawn20();
+    game.$('#bag20').onclick = game.bag;
+    game.$('#wallet19').onclick = game.town19;
+    game.$('#wallet19').textContent = '● ' + game.purse.cash + '  ·  小镇';
+    game.initMap16();
+    game.choose(game.r.isWebGLRenderer ? pref : 0);
+    await lionStep('正在布置客厅', 76);
+    game.go(1);
+    game.hideLabels = true;
+    game.dress19();
+    await lionStep('正在绘制第一帧', 92);
+    game.miniMode10(0);
+    game.bind13();
+    game.run.disabled = false;
+    game.$('#load').remove();
+    game.speak(game.purse.check.Lion && Date.now() - game.purse.check.Lion >= 604800000 ? 'Lion 该去北区复查啦' : game.purse.check['来喜'] && Date.now() - game.purse.check['来喜'] >= 604800000 ? '来喜该去北区复查啦' : '欢迎回家，点「去小区」出门散步', 5);
+    requestAnimationFrame(game.tick);
+    setInterval(() => {
+      if (document.hidden || game.dialog.open || game.playing9 || game.level >= 5) return;
+      game.data.time++;
+      if (game.data.time % 60 === 0) {
+        game.data.litter++;
+        if (game.level === 1) game.poop.visible = true;
+      }
+      for (let k of ['water', 'food', 'mood']) game.data[k] = Math.max(0, game.data[k] - (k === 'water' ? 3 : 2));
+      game.stats();
+      let n = game.data.water <= 35 ? 'water' : game.data.food <= 35 ? 'food' : game.data.litter ? 'litter' : 'play';
+    }, 60000);
+  }
+  Object.assign(game, {
+    unpackFamily,
+    boot11
+  });
+}
