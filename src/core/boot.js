@@ -64,6 +64,7 @@ export function registerCoreBoot(game) {
     game.$('#bag').onclick = game.bag;
     game.$('#weather').onclick = game.timeMenu;
     for (let i of [3, 2, 1, 0, 4]) game.btn('#floors', i === 4 ? '湖畔' : i ? i + 'F' : '庭院', () => { if (game.E13.running) return game.speak("请先停止当前活动再换楼层"); if(game.level===7){game.shop7=null;game.keeper7=null;game.arm7=false} i === 0 ? game.go(0, 10.11, -5.69) : game.go(i) });
+    game.btn("#tools", "手机", game.phone16, "card round").id = "open16";
     let audio = game.btn('#tools', game.icon(game.data.sound ? 'sound' : 'mute'), () => {
       game.data.sound = !game.data.sound;
       audio.innerHTML = game.icon(game.data.sound ? 'sound' : 'mute');
@@ -165,6 +166,7 @@ export function registerCoreBoot(game) {
     if(demo==='#pets')game.enterHouse(10)
     if(demo==='#street'){game.previewWeather('雨');game.go(4,-81,27.8)}
     if(demo==='#neighbors')game.directory()
+    if(demo==="#smart16")game.phone16()
     requestAnimationFrame(game.tick);
     setInterval(() => {
       if (document.hidden || game.dialog.open || game.playing9 || game.level >= 5) return;

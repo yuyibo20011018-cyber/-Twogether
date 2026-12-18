@@ -38,6 +38,7 @@ export function registerWorldLiving(game) {
       c = water ? 0x50b5d0 : 0xee9952,
       key = water ? 'water' : 'food',
       drops = [],
+      pellets = [],
       levelDisc,
       untilFlow = -5,
       ready = true;
@@ -45,6 +46,15 @@ export function registerWorldLiving(game) {
       game.cat.rotation.y = -Math.PI / 2;
       if (water && game.stepNo === 1) game.guide(2);
       ready = false;
+      const smart = game.smart16;
+      if (water) smart?.drink();
+      else if (smart) {
+        if (!smart.state.food) {
+          untilFlow = -5;
+          return game.speak('喂食器空啦，打开手机里的智能空间补粮吧。');
+        }
+        smart.apply('food', smart.state.food - 1);
+      }
       untilFlow = game.clock + 2.45;
       game.effect(water ? '咕噜咕噜，饮水机又添满了水。' : '咔哒，喂食器补了一份猫粮。', key, 50, 'eat', 2.6);
     }
@@ -63,7 +73,7 @@ export function registerWorldLiving(game) {
       if (!water) for (let i = 0; i < 16; i++) {
         let a = i * 2.4,
           d = .27 * Math.sqrt(i / 16);
-        game.egg(i % 2 ? 0x925230 : 0xd78a50, -5.62 + Math.cos(a) * d, .371, z + Math.sin(a) * d, .098, .071, .088);
+        pellets.push(game.egg(i % 2 ? 0x925230 : 0xd78a50, -5.62 + Math.cos(a) * d, .371, z + Math.sin(a) * d, .098, .071, .088));
       }
       for (let i = 0; i < 6; i++) drops.push(game.egg(water ? 0x61d9f8 : 0xa75c2c, -5.65, .59, z, .068, water ? .108 : .061, .065));
     });
@@ -74,10 +84,14 @@ export function registerWorldLiving(game) {
       if (!nearby) ready = true;
       if (nearby && ready && !game.moving.length && !game.done && !game.action) {
         ready = false;
-        untilFlow = game.clock + 2.45;
         if (game.data[key] < 100) serve();
       }
       let pouring = untilFlow > game.clock;
+      if (!water) {
+        const left = game.smart16?.state.food ?? 5;
+        levelDisc.visible = pouring || left > 0;
+        pellets.forEach((grain, i) => grain.visible = pouring || i < left * 3.2);
+      }
       levelDisc.position.y = pouring ? .267 + .066 * (1 - (untilFlow - game.clock) / 2.45) : .333;
       drops.forEach((o, i) => {
         o.visible = pouring;
@@ -100,16 +114,19 @@ export function registerWorldLiving(game) {
     }
     for (let j = 0; j < 2; j++) game.box(j ? game.white : game.cream, -6.55, 1.29 + .13 * j, -.08, .75 + j * .16, .14, 3.77 + j * .16, .027);
     game.plant(-6.28, 0, 2.56, 1.02);
-    let enabled = true,
+    let enabled = game.smart16?.state.tv ?? true,
       image;
     game.item('电视', -6.72, 3.65, -.08, () => {
-      enabled = !enabled;
+      enabled = !(game.smart16?.state.tv ?? enabled);
+      game.smart16?.apply('tv', enabled);
       image.visible = enabled;
       game.speak(enabled ? '电视里有小鱼在游！' : '关掉电视，听听咪的呼噜声。');
     }, () => {
       game.box(0x273441, -6.75, 2.53, -.08, .173, 2.015, 3.14, .073);
       let p = game.holder;
       image = game.holder = game.group(p);
+      image.visible = enabled;
+      game.motions.push(() => image.visible = game.smart16?.state.tv ?? enabled);
       game.box(0x65bace, -6.65, 2.53, -.08, .045, 1.829, 2.953);
       for (let i = 0; i < 8; i++) game.egg(0x48877d, -6.6, 1.68 + i % 3 * .063, -1.3 + .35 * i, .045, .292 + .1 * (i % 3), .244);
       for (let i = 0; i < 3; i++) {

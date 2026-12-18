@@ -105,5 +105,10 @@
   "world/storefront",
   "world/vehicles",
   "ui/shop-cards",
-  "world/detail-tools"
+  "world/detail-tools",
+  "state/smart",
+  "actors/smart-life",
+  "world/smart-art",
+  "ui/twin",
+  "ui/phone"
 ]

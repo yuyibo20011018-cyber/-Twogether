@@ -348,3 +348,21 @@ dialog .dialogue7 h2{font:700 24px LionSerif,serif;color:#225846}
 #drive9 div{display:inline-grid;gap:4px;background:#16473ceb;padding:12px 22px;margin-top:calc(16px + env(safe-area-inset-top));border-radius:19px;box-shadow:0 4px 12px #1233}
 #drive9 footer{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));width:100%;display:flex;justify-content:center;gap:12px}
 #drive9 button{background:#fffaeb;color:#225944;padding:14px 20px;border:none;border-radius:28px;pointer-events:auto;font-weight:bold;box-shadow:0 3px #ce915c}
+
+#tools #open16{font-size:13px;background:#235949;color:#fff9df}
+#phone16{position:fixed;z-index:1001;right:12px;top:12px;width:min(362px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;background:#faf7eb;color:#234c41;padding:16px;border-radius:26px;box-shadow:0 12px 55px #14292755;font:14px/1.45 system-ui;text-align:left;box-sizing:border-box}
+#phone16 *{box-sizing:border-box;touch-action:pan-y}
+#phone16 header,#phone16 form,#phone16 nav{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#phone16 b{font-size:17px}
+#phone16 button,#phone16 select,#phone16 input{background:#e9ebdf;color:#214d42;border:none;border-radius:12px;padding:9px;font:inherit;cursor:pointer;touch-action:manipulation}
+#phone16 button[aria-pressed=true],#phone16 form button{background:#246653;color:white}
+#phone16 .climate{background:#245a4d;color:#fff7db;border-radius:17px;padding:10px 12px;margin:10px 0;white-space:nowrap;font-size:12px}
+#phone16 strong{font-size:26px;margin-right:6px}
+#phone16 nav button,#phone16 input{flex:1;min-width:0}
+#phone16 input{user-select:text;cursor:text;font-size:16px}
+#phone16 .grid16,#phone16 .pair16{display:grid;gap:6px;grid-template-columns:repeat(3,1fr);margin:10px 0}
+#phone16 .grid16 button{background:#f4deae;color:#693c1d}
+#phone16 .pair16{grid-template-columns:repeat(2,1fr)}
+#phone16 p,#phone16 h4{margin:10px 0}
+#phone16 footer{border-top:1px solid #d6d8cb;padding-top:12px;margin-top:12px}
+#phone16 small{display:block;margin-top:6px}

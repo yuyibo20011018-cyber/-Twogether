@@ -13,6 +13,7 @@ export function registerCoreFrame(game) {
     game.last = time;game.dt8=dt;
     if (game.dialog.open || game.playing9 && game.paused9 || game.E13.paused) dt = 0;
     game.clock += dt;
+    game.smart16.tick(dt);
     if (game.dialog.open) { game.resetTiming(); return requestAnimationFrame(tick); }
     if(game.marinaFrame11(dt)){game.sample(time);return requestAnimationFrame(tick)}
     game.advance9(dt);
@@ -67,10 +68,12 @@ export function registerCoreFrame(game) {
       f();
     }
     game.crossDoor();
+    game.smartLife16(dt);
+    game.smartArt16(dt);
     if (game.action && game.clock > game.end && game.action !== 'play') game.wake();
-    if (!game.E13.running && !game.auto10 && !game.playing9 && game.level === 1 && !game.helpingActive() && !game.moving.length && !game.done && !game.stepNo && !game.action && !game.walk && game.clock - game.idle > 7 && game.clock > game.nextAuto && (game.data.water <= 35 || game.data.food <= 35)) {
+    if (!game.E13.running && !game.auto10 && !game.playing9 && game.level === 1 && !game.helpingActive() && !game.moving.length && !game.done && !game.stepNo && !game.action && !game.walk && game.clock - game.idle > 7 && game.clock > game.nextAuto && (game.data.water <= 35 || (game.smart16.state.food > 0 && game.data.food <= 35))) {
       game.nextAuto = game.clock + 15;
-      let water = game.data.water <= 35 && (game.data.food > 35 || game.data.water <= game.data.food);
+      let water = game.data.water <= 35 && (game.smart16.state.food === 0 || game.data.food > 35 || game.data.water <= game.data.food);
       game.move(-4.83, water ? -.77 : .66);
       game.speak(water ? '口渴啦，去电视下喝水。' : '闻到猫粮的香味啦。');
     }

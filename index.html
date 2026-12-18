@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lion 的小家 · Twogether 1.2.0-beta.15</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lion 的小家 · Twogether 1.2.0-beta.16</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;background:#b6d7bf;color:#573827;font: bold 16px "PingFang SC","Microsoft Yahei",sans-serif;overflow:hidden}canvas{display:block;touch-action:none;cursor:pointer}button,input{font:inherit;color:inherit;border:0}button{cursor:pointer;transition:transform .18s;background:none}button:hover{transform:translateY(-3px)}button:active{transform:scale(.95)}.card,dialog,#say{background:#fff9ea;border:3px solid #fffef7;box-shadow:0 3px 0 #d6aa79,0 7px 20px #63341533;border-radius:26px}body>div,body>button{position:fixed}#pet{left:23px;top:22px;display:flex;align-items:center;gap:11px;padding:6px 18px 6px 6px;text-align:left}#pet img{width:72px;background:#ffda96;border-radius:50%}b{font-size:21px}#meters{display:flex;gap:9px;margin-top:5px}i{display:flex;align-items:center;gap:3px;font:800 14px system-ui}svg{width:23px;height:23px;vertical-align:middle}i svg{width:17px;height:17px}#where{top:23px;left:50%;transform:translateX(-50%);padding:11px 21px;border-radius:35px;white-space:nowrap}#tools{top:23px;right:24px;display:flex;gap:11px}.round{border-radius:50%;width:48px;height:48px}#floors{right:25px;top:49%;transform:translateY(-50%);display:grid;padding:6px;gap:4px;border-radius:32px}#floors button{width:50px;height:51px;border-radius:24px;font-size:17px}.on,.action{background:#ed8647;color:white;box-shadow:inset 0 -3px #d36836}#dock{bottom:25px;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center}#family{display:flex;padding:5px 14px 7px;gap:10px;border-radius:36px}#family button,#bag{font-size:14px}#family img{display:block;width:58px;border-radius:50%;margin:-13px 0 4px;border:3px solid #fffbef;box-shadow:0 2px 3px #683e1726}#bag{width:76px;height:76px;border-radius:30px}#bag svg{width:33px;height:33px;display:block;margin:auto auto 4px;color:#aa5a2f;fill:#ffc879}
 #say{pointer-events:none;transform:translate(-50%,-100%);padding:10px 18px;border:2px solid #efb072;color:#995429;white-space:nowrap;font-size:15px}#say:after{content:'';position:absolute;bottom:-7px;left:calc(50% - 6px);width:11px;height:11px;background:#fff9ea;border:solid #efb072;border-width:0 2px 2px 0;transform:rotate(45deg)}#hint{left:24px;bottom:29px;font-size:14px;color:white;text-shadow:0 1px 4px #65391b;background:#542c1855;padding:9px 14px;border-radius:18px}
@@ -349,6 +349,24 @@ dialog .dialogue7 h2{font:700 24px LionSerif,serif;color:#225846}
 #drive9 div{display:inline-grid;gap:4px;background:#16473ceb;padding:12px 22px;margin-top:calc(16px + env(safe-area-inset-top));border-radius:19px;box-shadow:0 4px 12px #1233}
 #drive9 footer{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));width:100%;display:flex;justify-content:center;gap:12px}
 #drive9 button{background:#fffaeb;color:#225944;padding:14px 20px;border:none;border-radius:28px;pointer-events:auto;font-weight:bold;box-shadow:0 3px #ce915c}
+
+#tools #open16{font-size:13px;background:#235949;color:#fff9df}
+#phone16{position:fixed;z-index:1001;right:12px;top:12px;width:min(362px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;background:#faf7eb;color:#234c41;padding:16px;border-radius:26px;box-shadow:0 12px 55px #14292755;font:14px/1.45 system-ui;text-align:left;box-sizing:border-box}
+#phone16 *{box-sizing:border-box;touch-action:pan-y}
+#phone16 header,#phone16 form,#phone16 nav{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#phone16 b{font-size:17px}
+#phone16 button,#phone16 select,#phone16 input{background:#e9ebdf;color:#214d42;border:none;border-radius:12px;padding:9px;font:inherit;cursor:pointer;touch-action:manipulation}
+#phone16 button[aria-pressed=true],#phone16 form button{background:#246653;color:white}
+#phone16 .climate{background:#245a4d;color:#fff7db;border-radius:17px;padding:10px 12px;margin:10px 0;white-space:nowrap;font-size:12px}
+#phone16 strong{font-size:26px;margin-right:6px}
+#phone16 nav button,#phone16 input{flex:1;min-width:0}
+#phone16 input{user-select:text;cursor:text;font-size:16px}
+#phone16 .grid16,#phone16 .pair16{display:grid;gap:6px;grid-template-columns:repeat(3,1fr);margin:10px 0}
+#phone16 .grid16 button{background:#f4deae;color:#693c1d}
+#phone16 .pair16{grid-template-columns:repeat(2,1fr)}
+#phone16 p,#phone16 h4{margin:10px 0}
+#phone16 footer{border-top:1px solid #d6d8cb;padding-top:12px;margin-top:12px}
+#phone16 small{display:block;margin-top:6px}
 /* Noto Serif CJK SC subset, © 2017-2024 Adobe (http://www.adobe.com/).
 License: SIL-1.1
  -----------------------------------------------------------
@@ -11329,6 +11347,8 @@ function registerStateSave(game) {
         return true;
       } catch { return false; }
     };
+    game.smart16.restore(game.data.smart16);
+    game.data.smart16 = game.smart16.state;
   };
 }
 
@@ -14068,6 +14088,7 @@ function registerWorldLiving(game) {
       c = water ? 0x50b5d0 : 0xee9952,
       key = water ? 'water' : 'food',
       drops = [],
+      pellets = [],
       levelDisc,
       untilFlow = -5,
       ready = true;
@@ -14075,6 +14096,15 @@ function registerWorldLiving(game) {
       game.cat.rotation.y = -Math.PI / 2;
       if (water && game.stepNo === 1) game.guide(2);
       ready = false;
+      const smart = game.smart16;
+      if (water) smart?.drink();
+      else if (smart) {
+        if (!smart.state.food) {
+          untilFlow = -5;
+          return game.speak('喂食器空啦，打开手机里的智能空间补粮吧。');
+        }
+        smart.apply('food', smart.state.food - 1);
+      }
       untilFlow = game.clock + 2.45;
       game.effect(water ? '咕噜咕噜，饮水机又添满了水。' : '咔哒，喂食器补了一份猫粮。', key, 50, 'eat', 2.6);
     }
@@ -14093,7 +14123,7 @@ function registerWorldLiving(game) {
       if (!water) for (let i = 0; i < 16; i++) {
         let a = i * 2.4,
           d = .27 * Math.sqrt(i / 16);
-        game.egg(i % 2 ? 0x925230 : 0xd78a50, -5.62 + Math.cos(a) * d, .371, z + Math.sin(a) * d, .098, .071, .088);
+        pellets.push(game.egg(i % 2 ? 0x925230 : 0xd78a50, -5.62 + Math.cos(a) * d, .371, z + Math.sin(a) * d, .098, .071, .088));
       }
       for (let i = 0; i < 6; i++) drops.push(game.egg(water ? 0x61d9f8 : 0xa75c2c, -5.65, .59, z, .068, water ? .108 : .061, .065));
     });
@@ -14104,10 +14134,14 @@ function registerWorldLiving(game) {
       if (!nearby) ready = true;
       if (nearby && ready && !game.moving.length && !game.done && !game.action) {
         ready = false;
-        untilFlow = game.clock + 2.45;
         if (game.data[key] < 100) serve();
       }
       let pouring = untilFlow > game.clock;
+      if (!water) {
+        const left = game.smart16?.state.food ?? 5;
+        levelDisc.visible = pouring || left > 0;
+        pellets.forEach((grain, i) => grain.visible = pouring || i < left * 3.2);
+      }
       levelDisc.position.y = pouring ? .267 + .066 * (1 - (untilFlow - game.clock) / 2.45) : .333;
       drops.forEach((o, i) => {
         o.visible = pouring;
@@ -14130,16 +14164,19 @@ function registerWorldLiving(game) {
     }
     for (let j = 0; j < 2; j++) game.box(j ? game.white : game.cream, -6.55, 1.29 + .13 * j, -.08, .75 + j * .16, .14, 3.77 + j * .16, .027);
     game.plant(-6.28, 0, 2.56, 1.02);
-    let enabled = true,
+    let enabled = game.smart16?.state.tv ?? true,
       image;
     game.item('电视', -6.72, 3.65, -.08, () => {
-      enabled = !enabled;
+      enabled = !(game.smart16?.state.tv ?? enabled);
+      game.smart16?.apply('tv', enabled);
       image.visible = enabled;
       game.speak(enabled ? '电视里有小鱼在游！' : '关掉电视，听听咪的呼噜声。');
     }, () => {
       game.box(0x273441, -6.75, 2.53, -.08, .173, 2.015, 3.14, .073);
       let p = game.holder;
       image = game.holder = game.group(p);
+      image.visible = enabled;
+      game.motions.push(() => image.visible = game.smart16?.state.tv ?? enabled);
       game.box(0x65bace, -6.65, 2.53, -.08, .045, 1.829, 2.953);
       for (let i = 0; i < 8; i++) game.egg(0x48877d, -6.6, 1.68 + i % 3 * .063, -1.3 + .35 * i, .045, .292 + .1 * (i % 3), .244);
       for (let i = 0; i < 3; i++) {
@@ -16817,6 +16854,7 @@ function registerCoreFrame(game) {
     game.last = time;game.dt8=dt;
     if (game.dialog.open || game.playing9 && game.paused9 || game.E13.paused) dt = 0;
     game.clock += dt;
+    game.smart16.tick(dt);
     if (game.dialog.open) { game.resetTiming(); return requestAnimationFrame(tick); }
     if(game.marinaFrame11(dt)){game.sample(time);return requestAnimationFrame(tick)}
     game.advance9(dt);
@@ -16871,10 +16909,12 @@ function registerCoreFrame(game) {
       f();
     }
     game.crossDoor();
+    game.smartLife16(dt);
+    game.smartArt16(dt);
     if (game.action && game.clock > game.end && game.action !== 'play') game.wake();
-    if (!game.E13.running && !game.auto10 && !game.playing9 && game.level === 1 && !game.helpingActive() && !game.moving.length && !game.done && !game.stepNo && !game.action && !game.walk && game.clock - game.idle > 7 && game.clock > game.nextAuto && (game.data.water <= 35 || game.data.food <= 35)) {
+    if (!game.E13.running && !game.auto10 && !game.playing9 && game.level === 1 && !game.helpingActive() && !game.moving.length && !game.done && !game.stepNo && !game.action && !game.walk && game.clock - game.idle > 7 && game.clock > game.nextAuto && (game.data.water <= 35 || (game.smart16.state.food > 0 && game.data.food <= 35))) {
       game.nextAuto = game.clock + 15;
-      let water = game.data.water <= 35 && (game.data.food > 35 || game.data.water <= game.data.food);
+      let water = game.data.water <= 35 && (game.smart16.state.food === 0 || game.data.food > 35 || game.data.water <= game.data.food);
       game.move(-4.83, water ? -.77 : .66);
       game.speak(water ? '口渴啦，去电视下喝水。' : '闻到猫粮的香味啦。');
     }
@@ -17192,6 +17232,7 @@ function registerCoreBoot(game) {
     game.$('#bag').onclick = game.bag;
     game.$('#weather').onclick = game.timeMenu;
     for (let i of [3, 2, 1, 0, 4]) game.btn('#floors', i === 4 ? '湖畔' : i ? i + 'F' : '庭院', () => { if (game.E13.running) return game.speak("请先停止当前活动再换楼层"); if(game.level===7){game.shop7=null;game.keeper7=null;game.arm7=false} i === 0 ? game.go(0, 10.11, -5.69) : game.go(i) });
+    game.btn("#tools", "手机", game.phone16, "card round").id = "open16";
     let audio = game.btn('#tools', game.icon(game.data.sound ? 'sound' : 'mute'), () => {
       game.data.sound = !game.data.sound;
       audio.innerHTML = game.icon(game.data.sound ? 'sound' : 'mute');
@@ -17293,6 +17334,7 @@ function registerCoreBoot(game) {
     if(demo==='#pets')game.enterHouse(10)
     if(demo==='#street'){game.previewWeather('雨');game.go(4,-81,27.8)}
     if(demo==='#neighbors')game.directory()
+    if(demo==="#smart16")game.phone16()
     requestAnimationFrame(game.tick);
     setInterval(() => {
       if (document.hidden || game.dialog.open || game.playing9 || game.level >= 5) return;
@@ -25178,8 +25220,461 @@ function registerDetailTools(game) {
   });
 }
 
+// state/smart
+function registerSmart(game) {
+  const devices = {light:false, hall:false, dining:false, tv:false, ac:false, curtain:true, temp:25, food:5}
+  const scenes = {
+    morning:{curtain:true, light:false, hall:false, dining:true, tv:false},
+    away:{curtain:false, light:false, hall:false, dining:false, tv:false, ac:false},
+    home:{curtain:true, light:true, hall:true, dining:false, tv:false},
+    movie:{curtain:false, light:false, hall:false, dining:false, tv:true},
+    dinner:{dining:true, hall:true, light:false, tv:false},
+    sleep:{curtain:false, light:false, hall:false, dining:false, tv:false}
+  }
+  const state = {}
+  const triggers = ['morning','evening','hot','arrival']
+  const clamp = (n,min,max) => Math.max(min,Math.min(n,max))
+  const valid = (n,min,max,fallback) => Number.isFinite(n) ? clamp(n,min,max) : fallback
+  const round = n => Math.round(n*100)/100
+  function normalized(key,value) {
+    if (typeof key !== 'string' || !Object.hasOwn(devices,key)) return
+    if (typeof devices[key] === 'boolean') return typeof value === 'boolean' ? value : undefined
+    if (Number.isFinite(value)) return Math.round(key === 'food' ? clamp(value,0,5) : clamp(value,16,30))
+  }
+  function bill(day,kwh,water) {
+    return {day, kwh:round(kwh), water:round(water), cost:round(.6*kwh+.004*water)}
+  }
+  function restore(data) {
+    const raw = data && typeof data === 'object' ? data : {}
+    for (const key of Object.keys(devices)) state[key] = normalized(key,raw[key]) ?? devices[key]
+    state.rules = Array.isArray(raw.rules) ? raw.rules.slice(0,24).flatMap(rule => {
+      if (!triggers.includes(rule?.when)) return []
+      const value = normalized(rule.key,rule.value)
+      return value === undefined ? [] : [{when:rule.when,key:rule.key,value}]
+    }) : [{when:'arrival',key:'hall',value:true}]
+    state.history = Array.isArray(raw.history) ? raw.history.slice(-7).filter(row =>
+      Number.isSafeInteger(row?.day) && row.day>0 && Number.isFinite(row.kwh) && Number.isFinite(row.water)
+    ).map(row=>bill(row.day,clamp(row.kwh,0,500),clamp(row.water,0,5000))) : []
+    state.day = Math.floor(valid(raw.day,1,1e9,1))
+    state.elapsed = valid(raw.elapsed,0,287.999999,0)
+    state.kwh = valid(raw.kwh,0,500,0)
+    state.water = valid(raw.water,0,5000,0)
+    state.room = valid(raw.room,10,42,25)
+    state.hot = state.room>=28 || (state.room>27 && raw.hot===true)
+    state.minute = valid(raw.minute,0,1439,null)
+    return state
+  }
+  function apply(key,value) {
+    const next = normalized(key,value)
+    if (next === undefined) return false
+    state[key] = next
+    game.save?.()
+    return true
+  }
+  function scene(id) {
+    if (typeof id !== 'string' || !Object.hasOwn(scenes,id)) return false
+    Object.assign(state,scenes[id])
+    game.save?.()
+    return true
+  }
+  function event(when) {
+    if (!triggers.includes(when)) return false
+    let matched = false
+    for (const rule of state.rules) {
+      if (rule?.when !== when) continue
+      const value = normalized(rule.key,rule.value)
+      if (value === undefined) continue
+      state[rule.key] = value
+      matched = true
+    }
+    if (matched) game.save?.()
+    return matched
+  }
+  function daylight() {
+    const sky = game.weatherKind?.() ?? '晴'
+    return ([.42,1,.26,0][game.phase] ?? 1) * (sky==='晴'?1:sky==='多云'?.64:.29)
+  }
+  function metrics() {
+    const sun = daylight()
+    const wet = /雨|雪|雾/.test(game.weatherKind?.())
+    return {
+      temp:Math.round(state.room*10)/10,
+      humidity:Math.round(53 + (wet?18:0) - (state.ac?9:0) - sun*5),
+      aqi:Math.round((wet?42:31) + (state.dining?5:0) + (state.ac?3:0)),
+      lux:Math.round(sun*(state.curtain?730:42)+state.light*240+state.hall*35+state.tv*22+state.dining*58+3),
+      ...bill(state.day,state.kwh,state.water)
+    }
+  }
+  // A utility day counts 288 active seconds, matching the accelerated family clock.
+  // Moving the schedule by hand can trigger rules but cannot generate extra bills.
+  function tick(dt) {
+    if (!Number.isFinite(dt) || dt<=0) return
+    const minute = game.nowMin?.()
+    if (Number.isFinite(minute) && minute !== state.minute) {
+      const previous = state.minute
+      state.minute = minute
+      if (previous != null) {
+        if (minute>=300 && minute<1020 && (previous<300 || previous>=1020)) event('morning')
+        if (minute>=1020 && previous<1020) event('evening')
+      }
+    }
+    let left = Math.min(dt,288*8)
+    const ambient = ([21,28,22,15][game.season] ?? 23) + daylight()*(state.curtain?4:1)
+    while (left>0) {
+      const step = Math.min(left,288-state.elapsed,5)
+      const demand = state.ac ? clamp(Math.abs(state.temp-state.room)/5,0,1) : 0
+      const watts = 75+state.light*32+state.hall*9+state.dining*22+state.tv*110+state.ac*(180+980*demand)
+      state.kwh += watts*step/12000
+      state.water += step*240/288
+      state.room += ((state.ac?state.temp:ambient)-state.room) * -Math.expm1(-step/(state.ac?12:55))
+      state.elapsed += step
+      left -= step
+      if (state.elapsed>=288) {
+        state.history.push(bill(state.day++,state.kwh,state.water))
+        if (state.history.length>7) state.history.shift()
+        state.elapsed = state.kwh = state.water = 0
+        game.save?.()
+      }
+      if (state.room>=28 && !state.hot) {
+        state.hot = true
+        event('hot')
+      } else if (state.room<=27) state.hot = false
+    }
+  }
+  function drink() {
+    state.water += .05
+    game.save?.()
+  }
+  restore()
+  game.smart16 = {state,apply,scene,event,metrics,restore,tick,drink}
+}
+
+// actors/smart-life
+function registerSmartLife(game) {
+  let nextCheck = 0, atDoor = false, greeted = false, nextRequest = 0, nextCold = 0, nextSun = 0;
+
+  // A new keyboard or pointer command calls wake(), cancelling both the route and its callback.
+  function approach(x, z, valid, finish) {
+    game.move(x, z, () => {
+      const p = game.cat.position;
+      if (Math.hypot(p.x - x, p.z - z) < .62 && valid() && !busy()) finish();
+    });
+  }
+
+  function busy() {
+    return game.E13.running || game.E13.paused || game.auto10 || game.walk10 ||
+      game.playing9 || game.dining10 || game.dialog.open || game.pcKeys.open ||
+      !game.$('#planner13').hidden || game.stepNo || game.helpingActive() || game.bench;
+  }
+
+  function seek(i, greeting) {
+    const [floor, x, z] = game.spots[i];
+    const p = game.cat.position;
+    const facing = Math.atan2(p.x - x, p.z - z);
+    for (const turn of [0, .8, -.8, 1.6, -1.6, 3.14]) {
+      const u = x + Math.sin(facing + turn) * 1.12, v = z + Math.cos(facing + turn) * 1.12;
+      if (!game.free(u, v)) continue;
+      approach(u, v, () => game.level === floor && game.spots[i][1] === x &&
+        game.spots[i][2] === z && (greeting ? atDoor : game.smart16.state.food === 0), () => {
+        game.cat.rotation.y = Math.atan2(x - p.x, z - p.z);
+        game.action = 'hop';
+        game.end = game.clock + .68;
+        game.speak(greeting ? '姐姐蹲下来，把手伸到 Lion 鼻尖。「今天也听出我的脚步啦？」' :
+          game.names[i] + '，跟我来。小橙盒今天没响。去手机里添点粮吧。', 5);
+      });
+      return true;
+    }
+    return false;
+  }
+
+  game.smartLife16 = function smartLife16(dt) {
+    if (!(dt > 0) || game.clock < nextCheck) return;
+    nextCheck = game.clock + .4;
+    const smart = game.smart16, s = smart.state;
+    // The existing schedule places sister at the entrance from 18:20 until dinner.
+    const minute = game.nowMin(), arriving = minute >= 1100 && minute < 1110;
+    if (arriving && !atDoor) {
+      smart.event('arrival');
+      greeted = false;
+    }
+    atDoor = arriving;
+    if (game.level > 1 || game.moving.length || game.done || game.action || game.walk ||
+        game.until > game.clock || game.clock - game.idle < 2.2 || busy()) return;
+    if (game.level === 0) {
+      if (atDoor && !greeted && game.activeJobs[3][0] === 1100) greeted = seek(3, true);
+      return;
+    }
+    if (game.data.water <= 35 || game.clock - game.idle < 6) return;
+    if (s.food === 0) {
+      if (game.clock < nextRequest) return;
+      nextRequest = game.clock + 60;
+      for (const i of [3, 1, 2, 0]) {
+        if (game.spots[i][0] === 1 && seek(i, false)) return;
+      }
+      game.speak('Lion 扒了扒空空的喂食器。打开手机，给他添点粮吧。');
+      return;
+    }
+    if (game.data.food <= 35 || game.clock - game.idle < 10) return;
+    const cold = () => smart.state.ac && smart.metrics().temp <= 20;
+    const sunny = () => smart.state.curtain && !game.night && smart.metrics().lux >= 300;
+    if (cold()) {
+      if (game.clock < nextCold) return;
+      nextCold = game.clock + 120;
+      approach(-4.46, 3.56, cold, () => {
+        game.nap(true);
+        game.speak('空调吹得耳朵凉凉的。Lion 把鼻尖藏进了尾巴里。');
+      });
+    } else if (sunny()) {
+      if (game.clock < nextSun) return;
+      nextSun = game.clock + 120;
+      approach(-8.65, -6.67, sunny, () => {
+        game.nap(false);
+        game.speak('阳光房里，Lion 翻了个身。另一边也要晒暖。');
+      });
+    }
+  };
+}
+
+// world/smart-art
+function registerSmartArt(game) {
+  // Each visit rebuilds the world. Keep model references local to that visit.
+  const visits = new WeakMap();
+  function lamp(key, x, y, z) {
+    const shade = game.mesh(game.cone, 0xbd9063, x, y, z, .83, .42, .83);
+    const unlit = shade.material;
+    shade.userData.dynamic = true;
+    game.cyl(0x704124, x, y + .35, z, .049, .37);
+    game.cyl(0x88533b, x, y + .54, z, .28, .06);
+    game.cyl(0x996539, x, y - .21, z, .84, .034);
+    const bulb = game.egg(0xffeb9b, x, y - .2, z, .42, .29, .42);
+    bulb.userData.dynamic = true;
+    bulb.material = game.glow20;
+    // The entrance has an existing night lamp. Share both renderer handles.
+    const hall = key === 'hall';
+    let soft = hall && game.lamps.find(a => a[0] === 9.97 && a[2] === 6.97);
+    let point = soft && game.world.children.find(a => a.isPointLight && a.position.x === 9.97 && a.position.z === 6.97);
+    if (!soft) {
+      soft = [x, y - .3, z, 1];
+      game.lamps.push(soft);
+    }
+    if (!point) {
+      point = new game.T.PointLight(0xffc067, 0, 7.5, 1.75);
+      point.position.set(x, y - .34, z);
+      game.holder.add(point);
+    }
+    return s => {
+      bulb.visible = s[key];
+      shade.material = s[key] ? game.glow20 : unlit;
+      point.intensity = s[key] ? (game.night ? 12 : 7) : 0;
+      soft[3] = s[key] ? 1.27 : 0;
+    };
+  }
+  function living(s) {
+    // Draw from both sides of the existing north window behind the flower pots.
+    const rail = game.holder;
+    const curtains = [-1, 1].map(side => {
+      const panel = game.holder = game.group(rail);
+      panel.position.set(-2.03 + side * 2.19, 0, -4.464);
+      for (let i = 0; i < 12; i++) {
+        const x = -side * (i + .5) * .183;
+        game.box(i % 2 ? 0xe99d62 : 0xf5bc78, x, 2.28, i % 2 * .034, .185, 2.72, .06);
+        game.box(0xffdfaa, x, 1.12, .06, .185, .09, .021);
+      }
+      game.batch(panel);
+      game.holder = rail;
+      return panel;
+    });
+    game.box(0xfffbec, -6.69, 3.87, -.08, .43, .56, 2.15, .09);
+    game.box(0x5a7374, -6.471, 3.72, -.08, .02, .085, 1.87);
+    const vane = game.box(0xc0e4de, -6.431, 3.72, -.08, .086, .09, 1.9);
+    vane.userData.dynamic = true;
+    const air = game.holder = game.group(rail);
+    game.box(0x1fcaaa, -6.463, 3.945, .696, .04, .061, .162);
+    const gusts = [-1, 0, 1].map(i => game.egg(0x9fe6eb, -6.1, 3.48, -.08 + i * .5, .41, .043, .08, -.4));
+    game.holder = rail;
+    let width = s.curtain ? .12 : 1;
+    return (state, dt) => {
+      const target = state.curtain ? .12 : 1;
+      width += Math.max(-dt, Math.min(dt, target - width));
+      for (const c of curtains) c.scale.x = width;
+      air.visible = state.ac;
+      vane.rotation.z = state.ac ? -.68 : 0;
+      if (air.visible) gusts.forEach((o, i) => {
+        const t = (game.clock * .94 + i * .29) % 1;
+        o.position.set(-6.26 + t, 3.62 - t * .54, o.position.z);
+        o.scale.x = .48 * Math.sin(Math.PI * t);
+      });
+    };
+  }
+  game.smartArt16 = (dt = 0) => {
+    const s = game.smart16?.state;
+    if (!s || !game.world || game.level < 0 || game.level > 2) return;
+    let effects = visits.get(game.world);
+    if (!effects) {
+      const original = game.holder;
+      game.holder = game.group(game.world);
+      try {
+        if (game.level === 0) effects = [lamp('hall', 11.34, 2.62, 6.04)];
+        if (game.level === 1) effects = [lamp('light', -2.92, 3.64, .3), living(s)];
+        if (game.level === 2) effects = [lamp('dining', -3.29, 3.7, -1.73)];
+        game.batch(game.holder);
+        visits.set(game.world, effects);
+      } finally {
+        game.holder = original;
+      }
+    }
+    for (const effect of effects) effect(s, dt);
+  };
+}
+
+// ui/twin
+function registerTwin(game) {
+  // Reuse the game's own floor boundaries, including the separate entry courtyard.
+  const palette = ['#f7e6cc','#f3decd','#f9edcf','#e6dfcf','#dcead8','#f7dbce','#dbece9','#e4e6e3']
+  const floors = ['庭院','一楼','二楼','三楼']
+  const pine = '#23564b', amber = '#b35a29'
+  const short = {爸妈洗手间:'卫浴',爸妈衣帽间:'衣帽',小波房间:'小波房',圆桌餐厅:'餐厅',洗烘区:'洗烘',活动区:'活动',进客厅:'门'}
+  game.twin16 = () => {
+    const s = game.smart16.state
+    const devices = [
+      [['玄关灯',s.hall,9.97,6.97]],
+      [['客厅灯',s.light,-2.3,2.4],['窗帘',s.curtain,-2.03,-4.4],['空调',s.ac,-6.7,-.08,s.ac?s.temp+'°':'关'],['电视',s.tv,-6.72,-.08],['喂食器',s.food>0,-5.7,.66,s.food+'/5']],
+      [['餐灯',s.dining,-3.29,-1.73]], []
+    ]
+    const cat = game.cat?.position
+    const residents = ['爸爸','妈妈','小波','姐姐'].map((name,i)=>[name,...(game.spots[i] || [])])
+    if(cat) residents.unshift(['Lion',game.level,cat.x,cat.z])
+    const outside = residents.filter(([,f])=>f<0 || f>3).map(([name])=>name)
+    const cards = [1,2,3,0].map(f=>{
+      const [x0,z0,w,h]=game.layouts[f]
+      const X=x=>10+158*(x-x0)/w, Y=z=>10+160*(z-z0)/h
+      const labels=[], rooms=game.plans[f]
+      const people=residents.filter(([,floor,x,z])=>floor===f&&Number.isFinite(x)&&Number.isFinite(z))
+      const tiles=rooms.map(([room,x,z,a,b,,,c])=>{
+        let name=short[room]||room
+        const dx=X(x+a)-X(x),dy=Y(z+b)-Y(z)
+        const vertical=dx<dy && dx<name.length*11
+        const size=Math.min(11,(vertical?dy:dx)/name.length-1)
+        const lit=(room==='客厅'&&s.light)||(room==='圆桌餐厅'&&s.dining)||(room==='玄关'&&s.hall)
+        labels.push(`<text x="${X(x+a/2)}" y="${Y(z+b/2)}" font-size="${size}" ${vertical?'writing-mode="vertical-rl"':''}>${name}</text>`)
+        return `<rect x="${X(x)+.7}" y="${Y(z)+.7}" width="${dx-1.4}" height="${dy-1.4}" rx="3" fill="${lit?'#ffe39b':palette[c]}" stroke="${lit?'#eab24f':'#c5d3c6'}" stroke-width=".8"/>`
+      })
+      // Devices sharing the west TV wall have one common locator.
+      const pins=devices[f].map(([name,on,x,z],i)=>{
+        if(name==='电视'||name==='喂食器')return ''
+        if(name==='空调')on=on||s.tv||s.food>0
+        return `<circle cx="${X(x)}" cy="${Y(z)}" r="4.3" fill="${on?amber:'#96a6a2'}" stroke="#fff" stroke-width="1.5"/>`
+      })
+      const dots=people.map(([name,,x,z])=>`<circle cx="${X(x)}" cy="${Y(z)}" r="${name==='Lion'?6:4.6}" fill="${name==='Lion'?'#fff':pine}" stroke="${name==='Lion'?pine:'#fff'}" stroke-width="2"><title>${name}</title></circle>`).reverse()
+      const list = people.map(([name,,x,z])=>{
+        const room=rooms.find(([,a,b,u,v])=>x>=a&&x<a+u&&z>=b&&z<b+v)?.[0]
+        return `<div style="color:${pine};font-weight:600">${name==='Lion'?'◎':'●'} ${name}　${short[room]||room||'门边'}</div>`
+      }).join('')
+      const rows=devices[f].map(([name,on,,,status])=>`<div style="display:flex;justify-content:space-between;color:${on?amber:'#687a74'}"><span>● ${name}</span><span>${status??(on?'开':'关')}</span></div>`).join('')
+      return `<div style="display:grid;grid-template-columns:58% 1fr;align-items:center;border:1px solid #e2e5d8;border-radius:16px;background:#fffdf6;padding:6px 10px 6px 0;gap:3px">
+        <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${floors[f]}平面示意" viewBox="0 0 178 180" style="display:block;width:100%;height:auto;max-width:220px" fill="${pine}" text-anchor="middle" dominant-baseline="central">${[...tiles,...labels,...pins,...dots].join('')}</svg>
+        <div><div style="font-size:15px;font-weight:750;margin-bottom:3px">${floors[f]}</div>${list||'无人'}${rows?'<div style="border-top:1px solid #e4e9df;margin:5px 0"></div>'+rows:''}</div></div>`
+    })
+    return `<div style="display:grid;gap:8px;color:${pine};font-size:12px;line-height:1.55;text-align:left">
+      <div>北 ↑　◎ Lion　● 家人　<span style="color:${amber}">● 设备组</span></div>
+      ${outside.length?'<div>在外　'+outside.join('、')+'</div>':''}
+      ${cards.join('')}
+      <div style="color:#647970">空调、电视和喂食器共用客厅西墙定位点。家人在其他楼层时按日程显示。</div></div>`
+  }
+}
+
+// ui/phone
+function registerPhone(game) {
+  const scenes={morning:'早安',away:'离家',home:'回家',movie:'观影',dinner:'晚餐',sleep:'睡眠'}
+  const labels={light:'客厅灯',hall:'玄关灯',dining:'餐厅灯',tv:'电视',ac:'空调',curtain:'窗帘'}
+  const times={arrival:'姐姐回家',morning:'清晨 05:00',evening:'傍晚 17:00',hot:'升至 28°C'}
+  const items=(obj,fn)=>Object.entries(obj).map(([k,v])=>fn(k,v)).join('')
+  const options=obj=>items(obj,(k,v)=>'<option value="'+k+'">'+v+'</option>')
+  const button=(id,text,on=false)=>'<button type="button" data-act="'+id+'" aria-pressed="'+on+'">'+text+'</button>'
+  let panel, timer, page, reply
+  function close(){
+    clearInterval(timer)
+    panel?.remove()
+    panel=null
+    game.resetKeys()
+    game.save()
+  }
+  function run(id){
+    const api=game.smart16,s=api.state
+    if(id==='close')return close()
+    if(id==='meal'){close();game.dinner10();return}
+    reply=''
+    if(id.startsWith('tab')) page=+id.slice(3)
+    else if(Object.hasOwn(scenes,id)){
+      api.scene(id)
+      reply=scenes[id]+'模式已开启'
+    }else if(Object.hasOwn(labels,id))api.apply(id,!s[id])
+    else if(id==='add'){
+      const [when,key,val]=[...panel.querySelectorAll('select')].map(el=>el.value)
+      s.rules=s.rules.filter(r=>r.when!==when||r.key!==key)
+      s.rules.push({when,key,value:val==='on'})
+      game.save()
+    }else if(id.startsWith('del')){
+      s.rules.splice(+id.slice(3),1)
+      game.save()
+    }else if(id==='fill')api.apply('food',5)
+    else if(id==='up'||id==='down')api.apply('temp',s.temp+(id==='up'?1:-1))
+    else if(id==='ask'){
+      const q=panel.querySelector('input').value.trim(),m=api.metrics()
+      const key=Object.keys(labels).find(k=>q.includes(labels[k]))
+      const scene=Object.keys(scenes).find(k=>q.includes(scenes[k]))
+      const degree=q.match(/(1[6-9]|2\d|30)\s*(度|℃|°C)/i)
+      if(/多少|怎样|如何|吗|查询|情况|还有|几度/.test(q)){
+        reply=key?labels[key]+(s[key]?'开着':'关着'):'室温 '+m.temp+'℃，余粮 '+s.food+' 份，今日用电 '+m.kwh+' 度。'
+      }else if(degree&&q.includes('空调')){
+        api.apply('temp',+degree[1]);api.apply('ac',true);reply='空调已设为 '+s.temp+'℃'
+      }else if(key&&/[关开拉上]/.test(q)){
+        api.apply(key,!/关|拉上/.test(q));reply=labels[key]+(s[key]?'已打开':'已关闭')
+      }else if(scene)return run(scene)
+      else if(/补粮|加粮/.test(q)){api.apply('food',5);reply='已补满五份粮'}
+      else reply='试试「打开客厅灯」「空调调到24度」或「家里情况」。'
+    }
+    paint()
+  }
+  function update(){
+    const m=game.smart16.metrics()
+    panel.querySelector('.climate').innerHTML='<strong>'+m.temp+'°</strong> 湿度 '+m.humidity+'%　AQI '+m.aqi+'　'+m.lux+' lx'
+    if(page===1)panel.querySelector('.body16').innerHTML=game.twin16()
+    if(page===3)panel.querySelector('.body16').innerHTML='<h4>模拟账单 · 最近七日</h4>'+[m,...game.smart16.state.history.slice().reverse()].map((b,i)=>'<p>第 '+b.day+' 天'+(i?'':' · 今日')+'　'+b.kwh+' 度　'+b.water+' L　¥'+b.cost.toFixed(2)+'</p>').join('')+'每个模拟日约 288 秒。电费 0.60 元/度，水费 4 元/吨。'
+  }
+  function paint(){
+    const s=game.smart16.state
+    const content=page===0?
+      '<div class="grid16">'+items(scenes,(k,v)=>button(k,v))+'</div>'+
+      (reply==='晚餐模式已开启'?button('meal','和家人一起入席'):'')+
+      '<h4>家中设备</h4><div class="pair16">'+items(labels,(k,v)=>button(k,v+'　'+(s[k]?'开':'关'),s[k]))+'</div>'+
+      '<p>设定温度　'+button('down','−')+'　'+s.temp+'℃　'+button('up','＋')+'</p><p>喂食器　'+s.food+' / 5 份　'+button('fill','补满')+'</p>':
+      page===2?'<h4>当这些事发生时</h4>'+s.rules.map((r,i)=>'<p>'+times[r.when]+' · '+(r.value?'打开':'关闭')+labels[r.key]+'　'+button('del'+i,'移除')+'</p>').join('')+
+      '<select>'+options(times)+'</select><select>'+options(labels)+'</select><select><option value="on">开</option><option value="off">关</option></select><p>'+button('add','保存联动')+'</p>相同条件和设备会替换旧设置。':''
+    panel.innerHTML='<header><b>29 幢　·　智能空间</b>'+button('close','收起')+'</header><div class="climate"></div><nav>'+['控制','楼层','联动','能耗'].map((v,i)=>button('tab'+i,v,page===i)).join('')+'</nav>'+
+      '<section class="body16">'+content+'</section><footer><form><input aria-label="本地管家" placeholder="试试说，打开电视" maxlength="60"><button>发送</button></form><small role="status">'+(reply||'本地管家 · 使用模拟数据')+'</small></footer>'
+    update()
+  }
+  game.phone16=()=>{
+    if(panel)return close()
+    if(game.playing9||game.E13.running||game.dining10)return game.speak('先结束当前活动吧')
+    game.resetKeys()
+    panel=document.createElement('aside')
+    panel.id='phone16'
+    page=0;reply=''
+    document.body.append(panel)
+    panel.onclick=e=>{const id=e.target.closest('[data-act]')?.dataset.act;if(id)run(id)}
+    panel.onsubmit=e=>{e.preventDefault();run('ask')}
+    for(const event of ['pointerdown','pointerup','wheel','touchstart','touchmove','keyup','keydown']){
+      panel.addEventListener(event,e=>{e.stopPropagation();if(e.key==='Escape')close()})
+    }
+    paint()
+    timer=setInterval(update,1500)
+  }
+}
+
 const game = {}
-const registrations = [registerCoreRenderer,registerSharedAssets,registerMall,registerWest,registerBath,registerPark,registerFair,registerCauseway,registerJinji,registerLakeArt,registerBanks,registerStrollers,registerTerrace,registerSupper,registerPavilion,registerQuay,registerQuayRooms,registerLakeStory,registerQuayGames,registerQuayCulture,registerWorldMarina,registerPortrait9,registerQuest,registerSpecimens,registerAtlas,registerEncounters,registerDinner10,registerEvening,registerInventory,registerBoutiques,registerNeighbors,registerLife,registerMotoring,registerHouseholds,registerStories,registerIllustration,registerForecast,registerArcadeMall,registerStateSave,registerUiHud,registerActivitiesStudio,registerActivitiesArcade,registerActorsFamily,registerWorldLakeside,registerActorsPlacement,registerWorldRooms,registerWorldGeometry,registerWorldRegions,registerWorldWeather,registerWorldGarden,registerWorldLiving,registerWorldKitchen,registerWorldBedrooms,registerWorldDetails,registerActorsPetCare,registerBuilderHousing,registerBuilderTour,registerCoreNavigation,registerPortals,registerCoreControls,registerCoreQuality,registerPreferences,registerCorePerformance,registerCoreFrame,registerActorsLion,registerPeer,registerCoreCamera,registerCoreBoot,registerStateJournal,registerWorldNeighborhood,registerWorldVilla,registerActivitiesClinic,registerActivitiesVisitors,registerStateShop,registerMarketplace,registerMarketMenu,registerActorsOutfits,registerActivitiesFarm,registerWorldShops,registerWheel,registerActivitiesOutings,registerActorsTown,registerWorldTraffic,registerActivitiesTravel,registerTasksPlanner,registerActivitiesFishing,registerSummer,registerActivitiesCycling,registerActivitiesMarket,registerActivitiesBasketball,registerActorsResidents,registerUiYardMap,registerActorsCompanions,registerTasksGroceries,registerActivitiesTennis,registerTasksActions,registerWorldDistrict,registerCorePathfinding,registerUiMinimap,registerWorldCommunity,registerTasksQuick,registerCoreBounds,registerCoreSoftware,registerStorefront,registerVehicles,registerShopCards,registerDetailTools]
+const registrations = [registerCoreRenderer,registerSharedAssets,registerMall,registerWest,registerBath,registerPark,registerFair,registerCauseway,registerJinji,registerLakeArt,registerBanks,registerStrollers,registerTerrace,registerSupper,registerPavilion,registerQuay,registerQuayRooms,registerLakeStory,registerQuayGames,registerQuayCulture,registerWorldMarina,registerPortrait9,registerQuest,registerSpecimens,registerAtlas,registerEncounters,registerDinner10,registerEvening,registerInventory,registerBoutiques,registerNeighbors,registerLife,registerMotoring,registerHouseholds,registerStories,registerIllustration,registerForecast,registerArcadeMall,registerStateSave,registerUiHud,registerActivitiesStudio,registerActivitiesArcade,registerActorsFamily,registerWorldLakeside,registerActorsPlacement,registerWorldRooms,registerWorldGeometry,registerWorldRegions,registerWorldWeather,registerWorldGarden,registerWorldLiving,registerWorldKitchen,registerWorldBedrooms,registerWorldDetails,registerActorsPetCare,registerBuilderHousing,registerBuilderTour,registerCoreNavigation,registerPortals,registerCoreControls,registerCoreQuality,registerPreferences,registerCorePerformance,registerCoreFrame,registerActorsLion,registerPeer,registerCoreCamera,registerCoreBoot,registerStateJournal,registerWorldNeighborhood,registerWorldVilla,registerActivitiesClinic,registerActivitiesVisitors,registerStateShop,registerMarketplace,registerMarketMenu,registerActorsOutfits,registerActivitiesFarm,registerWorldShops,registerWheel,registerActivitiesOutings,registerActorsTown,registerWorldTraffic,registerActivitiesTravel,registerTasksPlanner,registerActivitiesFishing,registerSummer,registerActivitiesCycling,registerActivitiesMarket,registerActivitiesBasketball,registerActorsResidents,registerUiYardMap,registerActorsCompanions,registerTasksGroceries,registerActivitiesTennis,registerTasksActions,registerWorldDistrict,registerCorePathfinding,registerUiMinimap,registerWorldCommunity,registerTasksQuick,registerCoreBounds,registerCoreSoftware,registerStorefront,registerVehicles,registerShopCards,registerDetailTools,registerSmart,registerSmartLife,registerSmartArt,registerTwin,registerPhone]
 const initializers = registrations.map(register => register(game))
 for (const initialize of initializers) initialize?.()
 game.boot11().catch(lionFail)
