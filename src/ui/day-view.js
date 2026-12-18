@@ -89,7 +89,7 @@ export function registerDayView(game){
     el('#prefsDay').onclick=()=>game.show('小家设置','',[
       ['画质与操作',()=>game.$('#bench').open=true],['小镇 · '+game.purse.cash+' 金币',()=>game.town19()],
       ['四季与时间',()=>game.timeMenu()],['智能空间',()=>game.phone16()],['小区地图',()=>{game.$('#district').classList.remove('folded');game.$('#resize16').click()}],
-      ['原界面',()=>toggle(false)],['返回',()=>{}]])
+      ['返回首页',()=>{location.hash='home';location.reload()}],['原界面',()=>toggle(false)],['返回',()=>{}]])
   }
   function toggle(v){enabled=v;next=0;game.dayViewTick()}
   function refresh(){
