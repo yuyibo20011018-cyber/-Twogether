@@ -1,0 +1,13 @@
+{
+  // Cloudflare Workers static preview of the built game. Only dist/ (the generated single file) is published.
+  "name": "twogether",
+  "compatibility_date": "2026-12-01",
+  "build": {
+    "command": "npm run build"
+  },
+  "assets": {
+    "directory": "./dist"
+  },
+  // Non-production branches deploy with `npx wrangler preview`, which needs this (empty) block.
+  "previews": {}
+}
