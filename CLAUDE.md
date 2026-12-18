@@ -1,4 +1,29 @@
-# Claude · Beta 12 风铃乐园总体重建
+# Claude · Beta 18 后的协作顺序
+
+本节优先于下面的历史说明。先完成 A，再启动 B。开工前 git status，保留未推送的代码和 QA 结果，git fetch origin，阅读 origin/main 的本文件与 docs/TEAM18.md。不要硬重置、强推、覆盖他人分支或直接合并发布。使用现有工具，不购买服务、不新增收费 API。
+
+## A　先交付正在进行的乐园 PR
+
+1. 在 claude/park-art-b12 检查 park-review-fix-qa 的工作记录、各子任务结果和未提交差异。额度中断后先确认哪些已落盘，仅重跑缺失或失败项。远端检查点 f1c4f10 处理了入口建筑遮挡和树木，不能据此认定所有工作完成。另一个 wonderful-bohr 分支是早期交接草稿，不合入。
+2. 保留工作后将最新 origin/main 合入工作分支。src/modules.json 在 world/park 后保留 park-rides、park-games、park-life、park-events、park-night 五项，保留主线所有模块，尤其 ui/day-view。tests/smoke.cjs 保留 verify17 和六套乐园测试。保留主线 build.mjs、package.json、src/home、tests/letters18.cjs 和发布成品。预览专用 wrangler.jsonc 从本次 PR 排除，保留本地副本。只提交相关源文件、测试和证据。
+3. 跑 npm test。检查 #drive、#park、#guide，390 像素竖屏和横屏，入口街、钟塔、上下车、返程、老存档六章顺序、奖励去重、事件中断、游客和夜场退出清理。补测入口街遮挡修正前后，同机同机位记录兼容与高清模式的帧耗时、三角面、绘制次数。没测到的设备和数据如实写明，无法通过的项目单列。
+4. 推送并向 main 开 PR，已有 PR 则更新。附测试结果、截图、性能对照、未测项和提交 SHA。有阻塞就开草稿 PR，先修 A。无需等待 Codex 合并已通过自测的 A 才能做 B。不要自行更新线上地址或权限。
+
+## B　独立开发「寄自风铃乐园」
+
+A 自测完成并开 PR 后另建 claude/park-postcard18。A 尚未合并时从 A 最新提交切出，PR 暂以 A 为基线，注明依赖。A 已合并则从最新 main 切出。不得把 B 塞回 A。
+
+- 从 src/world/park-life.js 中现有 2 金币明信片切入。做昼间钟塔、月牙湖晚霞、夜场烟花三款原创卡面，可预览、选择、盖风铃章、留一句话、重看。优先用内联 SVG，离线运行，不引入依赖。卡面保留一个空位，表达「下次和你一起」。
+- 只改园内模块和独立 tests/park-postcard.cjs；复用现有纪念品存档子对象，老档缺字段按空处理。确认购买才扣款，取消、余额不足、连点不重复扣款，已有卡允许免费重看。测试退出重进、存读档、窄屏及恶意文本。只用纯文本展示，限制留言 60 字。
+- 交接接口为可选 game.shareParkCard18?.({scene, text})，scene 只取 tower、lake、fireworks。Codex 负责实现接收端和分享协议。接口不存在时可本地展示、保存和重看，提示「已收藏」，不要显示已送达。不要发送原图、定位、账号、家庭及存档信息。
+
+## Codex 负责的架构
+
+Beta 18 默认进入本地多小屋，#lion 是独立 3D 故事。src/home/entry.js 管理本机档案，room.js 渲染，letters.js 处理 TW18_ 快照和回信。收藏不等于在线好友，回信须人工传递。请勿在乐园读写 twogether.homes.v1，勿修改卡片协议、主线入口、通用渲染、住宅和全局存档。Codex 负责跨场景桥接、收信与旧码兼容、独立分享版、合并验收、发布。
+
+---
+
+## 历史参考 · Beta 12 风铃乐园总体重建
 
 本轮改为按场景分工。Claude 独立负责西郊乐园的空间布局、园内导览、美术和园内路线。Codex 负责李公堤、北岸地图、共享引擎和发布。此任务取代旧的仅改布景限制。先检查当前分支、工作区和远端，使用 claude/park-art-b12，向 main 提 PR。
 

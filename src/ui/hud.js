@@ -81,7 +81,7 @@ export function registerUiHud(game) {
     game.paused9 = false;
     game.saveFail9 = false;
     try {
-      game.plans9 = JSON.parse(localStorage.getItem('lionStudio9')) || game.plans9;
+      game.plans9 = JSON.parse(game.store19.getItem('lionStudio9')) || game.plans9;
     } catch {}
   };
 }

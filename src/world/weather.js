@@ -5,6 +5,7 @@ export function registerWorldWeather(game) {
     game.season = game.data.season ?? Math.floor((now.getMonth() + 10) % 12 / 3);
     game.phase = game.data.phase ?? (h < 5 || h >= 19 ? 3 : h < 9 ? 0 : h < 17 ? 1 : 2);
     if(game.summerDay&&game.level===4){game.phase=1;game.season=1}
+    if(game.level===7&&game.shop7==='cottage19'&&game.profile19)game.phase=game.profile19.night?3:1
     game.night = game.phase === 3;
   }
   function weather() {

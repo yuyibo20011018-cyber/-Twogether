@@ -1,7 +1,7 @@
 export function registerActivitiesStudio(game) {
   function save9() {
     try {
-      localStorage.setItem('lionStudio9', JSON.stringify(game.plans9));
+      game.store19.setItem('lionStudio9', JSON.stringify(game.plans9));
     } catch {
       game.saveFail9 = true;
     }

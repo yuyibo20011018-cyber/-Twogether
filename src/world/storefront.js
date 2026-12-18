@@ -59,6 +59,7 @@ export function registerStorefront(game) {
     game.ding(880);
   }
   function leave7(then) {
+    if(game.shop7==="cottage19")return game.out19(then)
     if(game.inQuay13())return game.leaveQuay13(then)
     if(game.isTrip9())return game.return9(then)
     if(game.visiting()||game.inCare8())return game.exitHouse(then)
@@ -172,6 +173,7 @@ export function registerStorefront(game) {
     });
   }
   function shopRoom7() {
+    if(game.shop7==="cottage19")return game.cottage19()
     if(game.inQuay13())return game.buildQuay13(+game.shop7.slice(-1))
     if(game.shop7==='park')return game.buildPark9()
     if(game.shop7==='drive')return game.buildDrive9()

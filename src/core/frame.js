@@ -113,6 +113,7 @@ export function registerCoreFrame(game) {
     }
     game.locate();
     game.pairFrame(dt);
+    game.avatarTick19(dt)
     game.follow8(dt)
     const ratio = game.updateCamera(p, dt);
     game.portraitFrame9?.(dt)
@@ -150,6 +151,7 @@ export function registerCoreFrame(game) {
     game.sample(time);
     game.map15();
     game.drawDoors();
+    if(game.profile19)game.hud19();else game.dayViewTick()
     if ((game.level < 5 || game.level === 7) && !game.mini10 && !game.hideLabels && !game.E13.running) game.labels();
     let b = game.$('#say');
     if (b.hidden !== game.clock > game.until) b.hidden = game.clock > game.until;

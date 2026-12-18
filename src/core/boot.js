@@ -32,7 +32,7 @@ export function registerCoreBoot(game) {
     return out.buffer;
   }
   async function boot11() {
-    await lionStep('正在唤醒 Lion', 36);
+    await lionStep(game.profile19?'正在打开你的小家':'正在唤醒 Lion', 36);
     let raw = unpackFamily(window.LionModel);
     window.LionModel = null;
     await lionStep('正在读取家庭模型', 54);
@@ -56,6 +56,7 @@ export function registerCoreBoot(game) {
       game.btn('#family', game.names[i] + '<small>' + game.jobs[i] + '</small>', () => game.visit(i));
     });
     game.cat.scale.setScalar(game.size);
+    game.avatar19();
     game.pairStart();
     game.animateFamily();
     game.stats();
@@ -106,16 +107,16 @@ export function registerCoreBoot(game) {
     game.initMap16();
     game.choose(game.r.isWebGLRenderer || game.softPreference ? pref : 0);
     await lionStep('正在布置客厅', 76);
-    game.go(1);
+    if(game.profile19)game.enter19();else game.go(1);
     game.initPreferences()
     game.hideLabels = true;
-    game.dress19();
+    if(!game.profile19)game.dress19();
     await lionStep('正在绘制第一帧', 92);
     game.miniMode10(0);
     game.bind13();
     game.run.disabled = false;
     game.$('#load').remove();
-    game.speak(game.purse.check.Lion && Date.now() - game.purse.check.Lion >= 604800000 ? 'Lion 该去北区复查啦' : game.purse.check['来喜'] && Date.now() - game.purse.check['来喜'] >= 604800000 ? '来喜该去北区复查啦' : '点「安排活动」，看看今天去哪里玩。', 5);
+    if(!game.profile19)game.speak(game.purse.check.Lion && Date.now() - game.purse.check.Lion >= 604800000 ? 'Lion 该去北区复查啦' : game.purse.check['来喜'] && Date.now() - game.purse.check['来喜'] >= 604800000 ? '来喜该去北区复查啦' : '点「安排活动」，看看今天去哪里玩。', 5);
     if (['#summer','#soft-summer'].includes(location.hash))game.summerWalk()
     game.initForecast()
     const demo=location.hash.replace('#soft-','#')

@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict')
+const {invite,reply,read,accept}=Function(require('node:fs').readFileSync(__dirname+'/../src/home/letters.js','utf8')+';return letters18()')()
+const p={id:'a'.repeat(32),name:'🍊',title:'窗边的家',note:'今晚留了灯',theme:2,layout:0,plant:1,spot:1,coat:3,pet:false,night:true,cat:'雪球',private:'secret',photo:'test',inbox:[]}
+const q={...p,name:'远方',id:'b'.repeat(32)}
+const code=invite(p)
+const inv=read(code)
+const {private:_,photo,inbox,...home}=p
+assert.deepEqual(inv.home,home)
+const r=read(reply(inv,q,1,'午安\n明天见'))
+assert.equal(r.to,p.id)
+assert.equal(r.from,q.name)
+const saved=accept(p,r)
+assert.equal(p.inbox.length,0)
+assert.deepEqual(saved,[r])
+assert.throws(()=>accept({...p,inbox:saved},r))
+assert.throws(()=>accept(q,r))
+assert.throws(()=>accept(q,inv))
+for(const c of [undefined,{},'',code.slice(0,-2),code+'a',code.slice(0,14)+'XX'+code.slice(16),'x'.repeat(10000)]) assert.throws(()=>read(c))
+for(const x of [{cat:'\ud800'},{title:'\u202a'},{name:'<svg>'},{layout:1.5},{spot:-1},{plant:3},{note:'🐾'.repeat(61)},{pet:1}])assert.throws(()=>invite({...p,...x}))
+for(const gift of [0,4,'1',null,{}])assert.throws(()=>reply(inv,q,gift,''))
+const big=invite({...p,name:'🐾'.repeat(12),cat:'🐾'.repeat(12),title:'🐾'.repeat(16),note:'🐾'.repeat(60)})
+assert.equal(read(big).home.note.length,120)
+console.log('Postcards passed',code.length,big.length)
+const decor=[334,378,634,340,'abc345']
+assert.deepEqual(read(invite({...p,decor})).home.decor,decor)
+for(const d of [null,[],[0,0,0,0,''],[334,378,634,340,'<bad>']])assert.throws(()=>invite({...p,decor:d}))

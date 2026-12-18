@@ -160,6 +160,7 @@ export function registerBuilderTour(game) {
     game.petObj10 = null;
     game.cat.visible = true;
     let k = (game.level === 5 || game.level === 6) && game.model10 ? game.model10.animal : game.data.skin;
+    if(game.profile19)k=0;
     if (k === 3) {
       game.petObj10 = game.dog.clone();
       game.petObj10.scale.setScalar(.72);
