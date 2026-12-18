@@ -195,6 +195,43 @@ export function registerActivitiesFishing(game) {
     }
     return '';
   }
+  // Short event cues only. Visual and sound cues remain available without a motor.
+  function feedback(p,kind){
+    if(!p.manual||game.E13.paused||document.hidden)return;
+    const [pattern,note,colour]={
+      bite:[[22,55,30],790,'#8de3c9'],
+      run:[36,405,'#ffd17b'],
+      tight:[[50,35,50],275,'#ff806a'],
+      slack:[19,515,'#ffbd63'],
+      land:[[18,45,32,45,54],950,'#88e5ae']
+    }[kind];
+    const button=game.$('#hookNow');
+    p.glowUntil=game.clock+.36;
+    button.style.boxShadow='0 0 0 3px '+colour+',0 0 16px '+colour+'88';
+    game.ding?.(note);
+    if(game.data.vibrate17!==false)p.buzz(pattern);
+  }
+  function splash(p,x,z,strength){
+    p.burstAt=game.clock;
+    p.strength=strength;
+    p.spray.position.set(x,-.215,z);
+  }
+  function scatter(p){
+    const age=game.clock-p.burstAt;
+    p.spray.visible=age>=0&&age<.82;
+    if(!p.spray.visible)return;
+    p.drops.forEach((drop,j)=>{
+      const a=age/(.44+.105*(j%4)),angle=j*2.4,k=p.strength;
+      drop.visible=a<1;
+      if(!drop.visible)return;
+      const r=(.45+.14*(j%5))*a*k;
+      drop.position.set(r*Math.sin(angle),k*(2.6+.46*(j%4))*a*(1-a),r*Math.cos(angle));
+      drop.scale.set(.078,.16,.078).multiplyScalar(k*(1-.62*a));
+      drop.rotation.z=(a-.5)*Math.sin(angle)*2.8;
+    });
+    p.foam.scale.setScalar(.16+p.strength*age*1.69);
+    p.foam.visible=age<.67;
+  }
   function fishingControls(p){
     const panel=game.$('#fishControls'),button=game.$('#hookNow'),track=game.$('#castTrack');
     const readout=document.createElement('div'),bar=document.createElement('div'),fill=document.createElement('div');
@@ -204,6 +241,27 @@ export function registerActivitiesFishing(game) {
     bar.append(fill);
     button.before(readout,bar);
     setupShore(p,panel);
+    const toggle=document.createElement('button');
+    toggle.style.cssText='background:transparent;color:#d3f8ef;padding:5px 10px 0;font-size:12px';
+    let motor=typeof globalThis.navigator?.vibrate==='function';
+    function showMode(){
+      toggle.disabled=!motor;
+      toggle.setAttribute('aria-pressed',String(motor&&game.data.vibrate17!==false));
+      toggle.textContent=!motor?'灯光提示 · 无振动支持':game.data.vibrate17===false?'振动已关':'振动已开';
+    }
+    p.buzz=pattern=>{
+      if(!motor)return;
+      try{if(navigator.vibrate(pattern)!==false)return}catch{}
+      motor=false;
+      showMode();
+    };
+    toggle.onclick=()=>{
+      game.data.vibrate17=game.data.vibrate17===false;
+      p.buzz(game.data.vibrate17?26:0);
+      showMode();
+      game.save();
+    };
+    showMode();panel.append(toggle);
     panel.hidden=false;
     button.style.touchAction='none';
     button.style.userSelect='none';
@@ -229,7 +287,7 @@ export function registerActivitiesFishing(game) {
       button.disabled=true;
     }
     const down=e=>{
-      if(e.code!=='Space'||e.ctrlKey||e.metaKey||e.altKey||game.dialog.open||game.pcKeys.open||game.E13.paused)return;
+      if(e.target===toggle||e.code!=='Space'||e.ctrlKey||e.metaKey||e.altKey||game.dialog.open||game.pcKeys.open||game.E13.paused)return;
       e.preventDefault();e.stopPropagation();
       if(!e.repeat)press();
     };
@@ -255,6 +313,8 @@ export function registerActivitiesFishing(game) {
       window.removeEventListener?.('blur',release);
       document.removeEventListener?.('visibilitychange',release);
       panel.hidden=true;
+      if(motor&&game.data.vibrate17!==false)p.buzz(0);
+      toggle.remove();button.style.boxShadow='';
       button.onclick=button.onpointerdown=button.onpointerup=button.onpointercancel=button.onlostpointercapture=null;
       readout.remove();bar.remove();p.row.remove();p.scenery.remove();track.hidden=false;
       button.textContent='提竿';
@@ -267,6 +327,11 @@ export function registerActivitiesFishing(game) {
     const {readout,bar,fill}=p.meter;
     const u=bite?Math.max(0,Math.min(1,(game.clock-p.t)/Math.max(.01,p.next-p.t))):0;
     const zone=game.$('#castTrack i'),track=game.$('#castTrack');
+    if(p.glowUntil&&game.clock>=p.glowUntil){button.style.boxShadow='';p.glowUntil=0}
+    if(bite&&p.hooked==null&&!p.signalled&&u>=.28&&u<=.72){
+      p.signalled=true;
+      feedback(p,'bite');
+    }
     readout.hidden=bar.hidden=!f;
     button.disabled=!f&&stage!=='miss'&&(!bite||p.hooked!=null);
     game.$('#castPin').style.left=100*(f?f.tension:u)+'%';
@@ -325,20 +390,19 @@ export function registerActivitiesFishing(game) {
       let ring = makeObj13(g => game.hoop(0xc1e6df, 0, .014, 0, .55, .011));
       ripples.push(ring);
     }
-    let line = makeObj13(g => {});
-    let old = game.holder;
-    game.holder = line;
-    let seg = game.mesh(game.tube, 0xcbd8c7, 0, 0, 0, .019, 1, .019);
-    game.holder = old;
+    const line=makeObj13(()=>{
+      p.strands=Array.from({length:7},()=>game.mesh(game.tube,0xe8eddc,0,0,0,.019,1,.019));
+    });
     const spray=makeObj13(()=>{
-      p.drops=Array.from({length:12},()=>game.egg(0xd4fff6,0,0,0,.065,.14,.065));
+      p.drops=Array.from({length:16},(_,j)=>game.egg(j%3?0xddfff4:0x91daef,0,0,0,.078,.16,.078));
+      p.foam=makeObj13(()=>game.hoop(0xeefffc,0,.012,0,.52,.022));
     });
     spray.visible=false;p.spray=spray;
     p.remove.push(spray,rod, float, ...ripples, line);
     p.rod = rod;
     p.float = float;
     p.ripples = ripples;
-    p.line = seg;
+    p.line = line;
     p.z = z;
     p.fish = null;
     game.initFishingView(p);
@@ -406,22 +470,45 @@ export function registerActivitiesFishing(game) {
     let tip=p.rod.localToWorld(point),h=p.hook.position;
     let near = game.v(p.x + .55, 1.04, z + .1),
       surface = game.v(p.x + 2.89 + .045 * Math.sin(game.clock), water - .39 + (stage === 'bite' ? -.22 * Math.abs(Math.sin(t * 5)) : 0), z + .085 * Math.sin(game.clock));
-    p.spray.visible=!!f;
     if(f){
       surface.set(p.x+1.77+Math.min(2,f.distance*.36),water+.045+.078*Math.sin(t*7)+(f.run?.36*Math.abs(Math.sin(f.timer*3.2)):0),z+sway);
-      p.spray.position.set(surface.x,water,surface.z);
-      p.drops.forEach((drop,j)=>{
-        const a=(t*1.9+j*.236)%1,k=f.run?1:.39;
-        drop.position.set(k*a*Math.sin(j*5),k*2.3*a*(1-a),k*a*Math.cos(j*5));
-        drop.visible=f.run||j<5;
-      });
+      const charge=f.run&&!f.prevRun;
+      if(charge||game.clock-p.burstAt>(f.run?.57:1.25))
+        splash(p,surface.x,surface.z,charge?1.04+.23*f.power:f.run?.78:.38);
+      const risk=f.tension>.77?'tight':f.tension<.24?'slack':'';
+      if(!result){
+        if(risk&&risk!==f.risk&&game.clock>=(f.nextWarn||0)){
+          feedback(p,risk);f.nextWarn=game.clock+.65;
+        }else if(charge&&!risk)feedback(p,'run');
+      }
+      f.prevRun=f.run;f.risk=risk;
     }
     if(stage==='lift'&&p.lastHook)surface.copy(p.lastHook);
     h.copy(surface).lerp(game.v(tip.x + .09 * Math.sin(t * 6), tip.y - 1.22, z + .12 * Math.sin(t * 4)), raise).lerp(near, check);
     if (stage === 'cast') h.y += 1.08 * Math.sin(Math.PI * cast);
-    segment13(p.line, tip, h);
-    p.line.scale.x = p.line.scale.z = f?.026:.014;
-    p.float.position.copy(h).lerp(tip, Math.min(.88, .39 / h.distanceTo(tip)));
+    if(stage==='cast'&&h.y<=water&&p.wetAt!==p.t){
+      p.wetAt=p.t;
+      splash(p,h.x,h.z,.68);
+    }
+    scatter(p);
+    // Keep both ends fixed. Slack bows the line, and a running fish twangs it.
+    const bow=f?.48*(1-force)**2:stage==='cast'?.22*(1-u):0;
+    const twang=f?.038*force*(f.run?1:.18)*Math.sin(t*33):0;
+    const along=(a,v)=>{
+      v.copy(h).lerp(tip,a);
+      v.y-=4*a*(1-a)*bow;
+      v.z+=Math.sin(a*Math.PI)*twang;
+      return v;
+    };
+    const prev=h.clone(),cur=h.clone();
+    for(let i=0;i<p.strands.length;i++){
+      const seg=p.strands[i];
+      along((i+1)/p.strands.length,cur);
+      segment13(seg,prev,cur);
+      seg.scale.x=seg.scale.z=f?.021+.012*force:.014;
+      prev.copy(cur);
+    }
+    along(Math.min(.88,.39/h.distanceTo(tip)),p.float.position);
     p.float.position.y += .017 * Math.sin(game.clock * 4);
     p.float.rotation.z = -Math.atan2(tip.x - h.x, tip.y - h.y);
     p.ripples.forEach((g, i) => {
@@ -443,7 +530,7 @@ export function registerActivitiesFishing(game) {
     if(f){
       if(!result)return;
       p.fight=null;
-      p.spray.visible=false;
+      splash(p,h.x,h.z,result==='land'?.98:.72);
       if(result==='land'){
         p.lastHook=h.clone();
         next('lift',1.57,'鱼已力竭，提竿上岸');
@@ -464,6 +551,8 @@ export function registerActivitiesFishing(game) {
     }
     if (stage === 'cast') next('wait', p.manual ? 1.4 + Math.random()*2.5 : p.fast ? 1.8 : 5 + Math.random() * 14, '看漂，等鱼儿靠近');else if (stage === 'wait') {
       p.attempts++;
+      p.signalled=false;
+      splash(p,h.x,h.z,.52);
       p.hooked=null; next('bite', p.manual ? 2.1 : 1.3, '浮漂下沉，准备提竿');
     } else if (stage === 'bite') {
       if (p.manual ? !p.hooked : Math.random() < .30) {
@@ -485,6 +574,7 @@ export function registerActivitiesFishing(game) {
       p.fish.position.y -= p.mouth;
       p.remove.push(p.fish);
       p.bait.visible = false;
+      splash(p,h.x,h.z,.92);
       if(p.manual){
         const power=Math.min(1,.16*p.spot+p.cm/72);
         p.fight={age:0,at:game.clock,tension:.5,energy:1,held:false,run:false,timer:1.25,distance:2.84+.58*p.spot+1.45*power,power,dir:Math.random()<.5?1:-1};
@@ -511,6 +601,8 @@ export function registerActivitiesFishing(game) {
       game.save();
       game.award9('fish13' + p.kind, '初遇' + name, '湖畔鱼获');
       next('land', p.manual?4:2.8, name + ' · ' + p.cm + ' 厘米 · 共 ' + p.caught + ' 尾');
+      feedback(p,'land');
+      game.find17?.('fish');
     } else if (stage === 'land') next('release', 1.9, '收入鱼篓，可以带去南门卖给小王');else if (stage === 'miss') next('inspect', 1.8, '收回鱼钩，检查钩尖有没有露出来');else if (stage === 'inspect') next('bait', 2.1, p.exposed ? '钩尖露出来了，补上新饵' : '鱼饵还在，整理好再抛');else {
       if (p.fish) {
         p.fish.removeFromParent();

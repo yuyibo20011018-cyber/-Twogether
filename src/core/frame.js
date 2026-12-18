@@ -68,6 +68,7 @@ export function registerCoreFrame(game) {
       f();
     }
     game.crossDoor();
+    game.trail17(dt);
     game.smartLife16(dt);
     game.smartArt16(dt);
     if (game.action && game.clock > game.end && game.action !== 'play') game.wake();
@@ -87,6 +88,7 @@ export function registerCoreFrame(game) {
     let napTime = game.updateLionPose(p, dt);
     if(game.level===4&&!napTime)p.y+=game.bridgeRise12(p.x,p.z)
     game.familyTick(p);
+    game.affection17(dt);
     game.companions14(dt);
     game.activityTick13(dt);
     if (game.E13.paused && game.E13.props?.id === 'pier19') game.E13.props.play(game.E13.elapsed);

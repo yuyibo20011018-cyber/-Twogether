@@ -39,6 +39,7 @@ export function registerNeighbors(game){
     const rows=stage===2?[]:[[stage?'再聊聊':pet?'聊聊'+pet:'聊聊你的家',()=>talk(n,stage?0:1)],[today?'重温今天的手记':action,finish]]
     rows.unshift(['听你的故事 · 好感 '+(game.social12().ties[name]||0),()=>game.story8(n,name)])
     rows.unshift(['近景互动',()=>game.meet9(game.host9,name,theme,false,()=>talk(n,stage))])
+    rows.unshift(['听听'+pet+'的日常',()=>game.listen17(n,name,pet)])
     if(n===24&&game.quest9)rows.push(['霖霖的委托',()=>game.quest9()])
     if(pet&&stage!==2)rows.push(['和'+pet+'打招呼',()=>petTalk(n)])
     rows.push(['先逛逛',()=>{}])
@@ -75,6 +76,7 @@ export function registerNeighbors(game){
     game.$("#where").textContent=n+" 幢 · "+resident(n)[1]+"家";game.$("#hint").textContent="点主人聊天，走到地垫离开"
     game.hideLabels=false;game.rot=0;game.tilt=.78;game.zoom=1;game.preferredView()
     game.focus.set(0,.55,-.7);game.cat.rotation.y=Math.PI
+    game.knock17(n)
     if(n===24)game.event9?.('home24')
     game.speak(n+' 幢 · '+resident(n)[1]+'家，点主人聊天',3)
   }

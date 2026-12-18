@@ -167,6 +167,10 @@ export function registerCoreBoot(game) {
     if(demo==='#street'){game.previewWeather('雨');game.go(4,-81,27.8)}
     if(demo==='#neighbors')game.directory()
     if(demo==="#smart16")game.phone16()
+    if(demo==="#book17")game.book17()
+    if(demo==="#race17")game.garage17()
+    if(demo==="#bonds17")game.bonds17()[0].go()
+    if(demo==="#visit17")game.enterHouse(17)
     requestAnimationFrame(game.tick);
     setInterval(() => {
       if (document.hidden || game.dialog.open || game.playing9 || game.level >= 5) return;

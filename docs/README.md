@@ -3,7 +3,9 @@
 [回首页](../README.md) · [开发、测试与发布](DEVELOPMENT.md) · [Claude 本轮任务](../CLAUDE.md)
 
 ## 当前版本
- 
+
+[Beta 17 门口的两声铃](TEAM17.md) 收录家庭委托、街坊故事、寻宝与爸爸的车库。
+
 [Beta 16 智能空间](TEAM16.md) 记录手机控制、模拟账单和 Lion 的日常联动。
 
 [Beta 15 李公堤的夏天](TEAM15.md) 记录本版分工和试玩入口。运行版本以 [package.json](../package.json) 为准。
