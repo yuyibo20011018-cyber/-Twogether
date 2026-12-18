@@ -150,6 +150,7 @@ export function registerCoreFrame(game) {
     game.sample(time);
     game.map15();
     game.drawDoors();
+    game.dayViewTick()
     if ((game.level < 5 || game.level === 7) && !game.mini10 && !game.hideLabels && !game.E13.running) game.labels();
     let b = game.$('#say');
     if (b.hidden !== game.clock > game.until) b.hidden = game.clock > game.until;
