@@ -89,8 +89,8 @@ export function registerParkPostcard(game){
     +'.pc12-card{position:relative;width:100%;aspect-ratio:3/2;border-radius:6px;overflow:hidden;box-shadow:0 2px 6px #3a2a1a33;background:#fdf4df}'
     +'.pc12-card svg{display:block;width:100%;height:100%}'
     +'.pc12-card.big{max-width:min(100%,440px);margin:6px auto 4px}'
-    +'.pc12-line{position:absolute;left:5%;right:24%;bottom:5%;margin:0;padding:3px 7px;border-radius:6px;background:#fffaf0e0;color:#4a3324;'
-    +'font-size:clamp(11px,3.3vw,15px);line-height:1.3;text-align:left;white-space:normal;overflow-wrap:anywhere;word-break:break-word;max-height:42%;overflow:hidden}'
+    +'.pc12-line{max-width:min(100%,440px);margin:2px auto 4px;padding:6px 10px;border-radius:8px;background:#fffaf0;border:1.5px dashed #d9c49c;color:#4a3324;'
+    +'font-size:clamp(13px,3.6vw,15px);line-height:1.4;text-align:left;white-space:normal;overflow-wrap:anywhere;word-break:break-word}'
     +'.pc12-line:empty{display:none}'
     +'.pc12-write{display:flex;gap:6px;align-items:center;max-width:440px;margin:4px auto}'
     +'.pc12-write input{flex:1;min-width:0;font:inherit;font-size:16px;padding:7px 9px;border-radius:8px;border:1.5px solid #c9b48f;background:#fffdf6;color:#3b2a1d}'
@@ -107,13 +107,13 @@ export function registerParkPostcard(game){
     const c=card(s),box=document.createElement('div')
     box.className='pc12-card'+(big?' big':'')
     box.innerHTML=art(s,{stamp:!!c?.stamp})
-    if(big){
-      const line=document.createElement('p')
-      line.className='pc12-line'
-      line.textContent=c?clean(c.text):''
-      box.append(line)
-    }
-    return box
+    if(!big)return box
+    // the message is a line on the back, shown under the face so it never covers the empty seat
+    const wrap=document.createElement('div'),line=document.createElement('p')
+    line.className='pc12-line'
+    line.textContent=c?clean(c.text):''
+    wrap.append(box,line)
+    return wrap
   }
   function close(){ui={step:null,scene:null};if(game.dialog.open)game.dialog.close()}
   function open(){
@@ -164,7 +164,7 @@ export function registerParkPostcard(game){
   function view(s,hint){
     const c=card(s);if(!c)return preview(s)
     ui={step:'card',scene:s}
-    const el=frame('明信片 · '+NAMES[s],hint||(c.kept?'已收藏的明信片，可以免费重看。':'右下角留着一块空位：下次和你一起。'))
+    const el=frame('明信片 · '+NAMES[s],hint||(c.kept?'已收藏的明信片，可以免费重看。':'卡面上特意留了一块空位：下次和你一起。'))
     el.append(face(s,true))
     const row=document.createElement('div'),input=document.createElement('input'),count=document.createElement('small')
     row.className='pc12-write'
@@ -183,9 +183,161 @@ export function registerParkPostcard(game){
     game.btn('section','关闭',close)
     return true
   }
-  // placeholder until the illustrated faces land
-  function cardArt12(scene,o){
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="100%" role="img" aria-label="'+scene+'"><rect width="300" height="200" fill="#fdf4df"/>'+(o&&o.stamp?'<circle cx="262" cy="36" r="20" fill="none" stroke="#c8453c" stroke-width="3"/>':'')+'</svg>'
+  // three original faces (inline SVG, offline). Each keeps an empty dashed seat: 下次和你一起
+  function cardArt12(scene, o) {
+    var S = { tower: '昼间钟塔', lake: '月牙湖晚霞', fireworks: '夜场烟花' };
+    var k = S[scene] ? scene : 'tower';
+    var stampOn = !!(o && o.stamp === true);
+    var P = 'pc12-' + k + '-';
+    var f = function (v) { return Math.round(v * 10) / 10; };
+    var C = { cream: '#f7eedc', red: '#c4433a', teal: '#1f8a86', gold: '#f6c453', coral: '#ee7f6d' };
+  
+    // the open-lattice wind-chime tower, local coords: base centre at 0,0
+    var tower = function (x, y, s, dark) {
+      var w = dark ? '#18214d' : '#fff4e2', b = dark ? '#121a40' : '#e3d2b4', r = dark ? '#18214d' : '#3e9a96';
+      var band = dark ? '#18214d' : C.coral, face = dark ? '#ffe39a' : '#fff';
+      var pier = 'M-22 0V-50H22V0H16V-32a6.5 6.5 0 0 0-13 0V0H-3V-32a6.5 6.5 0 0 0-13 0V0Z';
+      return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' +
+        '<path d="' + pier + '" fill="' + b + '" transform="translate(5 -3)"/>' +
+        '<path d="' + pier + '" fill="' + w + '"/>' +
+        (dark ? '' : '<path d="M-12 -38v8M-9.5 -38v11M-7 -38v8M7 -38v8M9.5 -38v11M12 -38v8" stroke="#b08a4a" stroke-width=".5"/>' +
+          '<path d="M-12 -31v3M-9.5 -28v3M-7 -31v3M7 -31v3M9.5 -28v3M12 -31v3" stroke="' + C.gold + '" stroke-width="1.6"/>') +
+        '<rect x="-24" y="-54" width="48" height="5" rx="1" fill="' + band + '"/>' +
+        '<rect x="-18" y="-86" width="36" height="32" fill="' + w + '"/>' +
+        (dark ? '' : '<path d="M-15 -60l3-4 3 4M9 -60l3-4 3 4" stroke="#3e9a96" fill="none"/>') +
+        '<circle cy="-71" r="11" fill="' + face + '" stroke="' + r + '" stroke-width="2"/>' +
+        (dark ? '' : '<path d="M0 -71V-78M0 -71l5 3" stroke="#2c3a5a" stroke-width="1.4" stroke-linecap="round"/>') +
+        '<rect x="-21" y="-89" width="42" height="4" rx="1" fill="' + band + '"/>' +
+        '<path d="M-25 -88L0 -110L25 -88Z" fill="' + r + '"/>' +
+        '<path d="M0 -110v-4M-4 -114c0-5 2-8 4-8s4 3 4 8z" stroke="' + (dark ? r : '#b08a4a') + '" fill="' + (dark ? r : C.gold) + '"/></g>';
+    };
+  
+    // bench with one seat left open for "next time, together with you"
+    var bench = function (x, y, c, t, h) {
+      return '<path d="M' + x + ' ' + y + 'h42M' + x + ' ' + (y - 6) + 'h42M' + x + ' ' + (y - 11) + 'h42" stroke="' + c + '" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path d="M' + (x + 3) + ' ' + (y - 11) + 'v19M' + (x + 39) + ' ' + (y - 11) + 'v19" stroke="' + c + '" stroke-width="2"/>' +
+        '<g fill="' + t + '" fill-opacity=".16" stroke="' + t + '" stroke-dasharray="2.2 1.8" stroke-width="1.2"><circle cx="' + (x + 30.5) + '" cy="' + (y - 22) + '" r="4.6"/>' +
+        '<path d="M' + (x + 23) + ' ' + (y - 1) + 'v-6a7.5 7 0 0 1 15 0v6z"/></g>' +
+        '<path d="M' + (x + 30.5) + ' ' + (y - 4) + 'c-3-2-4-4-2.5-5.5s2.5 0 2.5 1c0-1 1-2.5 2.5-1s.5 3.5-2.5 5.5z" fill="' + t + '" opacity=".75"/>' +
+        '<text x="' + (x + 21) + '" y="' + (y + 17) + '" font-size="9" font-family="sans-serif" text-anchor="middle" fill="' + t + '" stroke="' + h + '" stroke-width="2.2" stroke-linejoin="round" paint-order="stroke">下次和你一起</text>';
+    };
+  
+    var paw = function (x, y, c, r) {
+      return '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ')" fill="' + c + '"><ellipse rx="2.2" ry="1.8"/><circle cx="-2.4" cy="-2.6" r=".9"/><circle cx="0" cy="-3.4" r=".9"/><circle cx="2.4" cy="-2.6" r=".9"/></g>';
+    };
+    var flags = function (pts, cols) {
+      var d = cols.map(function () { return ''; }), i, j, c;
+      for (i = 0; i + 1 < pts.length; i++) {
+        var a = pts[i].split(' '), b = pts[i + 1].split(' ');
+        for (j = 1; j < 4; j++) {
+          var px = f(+a[0] + (b[0] - a[0]) * j / 4), py = f(+a[1] + (b[1] - a[1]) * j / 4);
+          c = (i * 3 + j) % cols.length;
+          d[c] += 'M' + (px - 3) + ' ' + py + 'h6l-3 7z';
+        }
+      }
+      return '<path d="M' + pts.join('L') + '" stroke="#8a6d50" stroke-width=".6" fill="none"/>' +
+        d.map(function (v, n) { return '<path d="' + v + '" fill="' + cols[n] + '"/>'; }).join('');
+    };
+  
+    var burst = function (cx, cy, r, c, n) {
+      var p = '', d = '', i, a, f = Math.round;
+      for (i = 0; i < n; i++) {
+        a = i * 2 * Math.PI / n;
+        var x = Math.cos(a), y = Math.sin(a);
+        p += 'M' + f(cx + x * r * .3) + ' ' + f(cy + y * r * .3) + 'L' + f(cx + x * r * .8) + ' ' + f(cy + y * r * .8);
+        d += 'M' + f(cx + x * r) + ' ' + f(cy + y * r) + 'h0';
+      }
+      return '<path d="' + p + '" stroke="' + c + '" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<path d="' + d + '" stroke="' + c + '" stroke-width="2.8" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="1.6" fill="#fff8e0"/>';
+    };
+  
+    var stamp = function () {
+      var s = '<rect x="238" y="16" width="46" height="46" rx="3" fill="#fbf6ea" stroke="#c4ad85" stroke-width=".9" stroke-dasharray="3 2"/>';
+      if (!stampOn) return s;
+      return s + '<g transform="rotate(-9 261 39)" opacity=".85">' +
+        '<circle cx="261" cy="39" r="20" fill="none" stroke="' + C.red + '" stroke-width="2.6" stroke-dasharray="2.4 1.3"/>' +
+        '<circle cx="261" cy="39" r="16.5" fill="none" stroke="' + C.red + '" stroke-width=".8"/>' +
+        '<path d="M254.5 36c0-7 2.5-11 6.5-11s6.5 4 6.5 11l1.5 1.5h-16z" fill="' + C.teal + '"/><circle cx="261" cy="39.6" r="1.5" fill="' + C.teal + '"/>' +
+        '<ellipse cx="261" cy="33" rx="2.3" ry="1.9" fill="#fbf6ea"/><path d="M258.3 30.2h0M260.2 28.8h0M262.2 28.8h0M264 30.2h0" stroke="#fbf6ea" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<path d="M246 44.2q2.5-2 5 0t5 0t5 0t5 0t5 0t5 0" fill="none" stroke="' + C.red + '" stroke-width=".9"/>' +
+        '<text x="261" y="54" font-size="7.5" font-weight="bold" font-family="sans-serif" text-anchor="middle" fill="' + C.red + '">风铃</text></g>';
+    };
+  
+    var g = '', defs = '';
+    if (k === 'tower') {
+      defs = '<linearGradient id="' + P + 'sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3ec"/><stop offset="1" stop-color="#e9f6f1"/></linearGradient>';
+      g = '<rect width="300" height="200" fill="url(#' + P + 'sky)"/>' +
+        '<path d="M30 52a7 7 0 0 1 12-6a10 10 0 0 1 19 2a6 6 0 0 1 1 12H32a5 5 0 0 1-2-8zM176 34a5 5 0 0 1 9-4a7 7 0 0 1 13 2a4 4 0 0 1 0 8h-21a3.5 3.5 0 0 1-1-6z" fill="#fff"/>' +
+        '<path d="M0 132Q40 112 80 124T160 120T240 118T300 126V200H0Z" fill="#8cc6a6"/>' +
+        '<rect y="130" width="300" height="70" fill="#a9d68f"/>' +
+        '<path d="M98 200L118 168H146L166 200Z" fill="#efe1c4"/>' +
+        '<ellipse cx="132" cy="160" rx="72" ry="17" fill="#efe1c4"/>' +
+        '<g transform="translate(132 160) scale(1 .36)">' +
+        [0, 45, 90, 135, 180, 225, 270, 315].map(function (a, i) {
+          return '<ellipse cx="38" rx="25" ry="15" transform="rotate(' + a + ')" fill="' + (i % 2 ? '#f4b2a6' : '#f7d27a') + '"/>';
+        }).join('') +
+        '<circle r="30" fill="#7fbf74"/></g>' +
+        '<path d="M76 158h0M90 165h0M104 168h0M160 168h0M174 165h0M188 158h0M84 152h0M180 152h0" stroke="#fff" stroke-width="3" stroke-linecap="round"/>' +
+        '<g fill="#5e9e70"><circle cx="26" cy="128" r="12"/><circle cx="44" cy="134" r="9"/><circle cx="276" cy="134" r="10"/></g>' +
+        '<path d="M26 140v8M44 143v6M276 144v6" stroke="#7a5a40" stroke-width="2"/>' +
+        tower(132, 156, 1) + paw(140, 186, '#c9a77a', 10) + paw(150, 179, '#c9a77a', 30) + paw(170, 176, '#c9a77a', 60) + paw(186, 172, '#c9a77a', 70) +
+        flags(['22 98', '66 96', '107 68'], [C.coral, C.gold, '#3e9a96', '#f4b2a6']) +
+        flags(['157 68', '196 92', '232 96'], ['#3e9a96', C.coral, C.gold]) +
+        bench(204, 166, '#a0704a', '#5b4a3a', '#d8efc6');
+    } else if (k === 'lake') {
+      defs = '<linearGradient id="' + P + 'sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4a92"/><stop offset=".45" stop-color="#c9708f"/><stop offset=".8" stop-color="#f3a463"/><stop offset="1" stop-color="#f9d084"/></linearGradient>' +
+        '<linearGradient id="' + P + 'water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a47c"/><stop offset="1" stop-color="#7d5f9e"/></linearGradient>';
+      var planks = '', y;
+      for (y = 186; y > 125; y -= 5) {
+        planks += 'M' + f(146 + (191 - y) * 22 / 67) + ' ' + y + 'H' + f(168 + (191 - y) * 7 / 67);
+      }
+      g = '<rect width="300" height="200" fill="url(#' + P + 'sky)"/>' +
+        '<circle cx="150" cy="104" r="26" fill="#ffe6a6" opacity=".35"/><circle cx="150" cy="104" r="15" fill="#ffe6a6"/>' +
+        '<path d="M0 108Q36 94 70 104T134 102T204 98T300 104V120H0Z" fill="#6c4f7e"/>' +
+        '<circle cx="224" cy="80" r="7" fill="#ffe6a6" opacity=".35"/>' +
+        '<g transform="translate(224 102)"><path d="M-4 0L-3 -20H3L4 0Z" fill="#fff4e2"/><path d="M-3.8 -4h7.6v-4h-7.2zM-3.3 -12h6.6v-4h-6.2z" fill="' + C.coral + '"/>' +
+        '<rect x="-3.5" y="-24" width="7" height="4" fill="#ffe08a"/><path d="M-5 -24L0 -29L5 -24Z" fill="' + C.coral + '"/></g>' +
+        '<rect y="110" width="300" height="90" fill="#7a6079"/>' +
+        '<path d="M30 184C18 98 282 98 272 176C238 128 62 128 30 184Z" fill="url(#' + P + 'water)" stroke="#f3cfa8" stroke-width="1.2"/>' +
+        '<path d="M139 115h22M142 119h16M144 123h12M146 127h8M148 131h4" stroke="#ffe6a6" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<path d="M48 152q4-2 8 0M66 140q3-1.6 6 0M220 128q4-2 8 0M254 148q4-2 8 0M98 124q3-1.6 6 0M200 121q3-1.6 6 0" stroke="#fde0d0" stroke-width=".8" fill="none" opacity=".8"/>' +
+        '<path d="M168 128v10M175 126v8" stroke="#4a3040" stroke-width="1.4"/>' +
+        '<path d="M146 191H168L175 124H168Z" fill="#c38c5c"/>' +
+        '<path d="' + planks + '" stroke="#8e5f3e" stroke-width=".7"/>' +
+        '<path d="M164 126h14v-3h-14z" fill="#a8744a"/><path d="M176 123v-12" stroke="#5a3d2c" stroke-width="1.2"/><circle cx="176" cy="110" r="2.4" fill="#ffe08a"/>' +
+        '<path d="M56 186v-14M60 186v-18M64 186v-12M240 150v-12M244 150v-15" stroke="#3f3048" stroke-width="1.2"/><path d="M60 168v-5M244 135v-5M56 172v-4" stroke="#8a4a3a" stroke-width="2.4" stroke-linecap="round"/>' +
+        bench(196, 168, '#3f2c38', '#fff3e0', '#5e4a68');
+    } else {
+      defs = '<linearGradient id="' + P + 'sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1640"/><stop offset="1" stop-color="#34418a"/></linearGradient>' +
+        '<linearGradient id="' + P + 'water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23336e"/><stop offset="1" stop-color="#101a44"/></linearGradient>';
+      var bulbs = ['', '', ''], i, t;
+      for (i = 1; i < 12; i++) {
+        t = i / 12;
+        var bx = f((1 - t) * (1 - t) * 8 + 2 * (1 - t) * t * 80 + t * t * 170), by = f((1 - t) * (1 - t) * 16 + 2 * (1 - t) * t * 48 + t * t * 18);
+        bulbs[i % 3] += 'M' + bx + ' ' + f(by + 2) + 'h0';
+      }
+      g = '<rect width="300" height="200" fill="url(#' + P + 'sky)"/>' +
+        '<path d="M30 70h0M60 24h0M128 18h0M150 70h0M226 30h0M270 84h0M110 60h0M200 22h0" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>' +
+        burst(92, 58, 26, C.gold, 14) + burst(178, 44, 21, C.coral, 12) + burst(222, 92, 17, '#5fd6c8', 11) + burst(44, 100, 12, '#ffb36b', 10) +
+        '<path d="M0 132Q60 122 110 128T200 125T300 130V146H0Z" fill="#121a40"/>' +
+        tower(150, 134, .55, true) +
+        '<rect y="142" width="300" height="58" fill="url(#' + P + 'water)"/>' +
+        '<path d="M84 150h16M87 156h10M89 162h6M172 150h14M175 156h8M216 150h12M218 156h8M40 150h8" stroke="' + C.gold + '" stroke-width="1.4" stroke-linecap="round" opacity=".75"/>' +
+        '<path d="M172 150h14M216 150h12" stroke="#5fd6c8" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>' +
+        '<path d="M149 147h2M147.5 152h5" stroke="#ffe39a" stroke-width="1.2" stroke-linecap="round"/>' +
+        '<path d="M120 168q4-2 8 0M200 172q4-2 8 0M240 160q3-1.6 6 0M70 176q4-2 8 0" stroke="#6f86c8" stroke-width=".8" fill="none"/>' +
+        '<path d="M0 170Q60 160 120 168L128 200H0Z" fill="#0b1232"/>' +
+        '<path d="M8 16Q80 48 170 18" stroke="#3a4680" stroke-width=".7" fill="none"/><g stroke-width="3.6" stroke-linecap="round">' +
+        bulbs.map(function (v, n) { return '<path d="' + v + '" stroke="' + [C.gold, C.coral, '#5fd6c8'][n] + '"/>'; }).join('') + '</g>' +
+        bench(30, 166, '#6a7cc0', '#f7eedc', '#0b1232');
+    }
+  
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="风铃乐园明信片：' + S[k] + '">' +
+      '<defs>' + defs + '<clipPath id="' + P + 'clip"><rect x="9" y="9" width="282" height="182" rx="4"/></clipPath></defs>' +
+      '<rect width="300" height="200" rx="7" fill="' + C.cream + '"/>' +
+      '<g clip-path="url(#' + P + 'clip)">' + g + '</g>' +
+      '<rect x="9" y="9" width="282" height="182" rx="4" fill="none" stroke="#dccaa6" stroke-width=".8"/>' +
+      stamp() + '</svg>';
   }
   game.parkCard12={SCENES,NAMES,PRICE,MAX,store,card,list,clean,buy,stamp,write,send,art,open,preview,confirm,view,close,ui:()=>({...ui})}
 }
