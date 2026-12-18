@@ -1,4 +1,118 @@
 export function registerActivitiesFishing(game) {
+  const names=['柳堤浅湾','芦花水道','暮色深潭'];
+  const species=[
+    ['白鲢',22,48],['鲫鱼',10,28],['餐条',7,17],['翘嘴',14,38],
+    ['鲤鱼',22,58],['草鱼',26,72],['鳜鱼',17,35],['鲈鱼',16,42],['青鱼',31,80],
+    ['黄颡鱼',9,26],['黑鱼',22,49],['鳊鱼',16,34],['河虾',4,10],['小龙虾',7,14],
+    ['河蟹',5,12],['泥鳅',9,21],['鳗鲡',28,65],['银鱼',6,14]
+  ].map((a,i)=>[...a,i%3]);
+  game.species10=species;
+  game.fishSpots10=names;
+  const tips=['浅滩 · 稳稳收线','急流 · 小心连续冲刺','深水 · 留力遛大鱼'];
+  const mooring=()=>[0,1,2].includes(game.data.spot10)?game.data.spot10:0;
+  game.goFishing10=i=>{
+    if(!names[i])return;
+    const p=game.E13.props;
+    if(game.dialog.open)game.dialog.close();
+    if(p?.type==='fish'&&p.manual&&p.stage==='fight')return;
+    if(game.E13.running&&!(p?.type==='fish'&&p.manual))return game.speak('请先结束正在进行的活动');
+    game.data.spot10=i;
+    game.save();
+    if(!game.E13.running)game.quick13('fish',true);
+    else if(['wait','cast'].includes(p.stage))p.changeSpot(i);
+    else game.speak('下一竿去'+names[i]);
+  };
+  function paintShore(p){
+    const sky=game.$('#summerBank'),layer=p.scenery;
+    if(p.near||!sky?.width||!sky?.height||!layer?.getContext){if(layer)layer.hidden=true;return}
+    layer.hidden=false;
+    const key=[sky.width,sky.height,p.spot].join('/');
+    if(key===p.backdrop)return;
+    p.backdrop=key;
+    game.canvas.before(layer);
+    const c=layer.getContext('2d');
+    layer.width=sky.width;layer.height=sky.height;
+    const w=820*layer.width/layer.height,spot=p.spot;
+    let seed=612;
+    const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+    c.scale(layer.height/820,layer.height/820);
+    const dot=(x,y,a,b,t,color)=>{
+      c.fillStyle=color;c.beginPath();c.ellipse(x,y,a,b,t,0,Math.PI*2);c.fill()
+    };
+    const stem=(x,y,u,v,d,color)=>{
+      c.strokeStyle=color;c.lineWidth=d;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()
+    };
+    if(spot===0){
+      for(let j=0;j<41;j++){
+        const x=w*(.25*rand()-.03),h=125+rand()*238;
+        for(let y=0;y<h;y+=10){
+          const u=x+Math.sin(y/72)*18;
+          stem(u,y,x+Math.sin((y+10)/72)*18,y+10,1.3,'#487b4e');
+          dot(u+(y%20?-6:6),y,3.6,14,y%20?.48:-.48,['#7fb838','#35764c','#a8ce52'][j%3]);
+        }
+      }
+      for(let i=0;i<19;i++){
+        const x=w*(.02+rand()*.25),y=641+rand()*100;
+        dot(x,y+3,29,8,.04,'#174342aa');dot(x,y,29,8,.04,i%3?'#508d50':'#97c44c');
+        if(i%4===0)for(let n=-2;n<=2;n++)dot(x+n*4,y-9,5,12,n*.36,n%2?'#f4a7a6':'#ffefdf');
+      }
+    }else if(spot===1){
+      c.fillStyle='#f6b75c36';c.fillRect(0,0,w,820);
+      for(let i=0;i<140;i++){
+        const x=w*(i%2?rand()*.23:1-rand()*.22),y=620+rand()*240,h=98+rand()*226,d=rand()*57;
+        stem(x,y,x+d,y-h,2.4,'#816b38');
+        dot(x+d,y-h,6,29,d/h,i%3?'#ffefca':'#dcad67');
+        dot(x+d*.4,y-h*.36,5,43,.56,i%2?'#a2a835':'#4d763d');
+      }
+    }else{
+      const g=c.createLinearGradient(0,0,0,820);
+      ['#413074bc','#f98f6a80','#5d436d8c','#0e2b58d1'].forEach((color,i)=>g.addColorStop([0,.33,.68,1][i],color));
+      c.fillStyle=g;c.fillRect(0,0,w,820);
+      for(let i=0;i<85;i++)dot(rand()*w,rand()*163,1,1,0,'#fffbdbbc');
+      for(let i=4;i>=0;i--)dot(w*.27,136,43+i*16,43+i*16,0,i?'#ffd49a23':'#fff7cf');
+      for(let i=0;i<155;i++){
+        const y=575+rand()*245;
+        dot(w*.27+(rand()-.5)*(y-415)*.4,y,rand()*24,1.4,0,'#ffd19180');
+      }
+    }
+  }
+  function setupShore(p,panel){
+    p.scenery=document.createElement('canvas');
+    p.scenery.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1';
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;gap:4px;margin-bottom:7px';
+    panel.prepend(row);
+    p.tabs=names.map((label,i)=>{
+      const b=document.createElement('button');
+      b.textContent=label;b.style.cssText='font-size:12px;flex:1;border-radius:12px;padding:6px 0;color:#fff7e1;box-shadow:none;white-space:nowrap';
+      b.onclick=()=>p.changeSpot(i);row.append(b);return b;
+    });
+    p.row=row;
+    p.changeSpot=i=>{
+      if(!['wait','cast'].includes(p.stage)||!names[i])return;
+      p.spot=i;
+      if(game.data.spot10!==i){game.data.spot10=i;game.save()}
+      p.tabs.forEach((b,j)=>{b.style.background=j===i?'#357e68':'#ffffff12';b.setAttribute('aria-pressed',String(j===i))});
+      if(p.stage==='wait'){p.t=game.clock;p.next=p.t+2.25}
+    };
+    p.changeSpot(p.spot);
+    p.shadow=makeObj13(()=>{
+      game.egg(0x174a52,0,0,0,.91,.025,.24);
+      for(const s of [-1,1])game.egg(0x174a52,-.49,0,s*.08,.32,.025,.09,0,s*.44);
+    });
+    p.shadow.visible=false;p.remove.push(p.shadow);
+  }
+  function skitter(p,stage,t){
+    paintShore(p);
+    const o=p.shadow;
+    o.visible=stage==='wait'||stage==='bite';
+    if(!o.visible)return;
+    const a=stage==='wait'?Math.max(0,1-t/Math.max(.1,p.next-p.t)):0;
+    const drift=[.7,2.5,1.2][p.spot];
+    o.position.set(p.x+3.24+a*1.45,-.209,p.z+Math.sin(game.clock*drift)*(.06+a*1.47));
+    o.rotation.y=Math.PI+.26*Math.sin(t*9)+.47*a*Math.cos(t*drift);
+    o.scale.setScalar([.74,.9,1.16][p.spot]);
+  }
   function makeObj13(fn, parent = game.world) {
     let old = game.holder,
       g = game.holder = game.group(parent);
@@ -13,7 +127,24 @@ export function registerActivitiesFishing(game) {
     o.quaternion.setFromUnitVectors(game.v(0, 1, 0), d.normalize());
   }
   function fishModel13(spec) {
-    let specData = [[0xa8b9b9, 0x627f82, 1.12, .47, .29], [0xb9a56d, 0x7f7550, .70, .53, .31], [0xbcc7ca, 0x5d8c9b, .83, .23, .17], [0xadc6cc, 0x4d7483, 1.25, .27, .20]][spec],
+    if(spec>=12&&spec<=14){
+      const shell=[0xd39176,0xc54429,0x7f7349][spec-12],crab=spec===14;
+      return makeObj13(()=>{
+        game.egg(shell,0,0,0,crab?.75:.58,.34,crab?.81:.29);
+        for(const k of [-1,1]){
+          for(let j=0;j<4;j++)game.egg(shell,.17-j*.14,-.09,k*(crab?.43:.17),.065,.07,crab?.46:.24,0,j*.37-.44);
+          game.egg(0x332521,.29,.12,k*.11,.08,.08,.08);
+          if(spec!==12)game.egg(shell,.33,.04,k*.32,.34,.19,.17,0,k*.25);
+          else game.twig(game.v(.2,0,k*.05),game.v(.56,.2,k*.16),.018,shell);
+        }
+        if(!crab)for(let j=0;j<4;j++)game.egg(shell,-.22-j*.073,-j*j*.012,0,.17,.26-.03*j,.26-.03*j);
+      });
+    }
+    let specData = [[0xa8b9b9, 0x627f82, 1.12, .47, .29], [0xb9a56d, 0x7f7550, .70, .53, .31], [0xbcc7ca, 0x5d8c9b, .83, .23, .17], [0xadc6cc, 0x4d7483, 1.25, .27, .20],
+      [0xd5a25d,0xab5b22,1.25,.48,.32],[0x87966b,0x556842,1.25,.34,.26],[0xedc479,0x6e653a,1.25,.49,.3],
+      [0xaeb8ae,0x36524c,1.25,.38,.26],[0x687b77,0x2b4142,1.25,.35,.25],[0xfcbb47,0x765b33,1.25,.3,.23],
+      [0x576849,0x384034,1.25,.24,.18],[0xdfd6b2,0x919278,1.25,.65,.3],null,null,null,
+      [0xb5905e,0x6d5839,1.25,.18,.14],[0x72948c,0x445c51,1.25,.15,.13],[0xeffffa,0xa5d0d7,1.25,.15,.12]][spec],
       [c, d, l, h, w] = specData;
     return makeObj13(g => {
       game.egg(c, 0, 0, 0, l, h, w);
@@ -47,10 +178,10 @@ export function registerActivitiesFishing(game) {
       f.timer-=d;
       if(f.timer<=0){
         f.run=!f.run && f.energy>.1;
-        f.timer=f.run?.62+Math.random()*.54:1.15+Math.random()*1.5;
+        f.timer=f.run?[.69,.48,1.04][p.spot]+Math.random()*.38:[1.69,.82,1.55][p.spot]+Math.random()*1.15;
         if(f.run)f.dir*=-1;
       }
-      const pull=f.run?(.26+.1*f.power)*(.62+.38*f.energy):0;
+      const pull=f.run?([.235,.298,.278][p.spot]+.09*f.power)*(.62+.38*f.energy):0;
       f.tension+=d*((f.held?.29:-.34)+pull+.035*Math.sin(f.age*4.5));
       if(f.tension>=1)return '断线了，冲刺时松开收线';
       if(f.tension<=0)return '鱼线太松，鱼儿脱钩了';
@@ -72,6 +203,7 @@ export function registerActivitiesFishing(game) {
     fill.style.cssText='background:#ffd183;height:100%;border-radius:6px';
     bar.append(fill);
     button.before(readout,bar);
+    setupShore(p,panel);
     panel.hidden=false;
     button.style.touchAction='none';
     button.style.userSelect='none';
@@ -81,6 +213,7 @@ export function registerActivitiesFishing(game) {
     const release=()=>{if(p.fight)p.fight.held=false};
     function press(){
       if(game.E13.paused||game.dialog.open)return;
+      if(p.stage==='land'||p.stage==='release'){game.atlas10?.(game.fishNames13[p.kind]);return}
       if(p.stage==='fight'){p.fight.held=true;return}
       if(p.stage==='miss'){
         p.bait.visible=true;
@@ -123,7 +256,7 @@ export function registerActivitiesFishing(game) {
       document.removeEventListener?.('visibilitychange',release);
       panel.hidden=true;
       button.onclick=button.onpointerdown=button.onpointerup=button.onpointercancel=button.onlostpointercapture=null;
-      readout.remove();bar.remove();
+      readout.remove();bar.remove();p.row.remove();p.scenery.remove();track.hidden=false;
       button.textContent='提竿';
       track.style.background='';
       game.$('#castTrack i').style.cssText='';
@@ -137,6 +270,15 @@ export function registerActivitiesFishing(game) {
     readout.hidden=bar.hidden=!f;
     button.disabled=!f&&stage!=='miss'&&(!bite||p.hooked!=null);
     game.$('#castPin').style.left=100*(f?f.tension:u)+'%';
+    const landed=stage==='land'||stage==='release';
+    p.row.style.display=['cast','wait'].includes(stage)?'flex':'none';
+    track.hidden=landed;
+    if(landed){
+      button.disabled=false;
+      button.textContent='查看图鉴 · '+names[p.spot];
+      game.$('#floatNote').textContent=p.trophy;
+      return;
+    }
     if(f){
       zone.style.cssText='left:24%;width:53%';
       track.style.background='linear-gradient(90deg,#9b6844,#ffb961 24%,#ffb961 77%,#fa634d)';
@@ -147,7 +289,7 @@ export function registerActivitiesFishing(game) {
     }else{
       zone.style.cssText='';track.style.background='';
       button.textContent=stage==='miss'?'再抛一竿':'提竿 · 空格';
-      game.$('#floatNote').textContent=bite?(u<.28?'先别急…':u<=.72?'现在提竿！':'鱼要跑了！'):stage==='wait'?'看漂，进入绿色时提竿':stage==='miss'?p.reason:stage==='lift'?'稳住，提鱼上岸！':'已钓 '+p.caught+' 尾';
+      game.$('#floatNote').textContent=bite?(u<.28?'先别急…':u<=.72?'现在提竿！':'鱼要跑了！'):stage==='wait'?'看漂，进入绿色时提竿':stage==='cast'?tips[p.spot]:stage==='miss'?p.reason:stage==='lift'?'稳住，提鱼上岸！':'已钓 '+p.caught+' 尾';
     }
   }
   function startFish13() {
@@ -155,6 +297,7 @@ export function registerActivitiesFishing(game) {
       remove: [],
       type: 'fish',
       stage: 'cast',
+      spot:mooring(),
       t: game.clock,
       next: game.clock + 3,
       caught: 0,
@@ -296,7 +439,7 @@ export function registerActivitiesFishing(game) {
       o.position.copy(h).sub(game.v(p.mouth, 0, 0).applyQuaternion(o.quaternion));
       if (stage === 'release') o.position.lerp(game.v(p.x - .46, .31, z), u);
     }
-    if(p.manual)updateMeter(p);
+    if(p.manual){skitter(p,stage,t);updateMeter(p)}
     if(f){
       if(!result)return;
       p.fight=null;
@@ -314,6 +457,7 @@ export function registerActivitiesFishing(game) {
     if (game.clock < p.next) return;
     function next(k, d, msg) {
       p.stage = k;
+      if(p.manual&&k==='wait')skitter(p,k,0);
       p.t = game.clock;
       p.next = game.clock + d * (p.fast ? .57 : 1);
       game.E13.summary = msg;
@@ -329,22 +473,21 @@ export function registerActivitiesFishing(game) {
         next('miss', 1.45, '脱钩了，收线看看鱼饵');
         return;
       }
-      let k = p.kind = [1, 2, 1, 2, 3, 0][Math.floor(Math.random() * 6)],
-        range = [[22, 48], [10, 28], [7, 17], [14, 38]][k];
+      const k=p.kind=p.spot+3*Math.floor(Math.random()*6),range=species[k].slice(1,3);
       p.cm = +(range[0] + (range[1] - range[0]) * Math.random() ** 1.55).toFixed(1);
-      let len = [1.12, .70, .83, 1.25][k],
-        scale = p.cm * .019 / len;
+      let len = [1.12,.7,.83][k]||(k>=12&&k<=14?.88:1.25),
+        scale = Math.max(.37,p.cm*.019) / len;
       p.fish = fishModel13(k);
       p.fish.scale.setScalar(scale);
-      p.mouth = .49 * len * scale;
+      p.mouth=(k>=12&&k<=14?.32:.49*len)*scale;
       p.fish.position.copy(h);
       p.fish.rotation.z = Math.PI / 2;
       p.fish.position.y -= p.mouth;
       p.remove.push(p.fish);
       p.bait.visible = false;
       if(p.manual){
-        const power=Math.min(1,p.cm/48);
-        p.fight={age:0,at:game.clock,tension:.5,energy:1,held:false,run:false,timer:1.25,distance:3.1+1.7*power,power,dir:Math.random()<.5?1:-1};
+        const power=Math.min(1,.16*p.spot+p.cm/72);
+        p.fight={age:0,at:game.clock,tension:.5,energy:1,held:false,run:false,timer:1.25,distance:2.84+.58*p.spot+1.45*power,power,dir:Math.random()<.5?1:-1};
         next('fight',33,'按住收线，松开放线，别让鱼挣脱');
         updateMeter(p);
         return;
@@ -355,14 +498,19 @@ export function registerActivitiesFishing(game) {
         name = game.fishNames13[p.kind];
       p.caught++;
       p.lastHook=null;
+      const book=game.data.fishBook10??={},entry=book[name]??={count:s.fish[name]||0,best:0,spots:[]};
+      p.trophy=(!entry.count?'初次发现 · ':p.cm>entry.best?'新纪录 · ':'钓获 · ')+name+'  '+p.cm+' 厘米';
+      entry.count++;entry.last=p.cm;entry.best=Math.max(entry.best,p.cm);
+      if(!entry.spots.includes(p.spot))entry.spots.push(p.spot);
       game.keep19(name, p.cm);
-      game.event9?.('fish');
+      if(p.manual)game.event9?.('fish');
       s.fish[name] = (s.fish[name] || 0) + 1;
       s.best = Math.max(s.best, p.cm);
       s.lengths = [name + ' ' + p.cm + ' 厘米', ...(s.lengths || [])].slice(0, 12);
+      game.collection10?.();
       game.save();
       game.award9('fish13' + p.kind, '初遇' + name, '湖畔鱼获');
-      next('land', 2.8, name + ' · ' + p.cm + ' 厘米 · 共 ' + p.caught + ' 尾');
+      next('land', p.manual?4:2.8, name + ' · ' + p.cm + ' 厘米 · 共 ' + p.caught + ' 尾');
     } else if (stage === 'land') next('release', 1.9, '收入鱼篓，可以带去南门卖给小王');else if (stage === 'miss') next('inspect', 1.8, '收回鱼钩，检查钩尖有没有露出来');else if (stage === 'inspect') next('bait', 2.1, p.exposed ? '钩尖露出来了，补上新饵' : '鱼饵还在，整理好再抛');else {
       if (p.fish) {
         p.fish.removeFromParent();
@@ -372,6 +520,7 @@ export function registerActivitiesFishing(game) {
       p.bait.visible = true;
       p.recast = true;
       next('cast', 1.65, '重新抛竿');
+      if(p.manual)p.changeSpot(mooring());
     }
   }
   Object.assign(game, {
@@ -382,6 +531,6 @@ export function registerActivitiesFishing(game) {
     fishTick13
   });
   return function initialize() {
-    game.fishNames13 = ['白鲢', '鲫鱼', '餐条', '翘嘴'];
+    game.fishNames13 = species.map(s=>s[0]);
   };
 }

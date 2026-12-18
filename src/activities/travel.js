@@ -317,7 +317,7 @@ export function registerActivitiesTravel(game) {
     game.persist13 = () => {
       try {
         localStorage.lionTasks13 = JSON.stringify({
-          queue: game.E13.queue,
+          queue: game.E13.queue.filter(item=>!item.instant10),
           loop: game.E13.loop,
           pose: game.E13.pose
         });

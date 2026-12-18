@@ -114,7 +114,7 @@ export function registerCoreBoot(game) {
     game.bind13();
     game.run.disabled = false;
     game.$('#load').remove();
-    game.speak(game.purse.check.Lion && Date.now() - game.purse.check.Lion >= 604800000 ? 'Lion 该去北区复查啦' : game.purse.check['来喜'] && Date.now() - game.purse.check['来喜'] >= 604800000 ? '来喜该去北区复查啦' : '点「小镇」试试摩天轮、手动钓鱼和街坊小铺', 5);
+    game.speak(game.purse.check.Lion && Date.now() - game.purse.check.Lion >= 604800000 ? 'Lion 该去北区复查啦' : game.purse.check['来喜'] && Date.now() - game.purse.check['来喜'] >= 604800000 ? '来喜该去北区复查啦' : '点「安排活动」，看看今天去哪里玩。', 5);
     if (['#summer','#soft-summer'].includes(location.hash))game.summerWalk()
     game.initForecast()
     const demo=location.hash.replace('#soft-','#')
@@ -127,6 +127,13 @@ export function registerCoreBoot(game) {
     if (["#mall","#soft-mall"].includes(location.hash))game.jumpTo("mall")
     if (["#fish","#soft-fish"].includes(location.hash)) {game.jumpTo("lake");game.quick13("fish",true)}
     if(demo==='#market'){game.summerDay=true;game.go(4,-11.85,9.15);game.rot=-.53;game.tilt=.56;game.zoom=.94;game.preferredView()}
+    if(demo==='#plan')game.afterStart9=game.panel13
+    if(demo==='#atlas')game.afterStart9=()=>game.atlas10()
+    if(demo==='#dinner')game.afterStart9=()=>game.dinner10()
+    if(demo==='#chance'||demo==='#fire'){
+      game.go(4,-76,14)
+      game.afterStart9=()=>game.encounter10(demo==='#fire'?'fire':undefined)
+    }
     if(demo==='#bag')game.afterStart9=game.bag
     if(demo==='#story')game.afterStart9=game.quest9
     if(demo==='#portrait'){game.enterHouse(24);game.petPortrait9?.()}

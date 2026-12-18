@@ -1,5 +1,6 @@
 export function registerCoreNavigation(game) {
   function go(l, x = l === 4 ? 3.55 : l === 0 ? 9.91 : l === 2 ? 5.21 : l === 3 ? .49 : -1.53, z = l === 4 ? .36 : l === 0 ? 13.4 : l === 2 ? 4.32 : l === 3 ? 3.57 : 1) {
+    game.closeDinner10?.()
     game.closePortrait9?.()
     game.clearDrive9()
     const parking = l === 0 && z > 10;

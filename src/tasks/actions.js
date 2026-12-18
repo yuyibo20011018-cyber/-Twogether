@@ -138,10 +138,7 @@ export function registerTasksActions(game) {
     game.show('更多', '', [['故事委托',game.quest9],['口袋小镇', game.town19], ['家人', () => game.show('和谁一起玩？', '', game.names.slice(0, 4).map((n, i) => [n, () => game.family14(i)]))], ['邻居簿',()=>game.directory()], [game.hideLabels ? '显示互动提示' : '收起互动提示', () => {
       game.hideLabels = !game.hideLabels;
       game.labels();
-    }], ['湖畔手记', game.journal12], ['成就墙', game.wall9], ['鱼获记录', () => {
-      let s = game.social12();
-      game.show('鱼获记录', game.fishNames13.map(f => f + ' ' + (s.fish[f] || 0) + ' 尾').join('\n') + '\n最近钓获\n' + (s.lengths || []).join('\n'), []);
-    }], ['四季与时间', () => {
+    }], ['湖畔手记', game.journal12], ['成就墙', game.wall9], ['渔获图鉴',()=>game.atlas10()], ['小区巧遇',()=>game.encounter10()], ['团圆晚餐',()=>game.dinner10()], ['四季与时间', () => {
       if (game.E13.running) game.stop13();
       game.timeMenu();
     }], ['音效', () => {

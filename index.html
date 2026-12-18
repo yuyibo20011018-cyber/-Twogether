@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lion 的小家 · Twogether 1.2.0-beta.9</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lion 的小家 · Twogether 1.2.0-beta.10</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;background:#b6d7bf;color:#573827;font: bold 16px "PingFang SC","Microsoft Yahei",sans-serif;overflow:hidden}canvas{display:block;touch-action:none;cursor:pointer}button,input{font:inherit;color:inherit;border:0}button{cursor:pointer;transition:transform .18s;background:none}button:hover{transform:translateY(-3px)}button:active{transform:scale(.95)}.card,dialog,#say{background:#fff9ea;border:3px solid #fffef7;box-shadow:0 3px 0 #d6aa79,0 7px 20px #63341533;border-radius:26px}body>div,body>button{position:fixed}#pet{left:23px;top:22px;display:flex;align-items:center;gap:11px;padding:6px 18px 6px 6px;text-align:left}#pet img{width:72px;background:#ffda96;border-radius:50%}b{font-size:21px}#meters{display:flex;gap:9px;margin-top:5px}i{display:flex;align-items:center;gap:3px;font:800 14px system-ui}svg{width:23px;height:23px;vertical-align:middle}i svg{width:17px;height:17px}#where{top:23px;left:50%;transform:translateX(-50%);padding:11px 21px;border-radius:35px;white-space:nowrap}#tools{top:23px;right:24px;display:flex;gap:11px}.round{border-radius:50%;width:48px;height:48px}#floors{right:25px;top:49%;transform:translateY(-50%);display:grid;padding:6px;gap:4px;border-radius:32px}#floors button{width:50px;height:51px;border-radius:24px;font-size:17px}.on,.action{background:#ed8647;color:white;box-shadow:inset 0 -3px #d36836}#dock{bottom:25px;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center}#family{display:flex;padding:5px 14px 7px;gap:10px;border-radius:36px}#family button,#bag{font-size:14px}#family img{display:block;width:58px;border-radius:50%;margin:-13px 0 4px;border:3px solid #fffbef;box-shadow:0 2px 3px #683e1726}#bag{width:76px;height:76px;border-radius:30px}#bag svg{width:33px;height:33px;display:block;margin:auto auto 4px;color:#aa5a2f;fill:#ffc879}
 #say{pointer-events:none;transform:translate(-50%,-100%);padding:10px 18px;border:2px solid #efb072;color:#995429;white-space:nowrap;font-size:15px}#say:after{content:'';position:absolute;bottom:-7px;left:calc(50% - 6px);width:11px;height:11px;background:#fff9ea;border:solid #efb072;border-width:0 2px 2px 0;transform:rotate(45deg)}#hint{left:24px;bottom:29px;font-size:14px;color:white;text-shadow:0 1px 4px #65391b;background:#542c1855;padding:9px 14px;border-radius:18px}
@@ -5788,6 +5788,720 @@ function registerQuest(game) {
   }
 }
 
+// ui/specimens
+function registerSpecimens(game){
+  // Each plate has its own paint servers so thumbnail and enlarged specimen can coexist.
+  let serial=0
+  const ink='#334747',paper='#fff3cc',clear='none'
+  const path=(d,fill=clear,s=ink,w=1.4,a=1)=>`<path d="${d}" fill="${fill}" stroke="${s}" stroke-width="${w}" opacity="${a}"/>`
+  const oval=(x,y,r,h,c,a=1)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${h}" fill="${c}" opacity="${a}"/>`
+  const group=(tr,body)=>`<g transform="${tr}">${body}</g>`
+  const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+  const eye=(x,y,r=5)=>group('translate('+x+' '+y+') scale('+r/5+')',oval(0,0,6,6,ink)+oval(0,0,5,5,'#ffe798')+oval(-.6,0,3.9,4,'#1b3034')+oval(-2,-1.9,1.45,1.32,'#fff'))
+  // Depth, upper hue, middle hue, fin hue, forehead height and markings.
+  const atlas={
+    白鲢:[29,'#416978','#a8c8c7','#97b6b3',-3,'silver'],
+    鲫鱼:[31,'#504b39','#b6a66f','#b08354',5,'bronze'],
+    餐条:[15,'#376885','#9ad4d4','#a2c8c4',0,'flash'],
+    翘嘴:[21,'#375974','#78acc0','#9aacbf',-12,'jaw'],
+    鲤鱼:[32,'#854322','#eba649','#d45934',10,'carp'],
+    草鱼:[23,'#3b5542','#a6b674','#889754',2,'olive'],
+    鳜鱼:[30,'#574931','#d0b147','#a48748',-2,'marble'],
+    鲈鱼:[24,'#334e54','#8faeab','#719493',-4,'spots'],
+    青鱼:[22,'#243546','#547080','#344e62',5,'blue'],
+    黄颡鱼:[21,'#3c3a26','#ebb632','#dc913a',3,'whisker'],
+    黑鱼:[21,'#252f2e','#716f45','#5f6246',0,'snake'],
+    鳊鱼:[36,'#254752','#7daca6','#749a95',4,'diamond'],
+    泥鳅:[14,'#5a4026','#c28942','#bf743b',3,'loach'],
+    银鱼:[8,'#6689a1','#d3e9ee','#c2dce6',0,'glass']
+  }
+  function fin(shape,veins,c){
+    return path(shape,c,ink,1.3)+path(veins,clear,paper,1,.64)
+  }
+  function fish([h,back,mid,accent,snout,coat],id){
+    const has=(...types)=>types.includes(coat)
+    const thin=has('glass','loach','flash'),long=has('loach','snake','whisker'),barred=has('marble','snake','whisker')
+    const y=63-h,z=63+h,t=thin?5:long?10:8
+    const mouth=63+snout
+    const body='M14 '+mouth+' Q33 '+(y+4)+' 64 '+(long?y:y+2)+' C103 '+(y-(long?0:6))+' 151 '+(long?y:y+4)+' 187 '+(63-t)+' L187 '+(63+t)+' C156 '+(long?z-1:74)+' 126 '+(z+3)+' 83 '+z+' Q35 '+z+' 14 '+(mouth+3)+'Z'
+    const eyeX=thin?31:36,eyeY=has('silver')?66:has('jaw')?56:63-h*.26
+    let tail=long&&!has('whisker')?
+      fin('M181 54Q221 35 223 63Q222 91 181 72Z','M186 57L212 50M186 60L219 57M186 64H220M186 67L217 71M186 69L210 77',accent):
+      group('translate(0 63) scale(1 '+(thin?.58:has('spots','marble')?.86:1)+') translate(0 -63)',
+        fin('M180 55Q195 41 227 32Q221 49 '+(has('spots','marble')?'216':'203')+' 63Q222 79 225 94Q196 86 180 71Z','M186 56L220 37M186 59L215 46M186 62L207 55M186 65L206 70M186 68L215 80M186 71L221 89',accent))
+    let dorsal
+    if(has('marble','spots')){
+      dorsal='M65 10L70 -8L76 0L81 -14L87 -4L94 -16L99 -4L107 -13L111 -2L120 -10L127 4Q140 -13 159 0L155 19Z'
+    }else if(has('snake')){
+      dorsal='M54 9Q74 -15 111 -10T178 8L173 19Z'
+    }else if(has('whisker')){
+      dorsal='M63 6L89 -21L88 -12Q105 -9 104 8L132 11Q157 -3 167 11L165 19Z'
+    }else if(has('bronze','carp')){
+      dorsal='M65 9L87 -17L98 -10Q125 -4 151 -1L146 18Z'
+    }else if(has('glass','jaw')){
+      dorsal='M113 8L146 -12Q142 -5 156 8Z'
+    }else{
+      dorsal='M86 6L114 -18Q119 -14 129 -11L126 9Z'
+    }
+    const d=id+'d',g=id+'g',p=id+'p'
+    const defs=`<defs><linearGradient id="${g}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${back}"/><stop offset=".47" stop-color="${mid}"/><stop offset=".86" stop-color="${has('blue','snake')?'#b5bca2':'#fff3d4'}"/><stop offset="1" stop-color="${mid}"/></linearGradient><clipPath id="${d}"><path d="${body}"/></clipPath><clipPath id="${p}"><path d="${dorsal}"/></clipPath></defs>`
+    const top=group('translate(0 '+y+')',path(dorsal,accent)+`<g clip-path="url(#${p})">`+repeat(21,j=>path('M'+(56+j*6)+' 10l12 -26',clear,paper,1,.55))+'</g>')
+    const anal=group('translate(0 '+z+') scale(1 '+(thin?.65:1)+')',fin(has('diamond','snake','whisker','jaw')?'M102 -7Q122 20 164 4L157 -17Z':'M124 -9Q136 12 161 7L151 -14Z','M119 -4L129 7M130 -3L140 6M138 -4L147 6M146 -6L155 4',accent)+fin('M74 -5Q80 11 110 15L95 -6Z','M83 -2L99 10M89 0L104 11',accent))
+    let pattern=''
+    if(!long&&!has('glass')){
+      const m=has('carp','bronze','olive')?10:8
+      pattern=repeat(9,j=>path('M'+(53+j%2*m*.5)+' '+(y+2+j*m*.68)+('q'+m+' '+m*.37+' 0 '+m*.77+'m'+m+' '+(-m*.77)).repeat(16),clear,ink,.97,has('olive','carp','blue')?.48:.24))
+    }
+    if(barred)pattern+=repeat(6,j=>group('translate('+(49+j*22)+' '+(y+j%3)+') scale(.85 '+h/28+')',path('M-9 -4L4 -5Q-1 5 9 15L6 24L18 37L9 38L-3 24L-2 14L-11 5Z',back,clear,0,.84)))
+    if(barred||has('spots','loach'))pattern+=repeat(33,j=>oval(46+(j*23)%131,y+4+((j*59)%37)*h/26,has('spots')?1.75:3.4,1.85,back,.87))
+    if(has('glass','flash','jaw','silver'))pattern+=path('M42 61Q101 53 186 63Q90 62 44 68Z','#f8ffff',clear,0,.8)
+    if(has('blue','loach','flash'))pattern+=path('M30 62Q77 53 187 63',clear,back,3,.79)
+    const clipped=`<g clip-path="url(#${d})">`+pattern+path('M49 65Q108 71 187 63',clear,paper,1.1,.74)+path('M12 20H61Q45 41 62 81L49 103H14Z',mid,clear,0,.52)+repeat(21,j=>oval(44+j*6,58+Math.sin(j*.71)*4,.9,.7,paper,.73))+'</g>'
+    const gill=group('translate(0 63) scale(1 '+h/28+')',path('M50 -16Q66 2 46 17M54 -15Q66 -3 57 9',clear,ink,1.4,.76)+path('M47 17Q57 12 58 2',clear,paper,2,.88))
+    const whiskers=has('loach','whisker','carp')?path('M17 '+mouth+'Q11 79 5 80M19 '+(mouth+3)+'Q22 84 13 89'+(has('whisker')?'M19 66Q36 69 38 82T76 94M16 64Q13 40 47 34M20 67Q28 73 26 99':''),clear,ink,1.35):''
+    const lip=has('jaw','marble','spots','snake')?path('M14 '+mouth+' Q24 '+(mouth+7)+' 41 69',clear,ink,2):path('M14 '+mouth+'q6 4 12 1')
+    const side=group('translate(56 66) scale('+(thin?.64:1)+')',fin('M0 0Q21 -5 40 10Q17 20 0 0Z','M4 1L34 10M9 5L27 12M10 0L30 6',accent))
+    return defs+tail+top+anal+path(body,'url(#'+g+')',ink,1.8)+clipped+gill+side+lip+whiskers+eye(eyeX,eyeY,thin?3.4:5.3)
+  }
+  function eel(){
+    return path('M12 60C21 24 74 13 117 50S184 111 227 40Q210 119 147 100C107 85 85 34 37 72Q16 79 12 60Z','#536452')+
+      path('M13 61C45 8 94 35 126 68S201 110 226 44Q199 121 137 88C99 66 79 40 36 73Q18 75 13 61Z','#9e9b60')+
+      path('M15 65C63 40 76 37 129 81Q188 121 220 61Q197 122 134 91C95 73 78 48 40 72Q27 80 15 65Z','#ffebbc')+
+      path('M13 63Q21 67 34 60M43 43Q52 52 45 63')+eye(31,53,4.5)+fin('M49 55Q68 49 76 62Q59 68 49 55Z','M52 56L69 61','#c79354')
+  }
+  function crab(){
+    const shell='#758055',edge='#413f36',gold='#d38a45'
+    const side=repeat(2,k=>group(k?'translate(240 0) scale(-1 1)':'',repeat(4,j=>group('translate('+(j*5)+' '+j*9+') rotate('+(-j*6)+' 87 58)',path('M94 55L53 45L22 75L19 90L28 79L56 55L98 70Z',shell,edge)+oval(55,51,4.5,5,gold)+path('M50 54L30 74',clear,paper,1.6)))+
+      path('M90 61L63 60L45 41L54 28L67 45L95 48Z',gold,edge)+
+      path('M62 42C29 56 21 21 35 8Q36 25 52 22L44 5Q77 12 62 42Z',shell,edge,1.9)+
+      path('M33 26Q36 42 52 40M65 50L83 54',clear,paper,2)+
+      repeat(8,j=>oval(43+j*2,32+Math.sin(j*3)*5,1,1,gold))+eye(99,34,5)))
+    return side+path('M77 63L69 52L75 51L70 43L79 44L78 38L88 39Q119 27 152 39L163 38L162 45L170 43L165 51L171 51L162 68Q153 92 120 95Q87 92 77 63Z',shell,edge,1.9)+
+      path('M81 54Q90 34 118 43Q146 34 156 54L141 73L117 83L96 73Z','#93975a',clear)+
+      repeat(2,j=>group(j?'translate(240 0) scale(-1 1)':'',path('M84 50Q94 43 109 47M81 61Q91 81 114 85M102 54L112 60L108 70',clear,edge,1.9,.59)+repeat(8,k=>oval(87+k*4,53+Math.sin(k*1.81)*7,1.3,1.2,paper,.6))))+oval(119,53,8,4,paper,.35)
+  }
+  function shrimp(red){
+    const shell=red?'#c14232':'#7daca7',tint=red?'#ff8555':'#c3dacf',depth=red?'#872f28':'#41746f'
+    const legs=repeat(6,j=>group('translate('+j*9+' 0)',path('M86 60L64 79L78 96L61 80Z',tint,depth,1.6)))
+    const feelers=path('M76 54Q12 1 9 53M81 50Q27 13 17 17M76 47Q59 7 131 11M79 51Q59 18 9 85',clear,depth,1.35)
+    const claw=path('M92 54L65 40L53 36Q23 41 12 20Q32 31 42 23L19 12Q53 4 61 28L96 40Z',shell,depth,1.9)+path('M27 13Q53 11 56 27M61 32L80 43',clear,paper,2,.69)
+    const fan=fin('M179 77Q211 65 230 83L204 89L227 98L215 110L193 94L197 113Q175 103 179 77Z','M182 80L217 81M186 83L213 101M183 84L191 103',shell)
+    const abdomen=repeat(6,j=>group('translate('+[159,152,140,129,114,99][j]+' '+[65,52,42,36,35,36][j]+') rotate('+[39,34,23,13,-1,-7][j]+')',path('M0 0Q22 -7 39 3L35 17L39 23Q22 20 5 35Z',j%2?shell:tint,depth)+path('M8 7Q19 0 32 5',clear,paper,2,.79)+oval(22,12,2,2,depth)))
+    return feelers+legs+(red?claw+group('translate(10 115) scale(1 -1)',claw):'')+fan+abdomen+
+      path('M43 36L73 40Q103 24 125 37L121 63Q96 82 66 57Z',shell,depth,1.9)+
+      path('M61 43L95 39Q116 33 117 42Q100 41 91 49Z',tint,clear)+path('M79 55Q97 63 113 49',clear,depth)+eye(73,42,5)+
+      repeat(12,j=>oval(81+3*j,52+Math.sin(j*4)*7,1,1,paper,.78))
+  }
+  game.aquaticArt10=name=>{
+    const id='plate10_'+serial+++'_'
+    const art=name==='河蟹'?crab():name==='河虾'||name==='小龙虾'?shrimp(name==='小龙虾'):name==='鳗鲡'?eel():fish(Object.hasOwn(atlas,name)?atlas[name]:atlas.鲫鱼,id)
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" aria-hidden="true" focusable="false" stroke-linejoin="round" stroke-linecap="round">${art}</svg>`
+  }
+}
+
+// ui/atlas
+function registerAtlas(game){
+  // Keep legacy catch totals (including released fish), never add the overlapping ledgers.
+  const notes={
+    白鲢:'一侧身，像有人把一片银纸贴在了水面上。',鲫鱼:'圆滚滚的肚皮，一点点试探。小波说它比自己还挑食。',餐条:'细长的银线在水里一闪。眨一下眼，已经游远了。',
+    翘嘴:'下巴翘得很神气。对着它画侧脸，铅笔总要往上挑一下。',鲤鱼:'嘴角的两对小须，像爸爸茶杯上画的老先生。',草鱼:'背上的鳞片一排排叠着，像雨后屋顶的绿瓦。',
+    鳜鱼:'鳍像一把扇子，身上的深色斑块让它很会藏。',鲈鱼:'背鳍竖起来，水里就多了一座小山。',青鱼:'背上有一层淡淡的青黑色。远看像一道游动的影子。',
+    黄颡鱼:'胡须比画里的还长。Lion 盯着看了好一会儿。',黑鱼:'身上的花纹像碎石，转了弯才看清它的轮廓。',鳊鱼:'扁扁的身体一转，像一把晃动的蒲扇。',
+    河虾:'小须轻轻扫过水草，弓起腰就向后弹了出去。',小龙虾:'两把大钳子高高举着，像在指挥一支小乐队。',河蟹:'横着走也很快。它和来喜比过一次，谁也没走直线。',
+    泥鳅:'从泥底钻出个小脑袋，在纸上画了一道弯。',鳗鲡:'身子像一截长长的丝带，一摆尾就滑了出去。',银鱼:'背后映着水光，几乎能透过身体看见纸上的字。'
+  }
+  const number=v=>Number.isFinite(+v)&&+v>0?+v:0
+  const cm=v=>v?Number(v.toFixed(1))+' cm':'暂无'
+  const crustaceans=new Set(['河虾','小龙虾','河蟹'])
+  game.logPractice10=(name,len)=>{
+    if(!notes[name]||!number(len))return
+    const book=game.data.fishBook10??={},entry=book[name]??={count:0,best:0,spots:[]}
+    entry.last=number(len)
+    entry.best=Math.max(number(entry.best),entry.last)
+    entry.count=Math.max(number(entry.count)+1,number(game.social12().fish[name]))
+  }
+  game.fishPages10=()=>{
+    const old=game.social12(),raw=game.data.fishBook10||{}
+    return game.species10.map(([name,min,max,spot],index)=>{
+      const e=raw[name]||{},bag=(game.purse?.fish||[]).filter(f=>f.name===name)
+      const lengths=(old.lengths||[]).filter(x=>typeof x==='string'&&x.startsWith(name+' ')).map(x=>number(parseFloat(x.slice(name.length)))).filter(Boolean)
+      const best=Math.max(number(e.best),...lengths,...bag.map(f=>number(f.len)))
+      const count=Math.max(number(old.fish?.[name]),number(e.count),lengths.length,bag.length,+!!best)
+      const last=number(e.last)||lengths[0]||number(bag.at(-1)?.len)
+      return {name,min,max,spot,index,count,best,last,kept:bag.length,where:e.spots||[],size:max<=20?'小型':max<=50?'中型':'大型',unit:crustaceans.has(name)?'只':'尾'}
+    })
+  }
+  const css=`
+  dialog:has(#atlas10){width:min(954px,96vw);padding:22px 24px 20px;background:#fff9e9;overflow:auto;overscroll-behavior:contain;max-height:94dvh}
+  dialog:has(#atlas10) section>h2{text-align:left;color:#234d46;font:800 24px LionSerif,serif;margin:0 0 4px;letter-spacing:.06em}
+  #atlas10{color:#284b43;line-height:1.45;text-align:left;font-size:14px}
+  #atlas10 button{margin:0;color:inherit;box-shadow:none;font-size:inherit;padding:8px 13px;min-height:36px;border-radius:20px;background:#f0e8d1;transition:background .15s}
+  #atlas10 button:hover{background:#e2edda;transform:none}
+  #atlas10 button:focus-visible{outline:3px solid #df8551;outline-offset:-3px}
+  #atlas10 button[aria-pressed=true],#atlas10 button.pond{color:#fffdf0;background:#246857}
+  #atlas10 .tally{font-size:13px;color:#6d715a;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  #atlas10 .progress{width:116px;height:7px;border-radius:9px;overflow:hidden;background:#e8dec3}
+  #atlas10 .progress b{background:#d47f49;display:block;height:100%}
+  #atlas10 .filters{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:14px 0 12px}
+  #atlas10 .filters select{appearance:auto;min-height:36px;margin-left:auto;background:#fffcf2;color:#395b4e;font:inherit;border:1px solid #d6ceaf;border-radius:12px;padding:5px 8px}
+  #atlas10 .spread{display:grid;grid-template-columns:1.6fr 1fr;gap:15px;align-items:start}
+  #atlas10 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px 6px 4px 1px;max-height:min(62dvh,485px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a4bda8 transparent}
+  #atlas10 .tiles button{position:relative;padding:6px 5px;border-radius:13px;background:#fcf6e3;border:1px solid #ded6bb;overflow:hidden}
+  #atlas10 .tiles button[aria-pressed=true]{background:#e2f0dd;color:#1d5447;border-color:#297c61;box-shadow:inset 0 0 0 1px #297c61}
+  #atlas10 .tiles svg{width:88%;height:auto;display:block;margin:0 auto;max-height:83px}
+  #atlas10 .tiles .unseen svg{opacity:.58;filter:grayscale(.9) sepia(.32)}
+  #atlas10 .tiles small{display:block;font-size:11px;color:#786c53}
+  #atlas10 .tiles i{position:absolute;right:6px;top:6px;font:700 11px system-ui;color:#fff;background:#337a63;padding:1px 6px;border-radius:10px}
+  #atlas10 .page{padding:16px;border:1px solid #d6ccb3;border-radius:17px;background:#fffdf3;box-shadow:0 3px 0 #9e79431c;overflow:hidden}
+  #atlas10 .plate{border-radius:12px;background:linear-gradient(#e7f0db,#c0dfd6);padding:10px;position:relative;isolation:isolate}
+  #atlas10 .plate svg{width:100%;height:auto;display:block;filter:drop-shadow(1px 5px 2px #296a681f)}
+  #atlas10 .plate:after{content:'';position:absolute;left:5%;right:5%;bottom:8px;height:6px;background:repeating-linear-gradient(to right,#6c9a88 0 1px,transparent 1px 5%);border-bottom:1px solid #6c9a88}
+  #atlas10 .folio{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.04em;color:#805331;margin:0 0 8px}
+  #atlas10 .name{font:800 23px LionSerif,serif;margin:11px 0 5px}
+  #atlas10 .meta{font-size:13px;color:#557562}
+  #atlas10 .note{font:500 15px/1.65 LionSerif,serif;margin:9px 0 12px}
+  #atlas10 .stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px dashed #c2ba9e;padding-top:9px;gap:5px}
+  #atlas10 .stats span{font-size:12px;color:#7e715c}
+  #atlas10 .stats b{display:block;font-size:14px;color:#264c45}
+  #atlas10 .pond{width:100%;margin-top:13px;border-radius:13px;min-height:42px}
+  #atlas10 .footer{margin-top:11px;font-size:12px;color:#756c55}
+  @media(max-width:710px){
+    dialog:has(#atlas10){padding:16px 11px}
+    #atlas10 .spread{grid-template-columns:1fr;gap:9px}
+    #atlas10 .filters{margin:10px 0 8px;font-size:12px;gap:4px}
+    #atlas10 .filters button{padding:5px 9px}
+    #atlas10 .tiles{grid-template-columns:repeat(3,minmax(0,1fr));max-height:30dvh;gap:5px}
+    #atlas10 .tiles svg{max-height:52px}
+    #atlas10 .page{display:grid;grid-template-columns:42% 1fr;gap:5px 10px;padding:10px;align-items:center}
+    #atlas10 .plate{grid-row:2/5;grid-column:1;padding:4px 4px 11px}
+    #atlas10 .folio,#atlas10 .stats,#atlas10 .pond{grid-column:1/-1;margin:0}
+    #atlas10 .name,#atlas10 .note{margin:0}
+    #atlas10 .name{font-size:19px}
+    #atlas10 .note,#atlas10 .meta{font-size:12px}
+    #atlas10 .progress{display:none}
+  }
+  @media(max-height:540px) and (min-width:711px){
+    dialog:has(#atlas10){padding:12px 16px}
+    #atlas10 .spread{grid-template-columns:1.15fr 1fr}
+    #atlas10 .filters{margin:6px 0}
+    #atlas10 .tiles{max-height:57dvh}
+    #atlas10 .plate{float:left;width:43%;margin:0 10px 5px 0}
+    #atlas10 .stats{clear:both}
+    #atlas10 .page{padding:9px}
+    #atlas10 .note{font-size:13px;margin:5px 0}
+    #atlas10 .name{font-size:18px;margin:0}
+    #atlas10 .pond{margin-top:6px}
+  }`
+  game.atlas10=name=>{
+    const pages=game.fishPages10(),spots=game.fishSpots10
+    let selected=pages.find(p=>p.name===name)||pages.find(p=>p.count)||pages[0],spot=-1,size='全部体型'
+    game.show('湖畔渔获图鉴','',[])
+    const root=document.createElement('div')
+    root.id='atlas10'
+    game.$('section').append(root)
+    const found=pages.filter(p=>p.count).length,total=pages.reduce((sum,p)=>sum+p.count,0)
+    root.innerHTML='<style>'+css+'</style><div class="tally">已发现 '+found+' / '+pages.length+' 种　·　累计捕获 '+total+' 次<div class="progress"><b style="width:'+found*100/pages.length+'%"></b></div></div><div class="filters"></div><div class="spread"><div class="tiles"></div><div class="page" aria-live="polite"></div></div><div class="footer">浅色插画表示未发现。体型按游戏里的最大长度分组，放流和卖出都会保留记录。</div>'
+    const bar=root.querySelector('.filters'),tiles=root.querySelector('.tiles'),page=root.querySelector('.page')
+    const filters=['全部钓点',...spots].map((text,index)=>{
+      const btn=document.createElement('button')
+      btn.textContent=index?text+' '+pages.filter(p=>p.spot===index-1&&p.count).length+'/6':text
+      btn.onclick=()=>{spot=index-1;render()}
+      bar.append(btn)
+      return btn
+    })
+    const dropdown=document.createElement('select')
+    dropdown.setAttribute('aria-label','按体型筛选')
+    dropdown.innerHTML=['全部体型','小型','中型','大型'].map(v=>'<option>'+v+'</option>').join('')
+    dropdown.onchange=()=>{size=dropdown.value;render()}
+    bar.append(dropdown)
+    function detail(p){
+      selected=p
+      for(const button of tiles.children)button.setAttribute('aria-pressed',String(+button.dataset.index===p.index))
+      const badge=p.count?'已发现 · 鱼篓里有 '+p.kept+p.unit:'尚未发现'
+      const code=String(p.index+1).padStart(2,'0')
+      const played=game.E13.running||game.playing9
+      const fish=game.E13.props?.type==='fish'
+      page.innerHTML='<div class="folio"><span>湖畔手绘 · '+code+'</span><span>'+badge+'</span></div>'+
+        '<div class="plate">'+game.aquaticArt10(p.name)+'</div><div class="name">'+p.name+'</div>'+
+        '<div class="meta">'+p.size+' · '+p.min+' 至 '+p.max+' cm<br>'+spots[p.spot]+(p.where.includes(p.spot)?' ✓':'')+'</div>'+
+        '<div class="note">'+notes[p.name]+'</div><div class="stats"><span>钓获<b>'+p.count+p.unit+'</b></span><span>最长<b>'+cm(p.best)+'</b></span><span>最近<b>'+cm(p.last)+'</b></span></div>'
+      if(!played||fish){
+        const go=document.createElement('button')
+        go.className='pond'
+        go.textContent=(fish?'下一竿选':'去')+spots[p.spot]+(fish?'':'钓鱼')
+        go.onclick=()=>{game.dialog.close();game.goFishing10(p.spot)}
+        page.append(go)
+      }
+    }
+    function render(){
+      filters.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===spot+1)))
+      const list=pages.filter(p=>(spot<0||p.spot===spot)&&(size==='全部体型'||p.size===size))
+      tiles.replaceChildren()
+      tiles.scrollTop=0
+      page.hidden=!list.length
+      if(!list.length){
+        const reset=document.createElement('button')
+        reset.style.gridColumn='1/-1'
+        reset.textContent='这里没有这种体型，查看全部'
+        reset.onclick=()=>{spot=-1;dropdown.value=size='全部体型';render()}
+        tiles.append(reset);page.replaceChildren();return
+      }
+      for(const p of list){
+        const button=document.createElement('button')
+        button.className=p.count?'':'unseen'
+        button.dataset.index=p.index
+        button.setAttribute('aria-label',p.name+'，'+(p.count?'捕获 '+p.count+p.unit:'未发现'))
+        button.innerHTML=game.aquaticArt10(p.name)+p.name+'<small>'+(p.count?'最长 '+cm(p.best):spots[p.spot])+'</small>'+(p.count?'<i>× '+p.count+'</i>':'')
+        button.onclick=()=>detail(p)
+        tiles.append(button)
+      }
+      detail(list.includes(selected)?selected:list[0])
+      const current=tiles.querySelector('[aria-pressed=true]')
+      if(current)tiles.scrollTop=Math.max(0,current.getBoundingClientRect().top-tiles.getBoundingClientRect().top-tiles.clientHeight/3)
+    }
+    render()
+    game.dialog.scrollTop=0
+  }
+}
+
+// world/encounters
+function registerEncounters(game){
+  // Each incident has two resolutions. One asks Lion to follow a trail in
+  // the actual street, the other asks the player to identify a clue.
+  const list=[
+    ['fire','花坛边的烟','陈阿姨','橙红色的火苗从花坛旁冒出来。消防员正在赶来，陈阿姨在集合处数人。“不对，穿黄雨衣的小姑娘呢？”','带人去集合点','大家顺着 Lion 的叫声聚在一起。小姑娘穿着黄雨衣，从奶奶身后探出了头。消防员扑灭了火。','帮忙认人','孩子穿的是什么？',['黄雨衣','蓝外套','红毛衣'],'陈阿姨认出了那抹黄色，全员到齐。消防员收好水带，朝 Lion 竖起拇指。'],
+    ['thief','不翼而飞的挎包','方叔','有人抢走了方叔的蓝布包，朝路口跑去。小波已经报警。Lion 在安全的地方发现了一枚掉下来的向日葵胸针。','带警员找线索','警员沿途找到第二枚胸针，调看录像后抓住了小偷。方叔领回包，先摸了摸里面的全家福。','帮忙指认失物','包上别着什么？',['向日葵','小熊','羽毛'],'警员核对了向日葵胸针，把找回的挎包交还给主人。方叔也送了 Lion 一朵真花。'],
+    ['dogs','两只狗的拔河赛','霖霖','黑柴和白狗为了一个红球吵起来，冲着对方龇牙。两位主人各自牵好了绳子。霖霖问，“另一颗球呢？”','去找备用球','Lion 从路边滚回来一颗黄球。两位主人各带一只狗分开玩，远处又传来拍球声。','帮主人找原来的球','刚才争的是哪只？',['红球','蓝球','黄球'],'霖霖收好红球，带来喜绕了远路。和白狗隔街相望时，来喜已经不叫了。'],
+    ['rescue','纸箱里的细声音','夏医生','纸箱在轻轻晃，里面的小奶猫不敢出来。箱角压着一截紫色毛线，夏医生在另一头喊，“我带了航空箱！”','带夏医生过来','Lion 回头看了三次，终于把夏医生带到纸箱旁。小猫进了温暖的航空箱。','认领走失线索','纸箱上压着什么？',['紫毛线','绿丝带','蓝花布'],'夏医生想起了寻猫启事里那只爱叼紫毛线的小猫。主人赶来，一声呼唤，小耳朵就立起来了。'],
+    ['groceries','会跑的番茄','林阿姨','购物袋的底破了，番茄沿着地砖缝一个个往前滚。袋子里只剩一把葱，林阿姨两手都没空。','追上滚远的番茄','Lion 绕到番茄前头，尾巴一拦。林阿姨用新袋子把它们装好，夸你是小守门员。','向摊主报个信','袋子里还剩什么？',['葱','茄子','白菜'],'摊主拎着一只结实的布袋赶来。葱从袋口探出来，像 Lion 的第二条尾巴。'],
+    ['letter','风把邮差吹急了','快递员大齐','信封飘出了邮筐。大齐只看清了“24 幢”，收件人的名字被雨点晕开了。','跟着信纸跑','Lion 按住信封角。背面有来喜的爪印，这封迟到的生日卡终于到了霖霖手里。','帮大齐想地址','信上写着几幢？',['24 幢','42 幢','29 幢'],'大齐敲开 24 幢的门。来喜整只趴在门垫上，仿佛它才是等信的人。'],
+    ['music','走失的第三拍','小波','小波的校庆排练要开始了，小铃铛却从鼓棒上掉了下来。它滚过石板，响了三声。','沿路找铃铛','Lion 跑过最后一块石板，铃铛从草丛里闪了一下。小波把它重新系好，这次打了两个结。','陪小波打拍子','刚才响了几声？',['三声','两声','五声'],'Lion 连拍三下地面。校庆那天，这一小段猫爪独奏竟然得了最多掌声。'],
+    ['kite','倒着飞的鲸鱼','小枫','小枫的鲸鱼风筝尾巴散了，落了一地的蓝丝带。就剩一只圆圆的眼睛还望着天空。','收集飘走的丝带','Lion 跑过花圃，踩住最后一截丝带。鲸鱼再次起飞，身后拖着一道蓝色的波浪。','帮小枫挑颜色','原先尾巴是什么颜色？',['蓝色','粉色','棕色'],'小枫补上蓝丝带，又剪了一只小白猫贴在鲸鱼背上。Lion 今天也飞了一圈。'],
+    ['rain','刚好两双雨鞋','苏姨','苏姨撑着黄伞等在路边，手里提着两双小雨鞋。两个孩子在屋檐下等她，谁都没舍得踩湿新袜子。','为苏姨领路','Lion 选了一条短路，雨鞋送到了。孩子们终于如愿踩进了同一个水坑。','告诉孩子伞的颜色','苏姨带了哪把伞？',['黄伞','绿伞','黑伞'],'两只小手在屋檐下朝黄伞招了招。等他们穿好雨鞋，雨却停了。'],
+    ['sparrow','慢一点，小麻雀','小春','一只小麻雀扑扇翅膀，在树下蹦。远处的大鸟衔着一条青虫。小春想让经过的狗狗们绕开这里。','给路人带路绕行','遛狗的人跟着 Lion 绕开了树下的空地。身后，小麻雀终于等到了它的午饭。','陪小春远远观察','大鸟嘴里衔着什么？',['青虫','树叶','稻草'],'大鸟把青虫喂给小麻雀。小春合上观察本，把这片树荫起名叫“小小饭堂”。']
+  ]
+  const records=()=>game.data.encounters10??={seen:{},last:'',muted:false}
+  const pick=a=>a[Math.floor(Math.random()*a.length)]
+  let scene=null,clock=24,offer=null,ui
+  const busy=()=>game.dining10||game.E13.running||game.playing9||game.auto10||game.walk10||game.wide11||game.stepNo||game.mini10||game.shop7==='drive'
+  function layout(){
+    if(ui)return ui
+    const root=document.createElement('aside')
+    root.style.cssText='position:fixed;z-index:21;top:calc(67px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:4px;max-width:85vw;align-items:center'
+    const control=(label,fn)=>{
+      const b=document.createElement('button')
+      b.textContent=label;b.onclick=fn
+      b.style.cssText='font:bold 14px/1.3 system-ui;color:#fff9df;background:#2d645af7;padding:9px 14px;border-radius:21px;box-shadow:0 3px 9px #30241530'
+      root.append(b);return b
+    }
+    const main=control('',()=>game.encounter10())
+    const cancel=control('×',()=>clear())
+    cancel.setAttribute('aria-label','跳过这次巧遇')
+    document.body.append(root)
+    ui={root,main};return ui
+  }
+  function clear(){
+    scene?.set.removeFromParent()
+    scene?.ring.removeFromParent()
+    if(ui)ui.root.style.display='none'
+    offer=scene=null;clock=55+Math.random()*40
+  }
+  function choose(){
+    const book=records()
+    const candidates=list.filter(([key])=>key!==book.last&&(key!=='rain'||game.raining())&&(key!=='fire'||!game.raining()))
+    const fresh=candidates.filter(([key])=>!book.seen[key])
+    return pick(fresh.length?fresh:candidates)
+  }
+  // Stay on a short, clear strip of playable ground, well away from door triggers.
+  function strip(){
+    const p=game.cat.position,offset=Math.random()*Math.PI*2
+    for(const length of [5,3.5,2.3])for(let j=0;j<16;j++){
+      const a=offset+j*Math.PI/8,dx=Math.sin(a),dz=Math.cos(a)
+      const point=(t,side=0)=>[p.x+dx*t+dz*side,p.z+dz*t-dx*side]
+      let ok=true
+      for(let d=.5;d<=length+.25;d+=.38){
+        const [x,z]=point(d)
+        if(z>29||z< -90||Math.hypot(x+22,z-14.6)<1.5||Math.hypot(x+130,z+36)<1.6||!game.free(x,z)){ok=false;break}
+      }
+      if(!ok)continue
+      for(const side of [1.7,-1.7]){
+        const [x,z]=point(length*.58,side)
+        if([[0,0],[.72,0],[-.72,0],[0,.58],[0,-.58]].every(([u,v])=>game.free(x+u,z+v)))return {x,z,ends:[point(length),point(.3)]}
+      }
+    }
+  }
+  function create(row,trail){
+    const id=row[0],set=game.group(),b=game.box,e=game.egg
+    set.position.set(trail.x,.09,trail.z)
+    const pieces=[]
+    const pet=(n,x,rot)=>{
+      const o=game.pet8(n)
+      set.add(o);o.position.set(x,0,0);o.rotation.y=rot
+      o.scale.multiplyScalar(.72);pieces.push(o)
+    }
+    if(id==='dogs'){pet(24,-.62,1.57);pet(9,.62,-1.57)}
+    else if(id==='rescue')pet(22,0,.2)
+    else if(id!=='fire'&&id!=='sparrow'){
+      const who=game.resident15(['thief','letter'].includes(id)?0:id==='music'?2:1,.78,{})
+      set.add(who);who.position.set(-.43,0,0)
+      who.rotation.y=Math.atan2(game.cat.position.x-trail.x,game.cat.position.z-trail.z)
+      pieces.push(who)
+    }
+    const props=game.makeObj13(()=>{
+      if(id==='dogs')e(0xe5413a,0,.19,.33,.32,.32,.32)
+      if(id==='fire'){
+        b(0xab7755,0,.25,0,1.4,.5,.8,.08)
+        for(let i=0;i<5;i++)e(i%2?0xffc64e:0xe25d34,(i-2)*.24,.65,0,.43,.72+(i%3)*.27,.42,.12*i)
+        for(let i=0;i<3;i++)e(0x8b9195,i*.17,1.49+i*.42,0,.42,.36,.47)
+      }
+      if(id==='thief'){e(0x2b7452,.42,.26,0,.18,.41,.18);game.flower(.42,.54,0,1.2,2)}
+      if(id==='rescue'){
+        for(const s of [-1,1]){b(0xbd8b53,s*.5,.21,0,.07,.42,1);b(0xd9a669,0,.21,s*.5,1,.42,.067)}
+        game.hoop(0x8752bb,0,.52,.51,.19,.04)
+      }
+      if(id==='groceries')for(let j=0;j<3;j++){e(0xe34e33,.33+j*.19,.19,j*.32,.36,.36,.36);e(0x699244,.33+j*.19,.37,j*.32,.23,.08,.23)}
+      if(id==='letter'){b(0xfff0cd,.41,.58,0,.67,.48,.08,0,.26);e(0xdf654d,.41,.58,.056,.15,.15,.07)}
+      if(id==='music'){e(0xe8a12f,.52,.29,.09,.42,.48,.42);game.hoop(0x714638,.52,.53,.09,.08,.023).rotation.x=0}
+      if(id==='kite'){b(0x3d95ae,.47,.86,0,.78,.78,.09,0,.78);for(let j=0;j<4;j++)b(0x83d7ea,.43+.06*Math.sin(j*2),.42-j*.12,0,.17,.18,.027,0,.34)}
+      if(id==='rain'){e(0xffca39,-.4,2.19,0,1.85,.54,1.85);game.cyl(0x855637,-.12,1.53,.28,.041,1.1)}
+      if(id==='sparrow'){
+        e(0x9a6347,0,.28,0,.58,.53,.72);e(0xd8ab70,0,.57,.25,.54,.47,.49)
+        for(const s of [-1,1]){e(0x492c25,s*.14,.62,.43,.078,.078,.08);e(0x724b3a,s*.3,.33,0,.27,.15,.49,s*.44)}
+        e(0xef9733,0,.55,.53,.16,.1,.16)
+      }
+    },set)
+    const ring=game.makeObj13(()=>{game.hoop(0xffda49,0,.1,0,.7,.055);game.hoop(0xfffbda,0,.11,0,.58,.022)})
+    ring.visible=false
+    return {row,trail,set,props,ring,pieces,leg:-1,world:game.world}
+  }
+  function finish(s,i){
+    if(scene!==s)return
+    const row=s.row,book=records(),key=row[0],prior=book.seen[key]||0
+    const fresh=!(prior&(1<<i)),ending=row[i?9:5]
+    book.last=key;book.seen[key]=prior|(1<<i)
+    clear();game.wake();game.resetKeys()
+    if(fresh){
+      game.cash19(6,'街坊巧遇 · '+row[1])
+      game.memory12(row[2],row[1]+' · '+ending,2)
+    }
+    const n=list.filter(([id])=>book.seen[id]).length
+    game.show(row[1],ending+'\n\n'+(fresh?'金币 +6　'+row[2]+' 好感 +2':'已记录这个结局')+'　·　巧遇 '+n+' / '+list.length,[['继续散步',()=>{}],['再遇一件',()=>game.encounter10()],['湖畔手记',game.journal12]])
+  }
+  function quiz(s){
+    const a=s.row[8],answers=a.slice()
+    for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[answers[i],answers[j]]=[answers[j],answers[i]]}
+    game.show(s.row[2],s.row[7],answers.map(answer=>[answer,()=>{
+      if(scene!==s)return
+      if(answer===a[0])finish(s,1)
+      else game.show('再想想','Lion 摇摇头。再看看周围，有什么被漏掉了？',[['回到现场',()=>open(s)],['先走了',clear]])
+    }]))
+  }
+  function ringAt(s,index){
+    s.leg=index
+    const [x,z]=s.trail.ends[index]
+    s.ring.visible=true;s.ring.position.set(x,.08,z)
+    layout().main.textContent=(index?'回到第二个光圈':'走到第一个光圈')+' · 点此带路'
+  }
+  function open(s){
+    if(scene!==s)return
+    if(s.leg>=0){game.move(...s.trail.ends[s.leg]);return}
+    const row=s.row,book=records(),mask=book.seen[row[0]]||0
+    game.resetKeys();game.wake()
+    game.show('巧遇 · '+row[1],row[2]+'　'+row[3],[
+      [row[4]+(mask&1?' ✓':''),()=>ringAt(s,0)],
+      [row[6]+(mask&2?' ✓':''),()=>quiz(s)],
+      ['观察现场',()=>{}],['跳过',clear],
+      [book.muted?'恢复随机巧遇':'关闭随机巧遇',()=>{book.muted=!book.muted;game.save();clear()}]
+    ])
+  }
+  game.encounter10=id=>{
+    if(game.dialog.open||busy())return game.speak('先结束当前活动，再看看附近吧。')
+    if(game.level!==4)game.jumpTo('town')
+    if(scene?.world!==game.world&&scene)clear()
+    if(scene)return open(scene)
+    const row=list.find(row=>row[0]===id)||offer||choose(),trail=strip()
+    if(!trail){clear();game.speak('附近太窄，去开阔一点的地方看看。');return}
+    offer=null;scene=create(row,trail)
+    const ui=layout();ui.root.style.display='flex';ui.main.textContent='巧遇 · '+row[1]
+    open(scene)
+  }
+  game.encounterTick10=dt=>{
+    if(game.level!==4||busy()||(scene&&scene.world!==game.world)){if(scene||offer)clear();return}
+    if(game.dialog.open||!dt)return
+    if(game.$('#district').classList.contains('large')||!game.$('#planner13').hidden||game.pcKeys.open){
+      if(ui)ui.root.style.display='none'
+      return
+    }
+    if(scene||offer)layout().root.style.display='flex'
+    const s=scene
+    if(!s){
+      if(game.data.encounters10?.muted||!game.opts.story)return
+      if(offer){if((clock-=dt)<0)clear();return}
+      if(game.walk&&(clock-=dt)<0){
+        offer=choose();clock=18
+        const view=layout();view.root.style.display='flex'
+        view.main.textContent='附近有事 · '+offer[1]
+      }
+      return
+    }
+    const p=game.cat.position,t=game.clock
+    if(Math.hypot(p.x-s.trail.x,p.z-s.trail.z)>27){clear();return}
+    s.props.position.y=Math.abs(Math.sin(t*3))*.09
+    if(s.row[0]==='fire')s.props.scale.y=.93+.13*Math.sin(t*8)
+    for(const [i,o] of s.pieces.entries()){
+      const tail=o.getObjectByName('Curl')||o.getObjectByName('Tail')
+      if(tail){tail.rotation.y=.66*Math.sin(8*t+i);o.position.y=.09*Math.abs(Math.sin(t*4+i))}
+      else {const arm=o.children.find(x=>x.name.startsWith('Right'));if(arm)arm.rotation.x=-1.34+.24*Math.sin(t*4)}
+    }
+    if(s.leg<0)return
+    s.ring.position.y=.08+.04*Math.sin(5*t)
+    if(Math.hypot(p.x-s.ring.position.x,p.z-s.ring.position.z)<.68&&!game.done){
+      game.wake()
+      if(!s.leg){ringAt(s,1);game.speak('找到了！再跑回亮圈里。',2)}
+      else finish(s,0)
+    }
+  }
+}
+
+// world/dinner
+function registerDinner10(game){
+  let p
+  game.dining10=false
+  function diningRoom(){
+    const {box:b,egg:e,cyl:d}=game,obj=game.stage20(p,0xf6cf9a,7)
+    const oak=0xa85d3a,ivory=0xfff2d1,pine=0x397f71
+    game.batch(obj(()=>{
+      for(let j=0;j<19;j++) b(j%2?0xe8b578:0xf2c68c,0,-.06,j*.61-4,21,.1,.6)
+      b(0xffdda8,0,2.8,-4,21,6,.2)
+      b(oak,0,2.48,-3.8,5.2,3.2,.18)
+      b(0x33466a,0,2.5,-3.69,4.95,2.94,.05)
+      e(0xffefb0,.85,3.46,-3.62,.55,.55,.07)
+      for(let j=0;j<12;j++){
+        let x=(j-5.5)*.4,h=1+(j*7%5)*.22
+        b(0x202e51,x,h/2+.86,-3.6,.39,h,.04)
+        for(let i=0;i<3;i++)b((i+j)%3?0xf8c261:0x586589,x, .67+h-.25*i,-3.56,.14,.12,.03)
+        e(ivory,x,2.9+.17*(j*7%6),-3.61,.04,.04,.04)
+      }
+      b(oak,0,2.5,-3.45,.085,3,.11)
+      b(oak,0,1,-3.45,5.4,.13,.5)
+      for(let s of [-1,1]){
+        for(let j=0;j<5;j++)d(j%2?0x45968c:pine,s*(2.08+.16*j),2.4,-3.39,.22,3.55)
+        b(oak,4*s,.69,-3.44,1.94,1.4,.79,.05)
+        b(ivory,4*s,1.4,-3.44,2.05,.12,.9,.04)
+        d(0xf68952,4*s,1.71,-3.4,.45,.49)
+        for(let j=-2;j<=2;j++)e(j%2?pine:0x84ab52,4*s+j*.18,2.25-.1*Math.abs(j),-3.43,.25,.84,.26,-.47*j)
+        for(let t of [-1,1])b(oak,1.57*s,.52,.74*t,.14,1.04,.14)
+      }
+      d(0xbb573b,0,.012,0,6.65,.03,4.9)
+      d(0xf9cb7d,0,.031,0,6.3,.02,4.57)
+      b(oak,0,1.11,0,3.76,.17,1.9,.075)
+      b(0xf7d391,0,1.2,0,3.72,.025,1.87,.012)
+      b(0xcf5942,0,1.22,0,3.7,.018,.83)
+      for(let s of [-1,1]){
+        for(let side of [false,true]){
+          let x=(side?2.33:.87)*s,z=side?.07:-1.46
+          b(oak,x,.35,z,.66,.67,.64,.05)
+          b(pine,x,.68,z,.82,.14,.8,.065)
+          b(oak,x+(side?s*.42:0),.94,z-(side?0:.42),side?.1:.82,1.16,side?.79:.1,.04)
+          let a=side?s*1.54:x,c=side?z:-.68
+          e(pine,a,1.31,c,.39,.25,.39)
+          e(ivory,a,1.4,c,.345,.135,.345)
+          d(0xe67b47,a-.32*s,1.33,c+.04,.16,.22)
+          d(0x894329,a-.32*s,1.442,c+.04,.135,.01)
+          for(let i of [0,1]) b(oak,a,1.24,c+.23+i*.045,.45,.024,.024)
+        }
+        d(ivory,.8*s,1.25,.14,.56,.058)
+        for(let j=0;j<7;j++)e(s>0?0x76a74d:0xd95b32,s*.8+.16*Math.cos(j),1.34,.14+.16*Math.sin(j),.19,.15,.18)
+      }
+      e(ivory,0,1.26,0,1.13,.12,.64)
+      e(0xe69b52,0,1.33,0,.84,.2,.35)
+      e(0xdb734d,-.39,1.33,0,.21,.09,.36)
+      e(0x452c20,.29,1.425,.025,.045,.04,.05)
+      for(let j=-2;j<3;j++)b(pine,.088*j,1.43,0,.04,.023,.18,0,0,.43)
+      d(oak,1.13,.39,1.48,1,.73)
+      e(pine,1.13,.77,1.48,1.19,.28,1.14)
+      d(0x568abd,.58,1.29,.71,.42,.14)
+      for(let j=0;j<8;j++)e(0xfcad82,.58+.13*Math.cos(j),1.38,.71+.13*Math.sin(j),.1,.085,.1)
+    }))
+    p.steam=Array.from({length:5},()=>obj(()=>e(ivory,0,0,0,.045,.09,.05)))
+    p.family=[0,1,2,3].map(i=>{
+      let s=i%2?1:-1,side=i>1
+      const a=game.actor20(p,i,s*(side?2.33:.87),side?.07:-1.46,[0x648ca7,0xef9266,0xefb63f,0xe78795][i])
+      a.position.y=.078
+      a.rotation.y=-s*(side?1.18:.2)
+      const part=k=>a.getObjectByName(k+i)
+      for(let k of ['RLeg','LLeg'])part(k).rotation.x=-1.41
+      part('Left').rotation.x=-1.27
+      return {face:part('Face'),arm:part('Right'),s}
+    })
+    p.cat=game.actor20(p,-1,1.15,1.51)
+    p.cat.position.y=.9
+    p.cat.rotation.y=-.92
+    p.head=p.cat.getObjectByName('KittyHead')
+    p.cam=new game.T.OrthographicCamera(-8,8,5,-5,.1,95)
+  }
+  game.dinnerFrame10=dt=>{
+    if(!p)return false
+    const t=p.t+=dt
+    game.idle=game.clock
+    p.family.forEach(({face,arm,s},i)=>{
+      face.rotation.y=-s*(.11+.16*Math.sin(t*1.5+i))
+      face.rotation.x=(p.who===i?.03:.009)*Math.sin(t*6+i)
+      arm.rotation.x=-1.32-.42*(1+Math.sin(t*2.4+i))
+    })
+    if(p.head)p.head.rotation.x=.17*Math.sin(t*3)
+    p.steam.forEach((o,i)=>{
+      const k=(t*.61+i*.2)%1
+      o.position.set(.13*Math.sin(i*5+t),1.46+.47*k,.04)
+      o.scale.setScalar(Math.sin(k*Math.PI))
+    })
+    const cam=p.cam,ratio=innerWidth/innerHeight
+    const ease=1-Math.exp(-dt*5)
+    p.x+=((p.wide?0:[-.69,.69,-.98,.98,.88][p.who])-p.x)*ease
+    p.span+=((p.wide?6.35:4.65)-p.span)*ease
+    const h=Math.max(p.span,(p.span*1.32)/ratio)
+    cam.left=-(cam.right=h*ratio/2)
+    cam.bottom=-(cam.top=h/2)
+    cam.position.set(p.x*.2,5.84,12)
+    cam.lookAt(game.v(p.x,1.12-h*.091,0))
+    cam.updateProjectionMatrix()
+    game.r.render(p.room,cam)
+    return true
+  }
+  game.closeDinner10=()=>{
+    if(!p)return
+    document.body.classList.remove('dinner10')
+    p.el.remove()
+    p.room.traverse(o=>{if(o.isInstancedMesh)o.dispose()})
+    p.room.clear()
+    p=null
+    game.dining10=false
+    game.resetKeys()
+  }
+  globalThis.window?.addEventListener('keydown',e=>{
+    if(!p)return
+    if(e.key==='Escape')game.closeDinner10()
+    e.stopImmediatePropagation()
+  },true)
+  game.dinner10=()=>{
+    if(p||game.playing9||game.E13.running)return
+    game.closePortrait9?.()
+    if(game.dialog.open)game.dialog.close()
+    game.wake()
+    game.resetKeys()
+    const create=k=>document.createElement(k)
+    p={el:create('div'),wide:true,t:0,x:0}
+    diningRoom()
+    game.dining10=true
+    const {el}=p,css=create('style'),panel=create('div'),speaker=create('b'),line=create('div'),buttons=create('div')
+    css.textContent=`
+      body.dinner10>:not(canvas):not(#dinner10):not(script):not(style){display:none!important}
+      #dinner10{position:fixed;inset:0;z-index:9999;padding:2vmin;text-align:right;color:#603c2a}
+      #dinner10>div{position:absolute;bottom:2vmin;left:50%;transform:translateX(-50%);width:min(600px,94vw);padding:1.35vmin 3vmin;background:#fff9e8f5;border-radius:22px;box-shadow:0 6px 20px #512b2740;text-align:left;line-height:1.55;font-size:clamp(13px,2.2vmin,19px)}
+      #dinner10 b{color:#ae572d}
+      #dinner10 button{font-size:clamp(12px,2.1vmin,16px);padding:1vmin 2vmin;margin:1vmin 1vmin 0 0;background:#286457;color:#fff7e1;border-radius:24px}
+      #dinner10>div>div:last-child{text-align:right}
+    `
+    el.id='dinner10'
+    function button(parent,label,fn){
+      const btn=create('button')
+      btn.textContent=label
+      btn.onclick=fn
+      parent.append(btn)
+    }
+    button(el,'切换景别',()=>p.wide=!p.wide)
+    button(el,'离席',game.closeDinner10)
+    panel.append(speaker,line,buttons)
+    el.append(css,panel)
+    document.body.append(el)
+    document.body.classList.add('dinner10')
+    const fish=game.purse?.fish?.at(-1)
+    const catchName=fish?fish.len+' 厘米的'+fish.name:game.social12().lengths?.[0]
+    function say(i,words,options){
+      p.who=i
+      speaker.textContent=(game.names[i]||'Lion')+'  ·  一家人的晚餐'
+      line.textContent=words
+      buttons.replaceChildren()
+      for(const [label,fn] of options)button(buttons,label,fn)
+    }
+    function finish(story){
+      p.wide=true
+      const first=game.data.dinnerDay10!==game.day()
+      if(first){
+        game.data.dinnerDay10=game.day()
+        game.data.food=Math.min(100,game.data.food+25)
+        game.data.mood=Math.min(100,game.data.mood+12)
+        for(let who of game.names.slice(0,4))game.memory12(who,story,2)
+        game.save()
+        game.stats()
+        game.event9?.('dinner')
+      }
+      say(4,'呼噜噜……'+(first?'四位家人好感各加 2，饱腹和心情得到照顾。':'今天已经领过奖励，再陪大家坐一会儿吧。'),[['收好小碗',game.closeDinner10]])
+    }
+    function toast(story){
+      say(1,'小碗里那份是清蒸的，刺都挑好啦。慢慢吃，今天谁也不急着走。',[['蹭蹭妈妈的手',()=>finish(story)]])
+    }
+    function story(lake){
+      p.wide=false
+      const memory=lake?'晚餐时小波拿筷子当鱼竿，姐姐差点笑掉了勺子。':'全家摁下快门的那一刻，Lion 打了个哈欠。'
+      say(lake?2:3,lake?(catchName?'还记得那条'+catchName+'吗？':'下次去湖边，我来拿抄网！')+'我用筷子演给你们看，鱼一冲，就得松线。':'大家看这边！定时拍照还有三秒。Lion，别睡呀！',[
+        [lake?'用爪子假装上钩':'打个大哈欠',()=>say(lake?3:0,lake?'小波，你钓到了一只会呼噜的鱼！我的勺子都快笑掉啦。':'洗出来就贴在冰箱上。以后谁想熬夜，先看看这张照片。',[['围着桌子坐好',()=>toast(memory)]])],
+        ['先闻闻小碗',()=>toast('一家人给 Lion 围了个圈，看它一口一口吃晚饭。')]
+      ])
+    }
+    say(0,'多拿一把椅子。小波，记得把小垫子给 Lion 铺好。今天想聊点什么？',[[catchName?'聊聊那条鱼':'约好去钓鱼',()=>story(true)],['拍张全家福',()=>story(false)]])
+  }
+}
+
+// world/evening
+function registerEvening(game) {
+  let elapsed=0, invitation, until=0, today=''
+  function dismiss(){
+    invitation?.remove()
+    invitation=null
+  }
+  game.evening10=dt=>{
+    if(game.dining10){
+      today=game.day()
+      if(game.data.invited10!==today){game.data.invited10=today;game.save()}
+      dismiss()
+      return
+    }
+    if(game.level<1||game.level>3||game.firstFrame||game.mini10||game.dialog.open||!game.$('#planner13').hidden||
+       game.E13.running||game.playing9||game.auto10||game.walk10||game.action||game.moving.length||game.done){
+      elapsed=0
+      if(invitation)dismiss()
+      return
+    }
+    if(invitation){
+      if(game.clock>until)dismiss()
+      return
+    }
+    elapsed+=dt
+    if(elapsed<3)return
+    elapsed=0
+    const min=game.nowMin()
+    if(min<1080||min>=1290)return
+    const day=game.day()
+    if(today===day||game.data.invited10===day)return
+    today=day
+    const box=invitation=document.createElement('aside')
+    box.style.cssText='position:fixed;z-index:24;bottom:calc(94px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:94vw;width:max-content;padding:9px 12px;background:#fff7e7;color:#633d2f;box-shadow:0 6px 24px #48260933;border-radius:22px;display:flex;align-items:center;gap:9px;font-size:14px;line-height:1.5'
+    const msg=document.createElement('div')
+    msg.innerHTML='<b>妈妈 · 饭好啦</b><br>小波给你留了靠窗的位置。'
+    box.append(msg)
+    for(const [text,go] of [['去吃饭',true],['稍后',false]]){
+      const btn=document.createElement('button')
+      btn.textContent=text
+      btn.style.cssText='flex:none;padding:10px;border:0;border-radius:16px;font-size:14px;background:'+(go?'#aa522c;color:white':'#f4e4cb;color:#633d2f')
+      btn.onclick=()=>{dismiss();if(go)game.dinner10()}
+      box.append(btn)
+    }
+    document.body.append(box)
+    until=game.clock+19
+  }
+}
+
 // ui/inventory
 function registerInventory(game) {
   // Tiny original vector illustrations, shared by the slots and the selected item.
@@ -5860,12 +6574,13 @@ function registerInventory(game) {
       add('玩具',id,title,1,desc,on?'收回玩具':'拿出来玩',()=>{if(on){game.prop?.removeFromParent();game.prop=null}else play(id)},on)
     }
     add('玩具','rod','湖畔鱼竿',1,'去湖边试试手气。钓到的鱼会放进鱼篓。','手动钓鱼',()=>game.quick13('fish',true))
+    add('纪念','fish','渔获图鉴',1,'按钓点查阅水中居民，记录每一种渔获的最大尺寸。','翻开图鉴',()=>game.atlas10())
     add('纪念','mail',mail.item!=null?game.tales20[mail.item][0]:'星邮差',mail.item!=null?1:null,mail.item!=null?'做个选择，开启这一段奇遇。':mail.guest!=null?'阿遥在'+game.places20[mail.guest][2]+'等你。':'下一班星邮车在路上。',mail.item!=null?'开启奇遇':'查看留言',game.guest20)
     for(const [i,name] of ['来喜罐头','鸡肉冻干'].entries()){
       const n=wallet.food[i]
       add('食物',i?'dry':'can',name,n,n?'带去 24 幢，和来喜一起分享。':'桃桃宠物店有售，每份 '+(i?3:5)+' 金币。',n?'去喂来喜':'去宠物店',n?()=>game.quick13(i?'dry19':'can19'):shop)
     }
-    add('食物','fish','鱼篓',wallet.fish.length,'鱼获共值 '+game.fishVal19()+' 金币。可按长度和价格查看。','查看鱼获',()=>game.show('鱼篓',wallet.fish.map(f=>f.name+' · '+f.len+' cm · '+f.price+' 币').join('\n')||'还没有鱼获',[[wallet.fish.length?'去卖鱼 · '+game.fishVal19()+' 币':'湖边钓鱼',()=>game.quick13(wallet.fish.length?'sell19':'fish',!wallet.fish.length)],['回背包',game.bag]]))
+    add('食物','fish','鱼篓',wallet.fish.length,'鱼获共值 '+game.fishVal19()+' 金币。可按长度和价格查看。','查看鱼获',()=>game.show('鱼篓',wallet.fish.map(f=>f.name+' · '+f.len+' cm · '+f.price+' 币').join('\n')||'还没有鱼获',[[wallet.fish.length?'去卖鱼 · '+game.fishVal19()+' 币':'湖边钓鱼',()=>game.quick13(wallet.fish.length?'sell19':'fish',!wallet.fish.length)],['渔获图鉴',()=>game.atlas10()],['回背包',game.bag]]))
     for(const [i,[name]] of game.seeds19.entries())add('食物',['leaf','fruit','pumpkin'][i],name,wallet.veg[i],'菜篮共值 '+game.vegVal19()+' 金币。成熟后可以去市集出售。',wallet.veg[i]?'出售整篮':'去菜园',()=>wallet.veg[i]?game.quick13('market19'):game.farm19())
     for(const i of wallet.owned){
       const on=i===wallet.wear
@@ -12075,6 +12790,7 @@ function registerBuilderTour(game) {
 // core/navigation
 function registerCoreNavigation(game) {
   function go(l, x = l === 4 ? 3.55 : l === 0 ? 9.91 : l === 2 ? 5.21 : l === 3 ? .49 : -1.53, z = l === 4 ? .36 : l === 0 ? 13.4 : l === 2 ? 4.32 : l === 3 ? 3.57 : 1) {
+    game.closeDinner10?.()
     game.closePortrait9?.()
     game.clearDrive9()
     const parking = l === 0 && z > 10;
@@ -12840,7 +13556,7 @@ function registerCoreFrame(game) {
     game.advance9(dt);
     if (!game.E13.running) game.tourTick10(dt);
     let p = game.cat.position,
-      k = game.dialog.open || game.pcKeys.open || !game.$('#planner13').hidden || game.auto10 || game.walk10 || game.playing9 ? {} : game.keys,
+      k = game.dining10 || game.dialog.open || game.pcKeys.open || !game.$('#planner13').hidden || game.auto10 || game.walk10 || game.playing9 ? {} : game.keys,
       dx = +(k.d || k.arrowright || 0) - (k.a || k.arrowleft || 0),
       dz = +(k.s || k.arrowdown || 0) - (k.w || k.arrowup || 0),
       step = Math.min(.27, dt) * (game.level === 4 ? game.clock < game.rideUntil12 ? 13 : 8 : 5);
@@ -12919,6 +13635,8 @@ function registerCoreFrame(game) {
       game.prop.rotation.y += dt * 2;
     }
     game.driveTick9(dt)
+    game.evening10(dt)
+    if(!game.firstFrame)game.encounterTick10(dt)
     let active = game.level;
     if (game.lastFloorHD !== active) {
       game.lastFloorHD = active;
@@ -12930,7 +13648,10 @@ function registerCoreFrame(game) {
     const ratio = game.updateCamera(p, dt);
     game.portraitFrame9?.(dt)
     let stage = game.E13.props;
-    if (stage?.type === "fish" && !stage.near) {
+    if (game.dinnerFrame10(dt)) {
+      game.sample(time)
+      return requestAnimationFrame(tick)
+    } else if (stage?.type === "fish"  && !stage.near) {
       game.fishLandscape(stage,ratio);
     } else if (stage?.room) {
       let h = Math.max(stage.span, stage.span * 1.08 / ratio),
@@ -13250,7 +13971,7 @@ function registerCoreBoot(game) {
     game.bind13();
     game.run.disabled = false;
     game.$('#load').remove();
-    game.speak(game.purse.check.Lion && Date.now() - game.purse.check.Lion >= 604800000 ? 'Lion 该去北区复查啦' : game.purse.check['来喜'] && Date.now() - game.purse.check['来喜'] >= 604800000 ? '来喜该去北区复查啦' : '点「小镇」试试摩天轮、手动钓鱼和街坊小铺', 5);
+    game.speak(game.purse.check.Lion && Date.now() - game.purse.check.Lion >= 604800000 ? 'Lion 该去北区复查啦' : game.purse.check['来喜'] && Date.now() - game.purse.check['来喜'] >= 604800000 ? '来喜该去北区复查啦' : '点「安排活动」，看看今天去哪里玩。', 5);
     if (['#summer','#soft-summer'].includes(location.hash))game.summerWalk()
     game.initForecast()
     const demo=location.hash.replace('#soft-','#')
@@ -13263,6 +13984,13 @@ function registerCoreBoot(game) {
     if (["#mall","#soft-mall"].includes(location.hash))game.jumpTo("mall")
     if (["#fish","#soft-fish"].includes(location.hash)) {game.jumpTo("lake");game.quick13("fish",true)}
     if(demo==='#market'){game.summerDay=true;game.go(4,-11.85,9.15);game.rot=-.53;game.tilt=.56;game.zoom=.94;game.preferredView()}
+    if(demo==='#plan')game.afterStart9=game.panel13
+    if(demo==='#atlas')game.afterStart9=()=>game.atlas10()
+    if(demo==='#dinner')game.afterStart9=()=>game.dinner10()
+    if(demo==='#chance'||demo==='#fire'){
+      game.go(4,-76,14)
+      game.afterStart9=()=>game.encounter10(demo==='#fire'?'fire':undefined)
+    }
     if(demo==='#bag')game.afterStart9=game.bag
     if(demo==='#story')game.afterStart9=game.quest9
     if(demo==='#portrait'){game.enterHouse(24);game.petPortrait9?.()}
@@ -13300,6 +14028,15 @@ function registerCoreBoot(game) {
 
 // state/journal
 function registerStateJournal(game) {
+  game.collection10=()=>{
+    const caught=social12().fish
+    const complete=entries=>entries.length&&entries.every(([name])=>caught[name]>0)
+    game.fishSpots10.forEach((spot,index)=>{
+      if(complete(game.species10.filter(row=>row[3]===index)))
+        game.award9('lakeCollection'+index,['柳影初夏','芦间来信','晚风入潭'][index],spot+' · 收集全部六种渔获')
+    })
+    if(complete(game.species10))game.award9('allWaters10','小小博物家','三处水域的十八种渔获已收齐')
+  }
   function social12() {
     return game.data.social12 ??= {
       ties: {},
@@ -13361,7 +14098,8 @@ function registerStateJournal(game) {
     game.pane9('湖畔手记');
     let q = game.$('#studio'),
       fishes = Object.entries(s.fish);
-    q.innerHTML = '<article><strong>钓鱼图鉴 ' + fishes.length + ' / 4</strong><div>' + ['白鲢', '鲫鱼', '餐条', '翘嘴'].map(f => game.esc9(f) + ' ' + (s.fish[f] || 0) + ' 尾').join('　') + '</div><small>最大记录 ' + s.best.toFixed(1) + ' cm · 投篮 ' + s.shots + ' 球 · 认识 ' + s.cats.length + ' 只流浪猫</small></article><article><strong>邻里与家人</strong><div>' + Object.entries(s.ties).map(([n, k]) => game.esc9(n) + ' · ' + k + ' 次相处').join('<br>') + '</div><small>每次相遇都会留下新的记录。</small></article>';
+    q.innerHTML = '<article><strong>钓鱼图鉴 ' + fishes.length + ' / '+game.species10.length+'</strong><div>' + game.species10.map(([n])=>n).filter(f=>s.fish[f]).map(f => game.esc9(f) + ' ' + (s.fish[f] || 0) + ' 尾').join('　') + '</div><small>最大记录 ' + s.best.toFixed(1) + ' cm · 投篮 ' + s.shots + ' 球 · 认识 ' + s.cats.length + ' 只流浪猫</small></article><article><strong>邻里与家人</strong><div>' + Object.entries(s.ties).map(([n, k]) => game.esc9(n) + ' · ' + k + ' 次相处').join('<br>') + '</div><small>每次相遇都会留下新的记录。</small></article>';
+    game.btn('#studio','翻开渔获图鉴',()=>{game.dialog.close();game.atlas10()})
     s.log.slice(0, 20).forEach(l => {
       let a = document.createElement('article');
       a.innerHTML = '<strong>' + game.esc9(l.who) + ' · ' + game.esc9(l.time) + '</strong><small>' + game.esc9(l.date) + '</small><div>' + game.esc9(l.msg) + '</div>';
@@ -13415,7 +14153,7 @@ function registerStateJournal(game) {
   }
   function fish12() {
     let s = social12();
-    game.show('湖边钓鱼', '手动搏鱼要控制线的松紧，也可选两种短局练习。', [['湖畔搏鱼 · 手动',()=>game.quick13('fish',true)],['台钓 · 浮漂', () => timing12('float')], ['路亚 · 拟饵', () => timing12('lure')], ['查看鱼获图鉴', journal12]]);
+    game.show('湖边钓鱼', '手动搏鱼要控制线的松紧，也可选两种短局练习。', [['湖畔搏鱼 · 手动',()=>game.quick13('fish',true)],['台钓 · 浮漂', () => timing12('float')], ['路亚 · 拟饵', () => timing12('lure')], ['查看渔获图鉴', ()=>game.atlas10()]]);
   }
   function shot12() {
     timing12('shot');
@@ -13451,6 +14189,7 @@ function registerStateJournal(game) {
         let f = game.pick12(float ? ['白鲢', '鲫鱼', '餐条', '餐条'] : ['翘嘴', '翘嘴', '餐条']),
           len = +((f === '白鲢' ? 25 : f === '鲫鱼' ? 12 : f === '餐条' ? 6 : 18) + Math.random() * (f === '餐条' ? 9 : 25)).toFixed(1);
         s.fish[f] = (s.fish[f] || 0) + 1;
+        game.logPractice10(f,len);game.collection10();
         s.best = Math.max(s.best, len);
         memory12('钓鱼', f + ' · ' + len + ' cm', 0);
         game.award9('fish12' + f, '初遇' + f, '湖畔鱼类图鉴');
@@ -16330,7 +17069,7 @@ function registerActivitiesTravel(game) {
     game.persist13 = () => {
       try {
         localStorage.lionTasks13 = JSON.stringify({
-          queue: game.E13.queue,
+          queue: game.E13.queue.filter(item=>!item.instant10),
           loop: game.E13.loop,
           pose: game.E13.pose
         });
@@ -16352,7 +17091,7 @@ function registerTasksPlanner(game) {
       j = q && game.job13(q.id);
     p.hidden = !game.E13.running;
     if (game.E13.running && j) {
-      game.$('#activityName13').textContent = j.name + (game.E13.queue.length > 1 ? ' · 待办 ' + (game.E13.queue.length - 1) : '');
+      game.$('#activityName13').textContent = j.name + (!q.instant10 && game.E13.queue.length > 1 ? ' · 待办 ' + (game.E13.queue.length - 1) : '');
       game.$('#activityInfo13').textContent = (game.E13.paused ? '已暂停 · ' : game.E13.stage === 'travel' ? '正在前往 · ' : '') + (game.E13.summary || '') + (game.E13.stage === 'action' ? '  ' + game.time13(q.seconds - game.E13.elapsed) : '');
       game.$('#pause13').textContent = game.E13.paused ? '继续' : '暂停';
     }
@@ -16379,72 +17118,203 @@ function registerTasksPlanner(game) {
   function panel13() {
     const p = game.$('#planner13');
     p.hidden = !p.hidden;
-    if (!p.hidden) drawPlanner13();
-  }
-  function drawPlanner13() {
-    const p = game.$('#planner13');
-    p.innerHTML = '<header><strong>Lion 的活动安排</strong><button id="hidePlanner13" aria-label="收起">×</button></header><div id="choices13"></div><label class="duration13">持续时间 <select id="duration13"><option value="default">按活动默认</option><option value="10">10 秒体验</option><option value="60">1 分钟</option><option value="300">5 分钟</option><option value="1200">20 分钟</option><option value="1800">30 分钟</option><option value="3000">50 分钟</option><option value="custom">自定义</option></select><input id="custom13" type="number" min="10" max="14400" value="90" aria-label="自定义秒数" hidden></label><div id="queue13"></div><div class="row13"><label><input type="checkbox" id="loop13"> 循环</label><label>姿态 <select id="pose13"><option value="natural">按活动自动切换</option><option value="four">四足行走</option><option value="upright">直立行走</option></select></label></div><div class="row13"><button id="clear13">清空</button><button id="start13" class="solid13">开始执行</button></div>';
-    let filters = document.createElement('nav');
-    filters.id = 'filter17';
-    game.$('#choices13').before(filters);
-    for (let [label, k] of [['全部', 0], ['小镇', 4], ['街坊', 1], ['家庭', 2], ['户外', 3]]) {
-      let b = game.btn('#filter17', label, () => {
-        game.$('#choices13').scrollTop = 0;
-        Array.from(game.$('#choices13').children).forEach((el, i) => {
-          let id = game.jobs13[i].id;
-          el.hidden = !!k && k !== (game.special19[id] ? 4 : game.errands17[id] ? 1 : ['dad', 'mom', 'ball', 'eat', 'nap', 'garden'].includes(id) ? 2 : 3);
-        });
-        for (let o of filters.children) o.classList.toggle('solid13', o === b);
-      });
-      if (!k) b.className = 'solid13';
+    if (!p.hidden) {
+      if (!game.E13.queue.length) schedule10 = false;
+      drawPlanner13();
     }
-    game.$('#hidePlanner13').onclick = () => p.hidden = true;
-    game.$('#duration13').onchange = () => game.$('#custom13').hidden = game.$('#duration13').value !== 'custom';
-    game.jobs13.forEach(j => {
-      let b = game.btn('#choices13', j.icon + ' ' + j.name + '<small>' + game.notes14[j.id] + (game.charges19[j.id] ? ' · 花费 ' + game.charges19[j.id] + ' 币' : game.pay19[j.id] ? ' · +' + game.pay19[j.id] + ' 币' : '') + '</small>', () => {
-        let val = game.$('#duration13').value,
-          seconds = val === 'default' ? j.seconds : val === 'custom' ? Math.max(10, Math.min(14400, +game.$('#custom13').value || 60)) : +val;
-        game.E13.queue.push({
-          id: j.id,
-          seconds
-        });
-        game.persist13();
-        drawQueue13();
-        game.$('#start13').textContent = game.E13.running ? '继续观看' : '开始执行 (' + game.E13.queue.length + ')';
-      });
-      b.className = 'choice13';
-    });
-    game.$('#loop13').checked = game.E13.loop;
-    game.$('#loop13').onchange = e => {
-      game.E13.loop = e.target.checked;
-      game.persist13();
-    };
-    game.$('#pose13').value = game.E13.pose;
-    game.$('#pose13').onchange = e => {
-      game.E13.pose = e.target.value;
-      game.persist13();
-    };
-    game.$('#clear13').onclick = () => {
-      stop13();
-      game.E13.queue = [];
-      game.persist13();
-      drawQueue13();
-    };
-    game.$('#start13').onclick = () => {
-      if (game.E13.queue.length) {
-        p.hidden = true;
-        if (!game.E13.running) startTasks13();
+  }
+  // Location groups are independent of the subsystem that happens to run the job.
+  const places10=[
+    ['29 幢',['dinner','dad','mom','ball','dad19','eat','nap']],
+    ['庭院与院门',['garden','harvest19','food19','post19']],
+    ['湖畔栈道',['fish','atlas','pier19','walk','cycle','tale20']],
+    ['小区花园',['encounter','lin','kitten','puppy','flowers','clean','guest20']],
+    ['24 幢',['visit19','can19','dry19','ride19']],
+    ['球场与儿童乐园',['tennis','swing19']],
+    ['菜市场',['shop','market19']],
+    ['南门街',['store19','sell19','parcel','fruit','aid','bread']],
+    ['北街宠物中心',['vet19','dogvet19','bath19','dogbath19']],
+    ['西门与西郊',['park','bath','school']]
+  ]
+  const colors10=['#fae7cf','#e4eed2','#d9eef0','#e2eddf','#f7e0d4','#f9e7bd','#fae2c5','#f6e1d8','#dae8ef','#ebe3f4']
+  const art10={
+    pet:'<path fill="#fff4db" d="M10 26L12 8L25 17Q31 15 37 17L49 8L51 31Q51 48 30 48Q9 48 10 26Z"/><path d="M21 29V31M39 29V31M26 36Q30 41 34 36" stroke-width="3"/><path stroke="#e99277" d="M14 35H19M41 35H46" stroke-width="3"/>',
+    home:'<path fill="#fff4da" d="M11 23H49V50H11Z"/><path fill="#e68b6b" d="M5 25L30 6L55 25L52 29L30 14L8 29Z"/><path fill="#8cc2a4" d="M18 50V33Q25 26 31 33V50ZM37 31H44V39H37Z"/>',
+    flower:'<path d="M30 48V24M30 43Q16 44 12 33Q27 31 30 43M30 46Q35 32 48 36Q44 45 30 46" fill="#70ac77"/><path fill="#fa9281" d="M17 11L25 16L30 8L36 16L44 11Q47 30 31 30Q14 31 17 11Z"/>',
+    letter:'<rect x="7" y="13" width="46" height="32" rx="5" fill="#fff2cc"/><path d="M10 15L30 33L50 15M10 42L22 28M50 42L38 28"/><circle cx="30" cy="31" r="6" fill="#e78365"/>',
+    bowl:'<path d="M9 28Q29 6 51 28" fill="#fffcdf"/><path d="M7 27H53Q47 47 30 47Q12 47 7 27Z" fill="#56af9f"/><path d="M22 49H38M13 33H47M34 20L49 5M39 22L56 11"/>',
+    sleep:'<path d="M40 37Q20 36 24 10C-8 20 15 62 40 37Z" fill="#ffca5a"/><path d="M44 10L47 18L54 21L47 24L44 31L41 24L34 21L41 18Z" fill="#fff5cd"/>',
+    fish:'<path fill="#74b5c6" d="M15 27Q35 6 54 29Q34 51 15 33L6 42V19Z"/><path d="M39 18Q30 28 39 40M16 26L22 30L16 34"/><circle cx="43" cy="27" r="1.5" fill="#31574d"/><path d="M13 48Q19 44 25 48T37 48T49 48" stroke="#428d9f"/>',
+    wheel:'<path d="M16 52L30 24L44 52M9 52H51M30 6V42M12 24H48M17 11L43 37M43 11L17 37"/><circle cx="30" cy="24" r="18"/><circle cx="30" cy="24" r="5" fill="#ffca5a"/><g fill="#e68a6c"><circle cx="30" cy="6" r="4"/><circle cx="12" cy="24" r="4"/><circle cx="48" cy="24" r="4"/><circle cx="30" cy="42" r="4"/></g>',
+    ball:'<circle cx="30" cy="29" r="20" fill="#c4da65"/><path d="M12 21Q35 22 27 48M32 10Q26 32 48 37" stroke="#fff9de" stroke-width="4"/>',
+    bath:'<path fill="#fff4dc" d="M8 25H52L47 45H13Z"/><path fill="#87cbc8" d="M7 21Q7 14 18 17Q22 4 31 17Q40 13 41 20Q53 16 54 25H6Z"/><path d="M16 46V49M44 46V49M12 31H48"/><circle cx="39" cy="9" r="4" fill="#fff"/>',
+    vet:'<rect x="7" y="16" width="46" height="34" rx="7" fill="#fff7dc"/><path d="M20 16V9H40V16"/><path fill="#ed8269" d="M26 22H34V29H41V37H34V44H26V37H19V29H26Z"/>',
+    basket:'<path fill="#8db982" d="M17 29Q2 3 25 16Q28 1 37 20Q55 10 47 27Z"/><path fill="#ffbf6b" d="M6 24H54L47 48H13Z"/><path d="M17 24Q30 -8 43 24M19 31L21 41M30 31V41M41 31L39 41"/>',
+    book:'<path fill="#fff5d9" d="M7 12Q24 10 30 17Q36 10 53 12V44Q37 42 30 49Q23 42 7 44Z"/><path d="M30 17V49M12 20L23 22M12 27L23 29M36 33L48 31"/><path d="M38 13V26L42 23L46 25V12" fill="#ef8b6b"/>',
+    car:'<path fill="#76bcb7" d="M6 28L14 13H44L52 28V43H6Z"/><path d="M11 26L17 17H41L46 26Z" fill="#fff9de"/><path d="M12 42V47H19V42M39 42V47H46V42" fill="#4f5850"/><circle cx="15" cy="34" r="4" fill="#ffe393"/><circle cx="43" cy="34" r="4" fill="#ffe393"/>'
+  }
+  const byIcon10={
+    home:'visit19 dad19 school post19',flower:'flowers garden clean walk',letter:'guest20 tale20 parcel',
+    bowl:'dinner eat food19 can19 dry19 bread',sleep:'nap',fish:'fish sell19',wheel:'pier19 swing19',ball:'ball tennis puppy',
+    bath:'bath bath19 dogbath19',vet:'aid vet19 dogvet19',basket:'shop market19 harvest19 fruit store19',book:'atlas',car:'park ride19 cycle'
+  }
+  function picture10(id,color){
+    const key=Object.keys(byIcon10).find(k=>byIcon10[k].split(' ').includes(id))||'pet'
+    return '<svg aria-hidden="true" viewBox="0 0 60 56" style="background:'+color+'" fill="none" stroke="#416055" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">'+art10[key]+'</svg>'
+  }
+  const styles10=`
+    body #planner13{top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(900px,95vw);height:min(680px,89dvh);max-height:93dvh;padding:20px;display:flex;flex-direction:column;gap:12px;overflow:hidden;border:3px solid #fffef8;background:#fffaf0;z-index:53}
+    body #planner13 header{position:static;gap:8px;background:none;margin:0;font-size:20px}
+    #planner13 header strong{margin-right:auto}
+    #planner13 button{font-size:14px;min-height:36px}
+    #planner13 button:hover{transform:none;filter:brightness(.966)}
+    #planner13 #hidePlanner13{background:#f4e8d5;border-radius:50%;font-size:21px;width:36px;height:36px;padding:0}
+    #planner13 #filter17{display:flex;overflow:auto;gap:6px;flex-shrink:0;margin:0;padding:0 0 4px;scrollbar-width:thin;scrollbar-color:#a7beb1 transparent}
+    #planner13 #filter17 button{flex:0 0 auto;padding:8px 13px;border-radius:20px;font-size:13px}
+    #planner13 #choices13{min-height:0;max-height:none;flex:1;display:block;overflow:auto;scrollbar-width:thin;padding-right:4px}
+    #choices13 .cards10{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding-bottom:15px}
+    #choices13 h3{font-size:14px;letter-spacing:1px;margin:0 0 8px;color:#467767}
+    #planner13 #choices13 button{min-height:104px;display:grid;grid-template-columns:58px 1fr;align-items:center;column-gap:10px;row-gap:3px;border-radius:17px;background:white;box-shadow:inset 0 0 0 1px #e9e3d4,0 2px 0 #eddfc7;padding:11px;color:#224b41;line-height:1.35;font-size:15px}
+    #planner13 #choices13 button:hover{box-shadow:inset 0 0 0 2px #699887}
+    #planner13 #choices13 button svg{width:100%;height:auto;aspect-ratio:1;grid-row:1/4;border-radius:18px;padding:5px}
+    #planner13 #choices13 button b{font-size:16px;line-height:1.3}
+    #planner13 #choices13 small{font-size:12px;line-height:1.42;margin:0;color:#65726a}
+    #choices13 i{font-style:normal;color:#99552b;font-size:12px}
+    #planner13 .tools10{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px}
+    #planner13 .tools10 label{display:flex;gap:4px;align-items:center;font-size:13px}
+    #planner13 .tools10 select,#planner13 .tools10 input{font-size:13px;padding:4px}
+    #planner13 .tools10 #custom13{width:75px}
+    #planner13 .tools10 #clear13{margin-left:auto}
+    #planner13 [hidden]{display:none!important}
+    #planner13 #queue13{max-height:15dvh;font-size:13px;padding:5px 0;min-height:30px;scrollbar-width:thin;overscroll-behavior:contain}
+    #planner13 .queueRow13{margin:3px 0;padding:2px 5px}
+    #planner13 #queue13 button{min-height:30px}
+    #planner13 #start13{background:#ecca83;color:#593f22}
+    @media(max-width:770px){
+      #choices13 .cards10{grid-template-columns:repeat(2,minmax(0,1fr))}
+      body #planner13{padding:12px;gap:8px}
+      #planner13 #choices13 button{grid-template-columns:44px 1fr;font-size:14px;column-gap:7px;padding:8px}
+      #planner13 #choices13 button svg{padding:3px;border-radius:14px}
+    }
+    @media(max-width:530px){
+      body #planner13 header{font-size:16px;gap:4px}
+      #planner13 header button{padding:6px;font-size:12px}
+      #planner13 #choices13 button{grid-template-columns:38px 1fr;align-content:start}
+      #planner13 #choices13 button svg{grid-row:1/2;border-radius:11px}
+      #planner13 #choices13 small,#planner13 #choices13 i{grid-column:span 2}
+      #planner13 #choices13 i{margin-top:2px}
+      #planner13 .tools10{gap:4px}
+    }
+    @media(max-height:510px){
+      body #planner13{height:95dvh;padding:8px 12px;gap:4px;overflow:auto}
+      #planner13 #choices13{flex:1 0 122px}
+      #planner13 #queue13{flex:0 0 52px}
+      #planner13 #filter17 button{padding:4px 10px;min-height:30px}
+    }`
+  const clock10=s=>[Math.floor(s/60)?Math.floor(s/60)+' 分':'',s%60?s%60+' 秒':''].filter(Boolean).join(' ')
+  let activePlace10=-1,schedule10=false
+  function drawPlanner13(){
+    const p=game.$('#planner13')
+    p.innerHTML='<style>'+styles10+'</style><header><strong>活动安排</strong><button id="multi10"></button><button id="start13">出发</button><button id="hidePlanner13" aria-label="收起">×</button></header><nav id="filter17" aria-label="活动地点"></nav><div class="tools10" id="controls10"><label>时长<select id="duration13"><option value="default">卡片默认</option><option value="10">10 秒</option><option value="60">1 分钟</option><option value="300">5 分钟</option><option value="1200">20 分钟</option><option value="1800">30 分钟</option><option value="3000">50 分钟</option><option value="custom">自定义秒数</option></select><input id="custom13" type="number" min="10" max="14400" value="90" aria-label="自定义秒数" hidden></label><label>姿态<select id="pose13"><option value="natural">自动切换</option><option value="four">四足行走</option><option value="upright">直立行走</option></select></label><label><input type="checkbox" id="loop13">循环</label><button id="clear13">清空</button></div><div id="queue13" aria-live="polite"></div><div id="choices13"></div>'
+    const $=game.$,q=game.E13,choices=$('#choices13'),custom=$('#custom13'),duration=$('#duration13')
+    const extras={
+      dinner:['团圆晚餐','和家人一起围桌吃饭',()=>game.dinner10()],
+      encounter:['小区巧遇','出门找街坊，遇见一段新故事',()=>game.encounter10()],
+      atlas:['渔获图鉴','看看湖里还有哪些鱼等你发现',()=>game.atlas10()],
+      park:['西郊乐园','从西门上车，去风铃乐园玩',()=>game.jumpTo('park')],
+      bath:['松风澡堂','找苏姨，帮忙调一池热汤',()=>game.jumpTo('bath')]
+    }
+    const seconds=j=>{
+      if(!schedule10||duration.value==='default')return j.id==='fish'?60:j.seconds
+      return duration.value==='custom'?Math.max(10,Math.min(14400,Math.round(+custom.value)||60)):+duration.value
+    }
+    function launch(j,id){
+      if(game.playing9||game.shop7==='drive'){game.speak('先结束当前游戏或行程吧');p.hidden=true;return}
+      if(schedule10){
+        q.queue.push({id,seconds:seconds(j),manual:id==='fish'})
+        game.persist13();drawQueue13();$('#queue13').scrollTop=$('#queue13').scrollHeight
+        return
       }
-    };
-    drawQueue13();
+      p.hidden=true
+      if(q.running){game.speak('请先结束当前活动，或使用多项安排。');return}
+      if(extras[id])return extras[id][2]()
+      game.quick13(id,id==='fish')
+    }
+    function cards(){
+      choices.replaceChildren()
+      const known=new Set(places10.flatMap(row=>row[1]))
+      const other=game.jobs13.filter(j=>!known.has(j.id)).map(j=>j.id)
+      const sections=other.length?[...places10,['其他地点',other]]:places10
+      sections.forEach(([name,ids],idx)=>{
+        if(activePlace10!==-1&&idx!==activePlace10)return
+        const group=document.createElement('div')
+        group.className='cards10'
+        for(const id of ids){
+          const j=game.job13(id),special=extras[id]
+          if(!j&&(!special||schedule10))continue
+          const desc=special?.[1]||game.notes14[id]||''
+          const delay=special?(id==='park'?'车程 14 秒':'自由体验'):clock10(seconds(j))
+          const price=game.charges19[id]?'花费 '+game.charges19[id]+' 币':game.pay19[id]?'+'+game.pay19[id]+' 币':''
+          const button=document.createElement('button')
+          button.innerHTML=picture10(id,colors10[idx%colors10.length])+'<b>'+(special?.[0]||j.name)+'</b><small>'+desc+'</small><i>'+(schedule10?'＋ ':'')+[delay,id==='fish'?'手动':'',price].filter(Boolean).join(' · ')+'</i>'
+          button.onclick=()=>{game.ding();launch(j,id)}
+          group.append(button)
+        }
+        if(!group.children.length)return
+        const heading=document.createElement('h3')
+        heading.textContent=name
+        choices.append(heading,group)
+      })
+    }
+    function filters(){
+      const nav=$('#filter17')
+      nav.replaceChildren()
+      for(const [i,[name,ids]] of [[-1,['全部']],...places10.entries()]){
+        if(schedule10&&i!==-1&&!ids.some(id=>game.job13(id)))continue
+        const b=game.btn('#filter17',name,()=>{
+          activePlace10=i
+          for(const el of nav.children){
+            el.classList.toggle('solid13',el===b)
+            el.setAttribute('aria-pressed',String(el===b))
+          }
+          cards();choices.scrollTop=0
+        },activePlace10===i?'solid13':'')
+        b.setAttribute('aria-pressed',String(activePlace10===i))
+      }
+      nav.querySelector('.solid13')?.scrollIntoView?.({inline:'nearest',block:'nearest'})
+    }
+    function layout(){
+      $('#controls10').hidden=$('#queue13').hidden=!schedule10
+      $('#multi10').classList.toggle('solid13',schedule10)
+      filters();cards();drawQueue13()
+    }
+    $('#multi10').onclick=()=>{schedule10=!schedule10;layout()}
+    $('#hidePlanner13').onclick=()=>p.hidden=true
+    duration.onchange=()=>{custom.hidden=duration.value!=='custom';cards()}
+    custom.oninput=cards
+    $('#loop13').checked=q.loop
+    $('#loop13').onchange=e=>{q.loop=e.target.checked;game.persist13()}
+    $('#pose13').value=q.pose
+    $('#pose13').onchange=e=>{q.pose=e.target.value;game.persist13()}
+    $('#clear13').onclick=()=>{stop13();q.queue=[];game.persist13();drawQueue13()}
+    $('#start13').onclick=()=>{
+      if(q.queue.length){
+        p.hidden=true
+        if(!q.running)startTasks13()
+      }
+    }
+    layout()
   }
   function drawQueue13() {
     let q = game.$('#queue13');
     if (!q) return;
-    game.$('#start13').textContent = game.E13.running ? '继续观看' : '开始执行';
+    const count=game.E13.queue.length
+    game.$('#start13').hidden=!schedule10||!count
+    game.$('#start13').textContent=game.E13.running?'返回活动':'出发 · '+count
+    game.$('#multi10').textContent=schedule10?'点选即玩':'多项安排'+(count?' · '+count:'')
     q.replaceChildren();
     if (!game.E13.queue.length) {
-      q.textContent = '清单为空，点上面的活动添加。';
+      q.textContent = '点下方卡片添加，按选择顺序出发。';
       return;
     }
     game.E13.queue.forEach((a, i) => {
@@ -16461,7 +17331,7 @@ function registerTasksPlanner(game) {
       del.ariaLabel = '移除 ' + game.job13(a.id).name;
       del.onclick = () => {
         if (game.E13.running && i === 0) stop13();
-        game.E13.queue.splice(i, 1);
+        if(game.E13.queue[i]===a)game.E13.queue.splice(i, 1);
         game.persist13();
         drawQueue13();
       };
@@ -16484,6 +17354,7 @@ function registerTasksPlanner(game) {
   }
   function stop13() {
     if (!game.E13.running) return;
+    if(game.E13.queue[0]?.instant10){game.E13.queue.shift();game.persist13()}
     game.E13.running = false;
     game.E13.paused = false;
     game.E13.retry = null;
@@ -16525,12 +17396,12 @@ function registerTasksPlanner(game) {
     cleanProps13();
     game.wake();
     game.E13.queue.shift();
-    if (game.E13.loop && !skipped && !['guest20', 'tale20'].includes(q.id) && !game.charges19[q.id] && q.id !== 'store19') game.E13.queue.push({
+    if (!q.instant10 && game.E13.loop && !skipped && !['guest20', 'tale20'].includes(q.id) && !game.charges19[q.id] && q.id !== 'store19') game.E13.queue.push({
       ...q
     });
     game.E13.index = 0;
     game.persist13();
-    if (!game.E13.queue.length) {
+    if (q.instant10 || !game.E13.queue.length) {
       game.E13.running = false;
       if (game.level === 0) game.hideLabels = false;
       game.E13.summary = '';
@@ -16691,6 +17562,120 @@ function registerTasksPlanner(game) {
 
 // activities/fishing
 function registerActivitiesFishing(game) {
+  const names=['柳堤浅湾','芦花水道','暮色深潭'];
+  const species=[
+    ['白鲢',22,48],['鲫鱼',10,28],['餐条',7,17],['翘嘴',14,38],
+    ['鲤鱼',22,58],['草鱼',26,72],['鳜鱼',17,35],['鲈鱼',16,42],['青鱼',31,80],
+    ['黄颡鱼',9,26],['黑鱼',22,49],['鳊鱼',16,34],['河虾',4,10],['小龙虾',7,14],
+    ['河蟹',5,12],['泥鳅',9,21],['鳗鲡',28,65],['银鱼',6,14]
+  ].map((a,i)=>[...a,i%3]);
+  game.species10=species;
+  game.fishSpots10=names;
+  const tips=['浅滩 · 稳稳收线','急流 · 小心连续冲刺','深水 · 留力遛大鱼'];
+  const mooring=()=>[0,1,2].includes(game.data.spot10)?game.data.spot10:0;
+  game.goFishing10=i=>{
+    if(!names[i])return;
+    const p=game.E13.props;
+    if(game.dialog.open)game.dialog.close();
+    if(p?.type==='fish'&&p.manual&&p.stage==='fight')return;
+    if(game.E13.running&&!(p?.type==='fish'&&p.manual))return game.speak('请先结束正在进行的活动');
+    game.data.spot10=i;
+    game.save();
+    if(!game.E13.running)game.quick13('fish',true);
+    else if(['wait','cast'].includes(p.stage))p.changeSpot(i);
+    else game.speak('下一竿去'+names[i]);
+  };
+  function paintShore(p){
+    const sky=game.$('#summerBank'),layer=p.scenery;
+    if(p.near||!sky?.width||!sky?.height||!layer?.getContext){if(layer)layer.hidden=true;return}
+    layer.hidden=false;
+    const key=[sky.width,sky.height,p.spot].join('/');
+    if(key===p.backdrop)return;
+    p.backdrop=key;
+    game.canvas.before(layer);
+    const c=layer.getContext('2d');
+    layer.width=sky.width;layer.height=sky.height;
+    const w=820*layer.width/layer.height,spot=p.spot;
+    let seed=612;
+    const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+    c.scale(layer.height/820,layer.height/820);
+    const dot=(x,y,a,b,t,color)=>{
+      c.fillStyle=color;c.beginPath();c.ellipse(x,y,a,b,t,0,Math.PI*2);c.fill()
+    };
+    const stem=(x,y,u,v,d,color)=>{
+      c.strokeStyle=color;c.lineWidth=d;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()
+    };
+    if(spot===0){
+      for(let j=0;j<41;j++){
+        const x=w*(.25*rand()-.03),h=125+rand()*238;
+        for(let y=0;y<h;y+=10){
+          const u=x+Math.sin(y/72)*18;
+          stem(u,y,x+Math.sin((y+10)/72)*18,y+10,1.3,'#487b4e');
+          dot(u+(y%20?-6:6),y,3.6,14,y%20?.48:-.48,['#7fb838','#35764c','#a8ce52'][j%3]);
+        }
+      }
+      for(let i=0;i<19;i++){
+        const x=w*(.02+rand()*.25),y=641+rand()*100;
+        dot(x,y+3,29,8,.04,'#174342aa');dot(x,y,29,8,.04,i%3?'#508d50':'#97c44c');
+        if(i%4===0)for(let n=-2;n<=2;n++)dot(x+n*4,y-9,5,12,n*.36,n%2?'#f4a7a6':'#ffefdf');
+      }
+    }else if(spot===1){
+      c.fillStyle='#f6b75c36';c.fillRect(0,0,w,820);
+      for(let i=0;i<140;i++){
+        const x=w*(i%2?rand()*.23:1-rand()*.22),y=620+rand()*240,h=98+rand()*226,d=rand()*57;
+        stem(x,y,x+d,y-h,2.4,'#816b38');
+        dot(x+d,y-h,6,29,d/h,i%3?'#ffefca':'#dcad67');
+        dot(x+d*.4,y-h*.36,5,43,.56,i%2?'#a2a835':'#4d763d');
+      }
+    }else{
+      const g=c.createLinearGradient(0,0,0,820);
+      ['#413074bc','#f98f6a80','#5d436d8c','#0e2b58d1'].forEach((color,i)=>g.addColorStop([0,.33,.68,1][i],color));
+      c.fillStyle=g;c.fillRect(0,0,w,820);
+      for(let i=0;i<85;i++)dot(rand()*w,rand()*163,1,1,0,'#fffbdbbc');
+      for(let i=4;i>=0;i--)dot(w*.27,136,43+i*16,43+i*16,0,i?'#ffd49a23':'#fff7cf');
+      for(let i=0;i<155;i++){
+        const y=575+rand()*245;
+        dot(w*.27+(rand()-.5)*(y-415)*.4,y,rand()*24,1.4,0,'#ffd19180');
+      }
+    }
+  }
+  function setupShore(p,panel){
+    p.scenery=document.createElement('canvas');
+    p.scenery.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1';
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;gap:4px;margin-bottom:7px';
+    panel.prepend(row);
+    p.tabs=names.map((label,i)=>{
+      const b=document.createElement('button');
+      b.textContent=label;b.style.cssText='font-size:12px;flex:1;border-radius:12px;padding:6px 0;color:#fff7e1;box-shadow:none;white-space:nowrap';
+      b.onclick=()=>p.changeSpot(i);row.append(b);return b;
+    });
+    p.row=row;
+    p.changeSpot=i=>{
+      if(!['wait','cast'].includes(p.stage)||!names[i])return;
+      p.spot=i;
+      if(game.data.spot10!==i){game.data.spot10=i;game.save()}
+      p.tabs.forEach((b,j)=>{b.style.background=j===i?'#357e68':'#ffffff12';b.setAttribute('aria-pressed',String(j===i))});
+      if(p.stage==='wait'){p.t=game.clock;p.next=p.t+2.25}
+    };
+    p.changeSpot(p.spot);
+    p.shadow=makeObj13(()=>{
+      game.egg(0x174a52,0,0,0,.91,.025,.24);
+      for(const s of [-1,1])game.egg(0x174a52,-.49,0,s*.08,.32,.025,.09,0,s*.44);
+    });
+    p.shadow.visible=false;p.remove.push(p.shadow);
+  }
+  function skitter(p,stage,t){
+    paintShore(p);
+    const o=p.shadow;
+    o.visible=stage==='wait'||stage==='bite';
+    if(!o.visible)return;
+    const a=stage==='wait'?Math.max(0,1-t/Math.max(.1,p.next-p.t)):0;
+    const drift=[.7,2.5,1.2][p.spot];
+    o.position.set(p.x+3.24+a*1.45,-.209,p.z+Math.sin(game.clock*drift)*(.06+a*1.47));
+    o.rotation.y=Math.PI+.26*Math.sin(t*9)+.47*a*Math.cos(t*drift);
+    o.scale.setScalar([.74,.9,1.16][p.spot]);
+  }
   function makeObj13(fn, parent = game.world) {
     let old = game.holder,
       g = game.holder = game.group(parent);
@@ -16705,7 +17690,24 @@ function registerActivitiesFishing(game) {
     o.quaternion.setFromUnitVectors(game.v(0, 1, 0), d.normalize());
   }
   function fishModel13(spec) {
-    let specData = [[0xa8b9b9, 0x627f82, 1.12, .47, .29], [0xb9a56d, 0x7f7550, .70, .53, .31], [0xbcc7ca, 0x5d8c9b, .83, .23, .17], [0xadc6cc, 0x4d7483, 1.25, .27, .20]][spec],
+    if(spec>=12&&spec<=14){
+      const shell=[0xd39176,0xc54429,0x7f7349][spec-12],crab=spec===14;
+      return makeObj13(()=>{
+        game.egg(shell,0,0,0,crab?.75:.58,.34,crab?.81:.29);
+        for(const k of [-1,1]){
+          for(let j=0;j<4;j++)game.egg(shell,.17-j*.14,-.09,k*(crab?.43:.17),.065,.07,crab?.46:.24,0,j*.37-.44);
+          game.egg(0x332521,.29,.12,k*.11,.08,.08,.08);
+          if(spec!==12)game.egg(shell,.33,.04,k*.32,.34,.19,.17,0,k*.25);
+          else game.twig(game.v(.2,0,k*.05),game.v(.56,.2,k*.16),.018,shell);
+        }
+        if(!crab)for(let j=0;j<4;j++)game.egg(shell,-.22-j*.073,-j*j*.012,0,.17,.26-.03*j,.26-.03*j);
+      });
+    }
+    let specData = [[0xa8b9b9, 0x627f82, 1.12, .47, .29], [0xb9a56d, 0x7f7550, .70, .53, .31], [0xbcc7ca, 0x5d8c9b, .83, .23, .17], [0xadc6cc, 0x4d7483, 1.25, .27, .20],
+      [0xd5a25d,0xab5b22,1.25,.48,.32],[0x87966b,0x556842,1.25,.34,.26],[0xedc479,0x6e653a,1.25,.49,.3],
+      [0xaeb8ae,0x36524c,1.25,.38,.26],[0x687b77,0x2b4142,1.25,.35,.25],[0xfcbb47,0x765b33,1.25,.3,.23],
+      [0x576849,0x384034,1.25,.24,.18],[0xdfd6b2,0x919278,1.25,.65,.3],null,null,null,
+      [0xb5905e,0x6d5839,1.25,.18,.14],[0x72948c,0x445c51,1.25,.15,.13],[0xeffffa,0xa5d0d7,1.25,.15,.12]][spec],
       [c, d, l, h, w] = specData;
     return makeObj13(g => {
       game.egg(c, 0, 0, 0, l, h, w);
@@ -16739,10 +17741,10 @@ function registerActivitiesFishing(game) {
       f.timer-=d;
       if(f.timer<=0){
         f.run=!f.run && f.energy>.1;
-        f.timer=f.run?.62+Math.random()*.54:1.15+Math.random()*1.5;
+        f.timer=f.run?[.69,.48,1.04][p.spot]+Math.random()*.38:[1.69,.82,1.55][p.spot]+Math.random()*1.15;
         if(f.run)f.dir*=-1;
       }
-      const pull=f.run?(.26+.1*f.power)*(.62+.38*f.energy):0;
+      const pull=f.run?([.235,.298,.278][p.spot]+.09*f.power)*(.62+.38*f.energy):0;
       f.tension+=d*((f.held?.29:-.34)+pull+.035*Math.sin(f.age*4.5));
       if(f.tension>=1)return '断线了，冲刺时松开收线';
       if(f.tension<=0)return '鱼线太松，鱼儿脱钩了';
@@ -16764,6 +17766,7 @@ function registerActivitiesFishing(game) {
     fill.style.cssText='background:#ffd183;height:100%;border-radius:6px';
     bar.append(fill);
     button.before(readout,bar);
+    setupShore(p,panel);
     panel.hidden=false;
     button.style.touchAction='none';
     button.style.userSelect='none';
@@ -16773,6 +17776,7 @@ function registerActivitiesFishing(game) {
     const release=()=>{if(p.fight)p.fight.held=false};
     function press(){
       if(game.E13.paused||game.dialog.open)return;
+      if(p.stage==='land'||p.stage==='release'){game.atlas10?.(game.fishNames13[p.kind]);return}
       if(p.stage==='fight'){p.fight.held=true;return}
       if(p.stage==='miss'){
         p.bait.visible=true;
@@ -16815,7 +17819,7 @@ function registerActivitiesFishing(game) {
       document.removeEventListener?.('visibilitychange',release);
       panel.hidden=true;
       button.onclick=button.onpointerdown=button.onpointerup=button.onpointercancel=button.onlostpointercapture=null;
-      readout.remove();bar.remove();
+      readout.remove();bar.remove();p.row.remove();p.scenery.remove();track.hidden=false;
       button.textContent='提竿';
       track.style.background='';
       game.$('#castTrack i').style.cssText='';
@@ -16829,6 +17833,15 @@ function registerActivitiesFishing(game) {
     readout.hidden=bar.hidden=!f;
     button.disabled=!f&&stage!=='miss'&&(!bite||p.hooked!=null);
     game.$('#castPin').style.left=100*(f?f.tension:u)+'%';
+    const landed=stage==='land'||stage==='release';
+    p.row.style.display=['cast','wait'].includes(stage)?'flex':'none';
+    track.hidden=landed;
+    if(landed){
+      button.disabled=false;
+      button.textContent='查看图鉴 · '+names[p.spot];
+      game.$('#floatNote').textContent=p.trophy;
+      return;
+    }
     if(f){
       zone.style.cssText='left:24%;width:53%';
       track.style.background='linear-gradient(90deg,#9b6844,#ffb961 24%,#ffb961 77%,#fa634d)';
@@ -16839,7 +17852,7 @@ function registerActivitiesFishing(game) {
     }else{
       zone.style.cssText='';track.style.background='';
       button.textContent=stage==='miss'?'再抛一竿':'提竿 · 空格';
-      game.$('#floatNote').textContent=bite?(u<.28?'先别急…':u<=.72?'现在提竿！':'鱼要跑了！'):stage==='wait'?'看漂，进入绿色时提竿':stage==='miss'?p.reason:stage==='lift'?'稳住，提鱼上岸！':'已钓 '+p.caught+' 尾';
+      game.$('#floatNote').textContent=bite?(u<.28?'先别急…':u<=.72?'现在提竿！':'鱼要跑了！'):stage==='wait'?'看漂，进入绿色时提竿':stage==='cast'?tips[p.spot]:stage==='miss'?p.reason:stage==='lift'?'稳住，提鱼上岸！':'已钓 '+p.caught+' 尾';
     }
   }
   function startFish13() {
@@ -16847,6 +17860,7 @@ function registerActivitiesFishing(game) {
       remove: [],
       type: 'fish',
       stage: 'cast',
+      spot:mooring(),
       t: game.clock,
       next: game.clock + 3,
       caught: 0,
@@ -16988,7 +18002,7 @@ function registerActivitiesFishing(game) {
       o.position.copy(h).sub(game.v(p.mouth, 0, 0).applyQuaternion(o.quaternion));
       if (stage === 'release') o.position.lerp(game.v(p.x - .46, .31, z), u);
     }
-    if(p.manual)updateMeter(p);
+    if(p.manual){skitter(p,stage,t);updateMeter(p)}
     if(f){
       if(!result)return;
       p.fight=null;
@@ -17006,6 +18020,7 @@ function registerActivitiesFishing(game) {
     if (game.clock < p.next) return;
     function next(k, d, msg) {
       p.stage = k;
+      if(p.manual&&k==='wait')skitter(p,k,0);
       p.t = game.clock;
       p.next = game.clock + d * (p.fast ? .57 : 1);
       game.E13.summary = msg;
@@ -17021,22 +18036,21 @@ function registerActivitiesFishing(game) {
         next('miss', 1.45, '脱钩了，收线看看鱼饵');
         return;
       }
-      let k = p.kind = [1, 2, 1, 2, 3, 0][Math.floor(Math.random() * 6)],
-        range = [[22, 48], [10, 28], [7, 17], [14, 38]][k];
+      const k=p.kind=p.spot+3*Math.floor(Math.random()*6),range=species[k].slice(1,3);
       p.cm = +(range[0] + (range[1] - range[0]) * Math.random() ** 1.55).toFixed(1);
-      let len = [1.12, .70, .83, 1.25][k],
-        scale = p.cm * .019 / len;
+      let len = [1.12,.7,.83][k]||(k>=12&&k<=14?.88:1.25),
+        scale = Math.max(.37,p.cm*.019) / len;
       p.fish = fishModel13(k);
       p.fish.scale.setScalar(scale);
-      p.mouth = .49 * len * scale;
+      p.mouth=(k>=12&&k<=14?.32:.49*len)*scale;
       p.fish.position.copy(h);
       p.fish.rotation.z = Math.PI / 2;
       p.fish.position.y -= p.mouth;
       p.remove.push(p.fish);
       p.bait.visible = false;
       if(p.manual){
-        const power=Math.min(1,p.cm/48);
-        p.fight={age:0,at:game.clock,tension:.5,energy:1,held:false,run:false,timer:1.25,distance:3.1+1.7*power,power,dir:Math.random()<.5?1:-1};
+        const power=Math.min(1,.16*p.spot+p.cm/72);
+        p.fight={age:0,at:game.clock,tension:.5,energy:1,held:false,run:false,timer:1.25,distance:2.84+.58*p.spot+1.45*power,power,dir:Math.random()<.5?1:-1};
         next('fight',33,'按住收线，松开放线，别让鱼挣脱');
         updateMeter(p);
         return;
@@ -17047,14 +18061,19 @@ function registerActivitiesFishing(game) {
         name = game.fishNames13[p.kind];
       p.caught++;
       p.lastHook=null;
+      const book=game.data.fishBook10??={},entry=book[name]??={count:s.fish[name]||0,best:0,spots:[]};
+      p.trophy=(!entry.count?'初次发现 · ':p.cm>entry.best?'新纪录 · ':'钓获 · ')+name+'  '+p.cm+' 厘米';
+      entry.count++;entry.last=p.cm;entry.best=Math.max(entry.best,p.cm);
+      if(!entry.spots.includes(p.spot))entry.spots.push(p.spot);
       game.keep19(name, p.cm);
-      game.event9?.('fish');
+      if(p.manual)game.event9?.('fish');
       s.fish[name] = (s.fish[name] || 0) + 1;
       s.best = Math.max(s.best, p.cm);
       s.lengths = [name + ' ' + p.cm + ' 厘米', ...(s.lengths || [])].slice(0, 12);
+      game.collection10?.();
       game.save();
       game.award9('fish13' + p.kind, '初遇' + name, '湖畔鱼获');
-      next('land', 2.8, name + ' · ' + p.cm + ' 厘米 · 共 ' + p.caught + ' 尾');
+      next('land', p.manual?4:2.8, name + ' · ' + p.cm + ' 厘米 · 共 ' + p.caught + ' 尾');
     } else if (stage === 'land') next('release', 1.9, '收入鱼篓，可以带去南门卖给小王');else if (stage === 'miss') next('inspect', 1.8, '收回鱼钩，检查钩尖有没有露出来');else if (stage === 'inspect') next('bait', 2.1, p.exposed ? '钩尖露出来了，补上新饵' : '鱼饵还在，整理好再抛');else {
       if (p.fish) {
         p.fish.removeFromParent();
@@ -17064,6 +18083,7 @@ function registerActivitiesFishing(game) {
       p.bait.visible = true;
       p.recast = true;
       next('cast', 1.65, '重新抛竿');
+      if(p.manual)p.changeSpot(mooring());
     }
   }
   Object.assign(game, {
@@ -17074,7 +18094,7 @@ function registerActivitiesFishing(game) {
     fishTick13
   });
   return function initialize() {
-    game.fishNames13 = ['白鲢', '鲫鱼', '餐条', '翘嘴'];
+    game.fishNames13 = species.map(s=>s[0]);
   };
 }
 
@@ -18193,10 +19213,7 @@ function registerTasksActions(game) {
     game.show('更多', '', [['故事委托',game.quest9],['口袋小镇', game.town19], ['家人', () => game.show('和谁一起玩？', '', game.names.slice(0, 4).map((n, i) => [n, () => game.family14(i)]))], ['邻居簿',()=>game.directory()], [game.hideLabels ? '显示互动提示' : '收起互动提示', () => {
       game.hideLabels = !game.hideLabels;
       game.labels();
-    }], ['湖畔手记', game.journal12], ['成就墙', game.wall9], ['鱼获记录', () => {
-      let s = game.social12();
-      game.show('鱼获记录', game.fishNames13.map(f => f + ' ' + (s.fish[f] || 0) + ' 尾').join('\n') + '\n最近钓获\n' + (s.lengths || []).join('\n'), []);
-    }], ['四季与时间', () => {
+    }], ['湖畔手记', game.journal12], ['成就墙', game.wall9], ['渔获图鉴',()=>game.atlas10()], ['小区巧遇',()=>game.encounter10()], ['团圆晚餐',()=>game.dinner10()], ['四季与时间', () => {
       if (game.E13.running) game.stop13();
       game.timeMenu();
     }], ['音效', () => {
@@ -18978,7 +19995,7 @@ function registerTasksQuick(game) {
   function quick13(id, manual = id==='fish') {
     if (game.E13.running) game.stop13();
     game.E13.queue.unshift({
-      id,
+      id, instant10:true,
       manual, seconds: manual ? 60 : game.job13(id).seconds
     });
     game.persist13();
@@ -20684,7 +21701,7 @@ function registerDetailTools(game) {
 }
 
 const game = {}
-const registrations = [registerCoreRenderer,registerSharedAssets,registerMall,registerWest,registerBath,registerPark,registerPortrait9,registerQuest,registerInventory,registerBoutiques,registerNeighbors,registerLife,registerMotoring,registerHouseholds,registerStories,registerIllustration,registerForecast,registerArcadeMall,registerStateSave,registerUiHud,registerActivitiesStudio,registerActivitiesArcade,registerActorsFamily,registerWorldLakeside,registerActorsPlacement,registerWorldRooms,registerWorldGeometry,registerWorldRegions,registerWorldWeather,registerWorldGarden,registerWorldLiving,registerWorldKitchen,registerWorldBedrooms,registerWorldDetails,registerActorsPetCare,registerBuilderHousing,registerBuilderTour,registerCoreNavigation,registerPortals,registerCoreControls,registerCoreQuality,registerPreferences,registerCorePerformance,registerCoreFrame,registerActorsLion,registerPeer,registerCoreCamera,registerCoreBoot,registerStateJournal,registerWorldNeighborhood,registerWorldVilla,registerActivitiesClinic,registerActivitiesVisitors,registerStateShop,registerMarketplace,registerMarketMenu,registerActorsOutfits,registerActivitiesFarm,registerWorldShops,registerWheel,registerActivitiesOutings,registerActorsTown,registerWorldTraffic,registerActivitiesTravel,registerTasksPlanner,registerActivitiesFishing,registerSummer,registerActivitiesCycling,registerActivitiesMarket,registerActivitiesBasketball,registerActorsResidents,registerUiYardMap,registerActorsCompanions,registerTasksGroceries,registerActivitiesTennis,registerTasksActions,registerWorldDistrict,registerCorePathfinding,registerUiMinimap,registerWorldCommunity,registerTasksQuick,registerCoreBounds,registerCoreSoftware,registerStorefront,registerVehicles,registerShopCards,registerDetailTools]
+const registrations = [registerCoreRenderer,registerSharedAssets,registerMall,registerWest,registerBath,registerPark,registerPortrait9,registerQuest,registerSpecimens,registerAtlas,registerEncounters,registerDinner10,registerEvening,registerInventory,registerBoutiques,registerNeighbors,registerLife,registerMotoring,registerHouseholds,registerStories,registerIllustration,registerForecast,registerArcadeMall,registerStateSave,registerUiHud,registerActivitiesStudio,registerActivitiesArcade,registerActorsFamily,registerWorldLakeside,registerActorsPlacement,registerWorldRooms,registerWorldGeometry,registerWorldRegions,registerWorldWeather,registerWorldGarden,registerWorldLiving,registerWorldKitchen,registerWorldBedrooms,registerWorldDetails,registerActorsPetCare,registerBuilderHousing,registerBuilderTour,registerCoreNavigation,registerPortals,registerCoreControls,registerCoreQuality,registerPreferences,registerCorePerformance,registerCoreFrame,registerActorsLion,registerPeer,registerCoreCamera,registerCoreBoot,registerStateJournal,registerWorldNeighborhood,registerWorldVilla,registerActivitiesClinic,registerActivitiesVisitors,registerStateShop,registerMarketplace,registerMarketMenu,registerActorsOutfits,registerActivitiesFarm,registerWorldShops,registerWheel,registerActivitiesOutings,registerActorsTown,registerWorldTraffic,registerActivitiesTravel,registerTasksPlanner,registerActivitiesFishing,registerSummer,registerActivitiesCycling,registerActivitiesMarket,registerActivitiesBasketball,registerActorsResidents,registerUiYardMap,registerActorsCompanions,registerTasksGroceries,registerActivitiesTennis,registerTasksActions,registerWorldDistrict,registerCorePathfinding,registerUiMinimap,registerWorldCommunity,registerTasksQuick,registerCoreBounds,registerCoreSoftware,registerStorefront,registerVehicles,registerShopCards,registerDetailTools]
 const initializers = registrations.map(register => register(game))
 for (const initialize of initializers) initialize?.()
 game.boot11().catch(lionFail)

@@ -21,9 +21,25 @@ module.exports=(g,run)=>{
  const before=g.purse.fish.length
  g.quick13('fish',true)
  let misses=0,successes=0,losses=0
+ const spots=new Set()
+ for(let k=0;k<18;k++){
+   const model=g.fishModel13(k)
+   assert(model.children.length>4)
+   model.removeFromParent()
+ }
  for(let i=0;i<1200 && g.E13.running && !g.E13.paused;i++){
    run()
    const p=g.E13.props
+   if(p?.stage==='wait'&&spots.size<3){
+     p.tabs[spots.size].onclick()
+     spots.add(p.spot)
+     assert(p.shadow.visible)
+   }
+   if(p?.stage==='land'){
+     const name=g.fishNames13[p.kind],record=g.data.fishBook10[name]
+     assert(record.best>=p.cm&&record.last===p.cm&&record.spots.includes(p.spot))
+     assert(p.trophy.includes(name))
+   }
    if(p?.stage==='fight'){
      const f=p.fight,btn=g.$('#hookNow')
      const hold=losses===0 || (losses>=2&&f.tension<.51&&!f.run)
@@ -43,6 +59,7 @@ module.exports=(g,run)=>{
      else misses++
    }
  }
+ assert.equal(spots.size,3)
  assert.equal(misses,1)
  assert.equal(losses,2)
  assert(successes>losses)

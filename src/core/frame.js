@@ -17,7 +17,7 @@ export function registerCoreFrame(game) {
     game.advance9(dt);
     if (!game.E13.running) game.tourTick10(dt);
     let p = game.cat.position,
-      k = game.dialog.open || game.pcKeys.open || !game.$('#planner13').hidden || game.auto10 || game.walk10 || game.playing9 ? {} : game.keys,
+      k = game.dining10 || game.dialog.open || game.pcKeys.open || !game.$('#planner13').hidden || game.auto10 || game.walk10 || game.playing9 ? {} : game.keys,
       dx = +(k.d || k.arrowright || 0) - (k.a || k.arrowleft || 0),
       dz = +(k.s || k.arrowdown || 0) - (k.w || k.arrowup || 0),
       step = Math.min(.27, dt) * (game.level === 4 ? game.clock < game.rideUntil12 ? 13 : 8 : 5);
@@ -96,6 +96,8 @@ export function registerCoreFrame(game) {
       game.prop.rotation.y += dt * 2;
     }
     game.driveTick9(dt)
+    game.evening10(dt)
+    if(!game.firstFrame)game.encounterTick10(dt)
     let active = game.level;
     if (game.lastFloorHD !== active) {
       game.lastFloorHD = active;
@@ -107,7 +109,10 @@ export function registerCoreFrame(game) {
     const ratio = game.updateCamera(p, dt);
     game.portraitFrame9?.(dt)
     let stage = game.E13.props;
-    if (stage?.type === "fish" && !stage.near) {
+    if (game.dinnerFrame10(dt)) {
+      game.sample(time)
+      return requestAnimationFrame(tick)
+    } else if (stage?.type === "fish"  && !stage.near) {
       game.fishLandscape(stage,ratio);
     } else if (stage?.room) {
       let h = Math.max(stage.span, stage.span * 1.08 / ratio),

@@ -1,4 +1,13 @@
 export function registerStateJournal(game) {
+  game.collection10=()=>{
+    const caught=social12().fish
+    const complete=entries=>entries.length&&entries.every(([name])=>caught[name]>0)
+    game.fishSpots10.forEach((spot,index)=>{
+      if(complete(game.species10.filter(row=>row[3]===index)))
+        game.award9('lakeCollection'+index,['柳影初夏','芦间来信','晚风入潭'][index],spot+' · 收集全部六种渔获')
+    })
+    if(complete(game.species10))game.award9('allWaters10','小小博物家','三处水域的十八种渔获已收齐')
+  }
   function social12() {
     return game.data.social12 ??= {
       ties: {},
@@ -60,7 +69,8 @@ export function registerStateJournal(game) {
     game.pane9('湖畔手记');
     let q = game.$('#studio'),
       fishes = Object.entries(s.fish);
-    q.innerHTML = '<article><strong>钓鱼图鉴 ' + fishes.length + ' / 4</strong><div>' + ['白鲢', '鲫鱼', '餐条', '翘嘴'].map(f => game.esc9(f) + ' ' + (s.fish[f] || 0) + ' 尾').join('　') + '</div><small>最大记录 ' + s.best.toFixed(1) + ' cm · 投篮 ' + s.shots + ' 球 · 认识 ' + s.cats.length + ' 只流浪猫</small></article><article><strong>邻里与家人</strong><div>' + Object.entries(s.ties).map(([n, k]) => game.esc9(n) + ' · ' + k + ' 次相处').join('<br>') + '</div><small>每次相遇都会留下新的记录。</small></article>';
+    q.innerHTML = '<article><strong>钓鱼图鉴 ' + fishes.length + ' / '+game.species10.length+'</strong><div>' + game.species10.map(([n])=>n).filter(f=>s.fish[f]).map(f => game.esc9(f) + ' ' + (s.fish[f] || 0) + ' 尾').join('　') + '</div><small>最大记录 ' + s.best.toFixed(1) + ' cm · 投篮 ' + s.shots + ' 球 · 认识 ' + s.cats.length + ' 只流浪猫</small></article><article><strong>邻里与家人</strong><div>' + Object.entries(s.ties).map(([n, k]) => game.esc9(n) + ' · ' + k + ' 次相处').join('<br>') + '</div><small>每次相遇都会留下新的记录。</small></article>';
+    game.btn('#studio','翻开渔获图鉴',()=>{game.dialog.close();game.atlas10()})
     s.log.slice(0, 20).forEach(l => {
       let a = document.createElement('article');
       a.innerHTML = '<strong>' + game.esc9(l.who) + ' · ' + game.esc9(l.time) + '</strong><small>' + game.esc9(l.date) + '</small><div>' + game.esc9(l.msg) + '</div>';
@@ -114,7 +124,7 @@ export function registerStateJournal(game) {
   }
   function fish12() {
     let s = social12();
-    game.show('湖边钓鱼', '手动搏鱼要控制线的松紧，也可选两种短局练习。', [['湖畔搏鱼 · 手动',()=>game.quick13('fish',true)],['台钓 · 浮漂', () => timing12('float')], ['路亚 · 拟饵', () => timing12('lure')], ['查看鱼获图鉴', journal12]]);
+    game.show('湖边钓鱼', '手动搏鱼要控制线的松紧，也可选两种短局练习。', [['湖畔搏鱼 · 手动',()=>game.quick13('fish',true)],['台钓 · 浮漂', () => timing12('float')], ['路亚 · 拟饵', () => timing12('lure')], ['查看渔获图鉴', ()=>game.atlas10()]]);
   }
   function shot12() {
     timing12('shot');
@@ -150,6 +160,7 @@ export function registerStateJournal(game) {
         let f = game.pick12(float ? ['白鲢', '鲫鱼', '餐条', '餐条'] : ['翘嘴', '翘嘴', '餐条']),
           len = +((f === '白鲢' ? 25 : f === '鲫鱼' ? 12 : f === '餐条' ? 6 : 18) + Math.random() * (f === '餐条' ? 9 : 25)).toFixed(1);
         s.fish[f] = (s.fish[f] || 0) + 1;
+        game.logPractice10(f,len);game.collection10();
         s.best = Math.max(s.best, len);
         memory12('钓鱼', f + ' · ' + len + ' cm', 0);
         game.award9('fish12' + f, '初遇' + f, '湖畔鱼类图鉴');
