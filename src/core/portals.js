@@ -61,7 +61,7 @@ export function registerPortals(game) {
     const entries=l===1?[['去庭院',...game.arrival13,'yard']]:
       l===0?[['乘车去乐园',7.83,13.51,'park'],['进客厅',...game.front13,'home'],['去小区',9.95,15.84,'town']]:
       l===4?[['乘车去乐园',-23.45,12.72,'park'],['李公堤 · 导览',2.5,-44,'north'],['水上码头',6,-19,'marina'],['乘坐摩天轮',91,-58,'wheel'],['进医院',-85,-91.6,'clinic'],['进美容院',-66,-91.6,'spa'],['进庭院',...game.gate13,'gate'],...Object.entries(game.shops7).map(([id,s])=>[s.name,s.x,30.08,id])]:
-      l===7&&game.shop7!=='drive'?[[game.shop7==='park'?'乘车回小区':game.shop7==='bath'?'回小区':game.inQuay13()?'回李公堤':game.visiting()?'离开邻居家':game.inCare8()?'回北街':'回南门街',0,4.84,'street']]:[]
+      l===7&&game.shop7!=='drive'?[[game.shop7==='cottage19'?'出门去湖边':game.shop7==='park'?'乘车回小区':game.shop7==='bath'?'回小区':game.inQuay13()?'回李公堤':game.visiting()?'离开邻居家':game.inCare8()?'回北街':'回南门街',0,4.84,'street']]:[]
     doors=entries.map(([name,x,z,to])=>{
       const button=document.createElement('button')
       button.className='stepGate'

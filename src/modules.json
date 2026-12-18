@@ -1,4 +1,5 @@
 [
+  "state/profile19",
   "core/renderer",
   "world/shared-assets",
   "world/mall",
@@ -117,5 +118,8 @@
   "tasks/family17",
   "ui/book17",
   "activities/race17",
-  "ui/day-view"
+  "ui/day-view",
+  "actors/avatar19",
+  "world/cottage19",
+  "home/world19"
 ]

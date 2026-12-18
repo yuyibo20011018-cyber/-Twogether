@@ -42,6 +42,7 @@ export function registerCoreNavigation(game) {
     game.world = game.holder = game.group(game.scene);
     game.lamps = [];
     game.weather();
+    if(game.profile19)game.scene.background.setHex(l===7&&game.shop7==='cottage19'?(game.night?0x283654:0xfff3dc):0xc8e4e5)
     if (l < 4) game.outside();
     if (l === 5) game.terrace10();else if (l === 6) game.interior10();else if (l === 7) game.shopRoom7();else if (l === 4) game.community13();else if (l === 0) {
       game.yard();
@@ -62,6 +63,7 @@ export function registerCoreNavigation(game) {
       game.buildTerrace15()
       game.buildStrollers15()
       game.buildMarina11()
+      game.shore19()
     }
     if(l===0||l===4)game.parkedCar11()
     game.batch(game.world, l === 4);

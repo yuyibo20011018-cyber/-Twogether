@@ -21,6 +21,7 @@ const game = [
   'const game = {}',
   'const registrations = [' + Array.from(names).join(',') + ']',
   'const initializers = registrations.map(register => register(game))',
+  `if(game.profileError19){window.lionDone();home18();return}`,
   'for (const initialize of initializers) initialize?.()',
   'game.boot11().catch(lionFail)',
   '})();'

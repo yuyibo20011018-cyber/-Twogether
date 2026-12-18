@@ -1,6 +1,8 @@
 function home18(){
   const api=letters18(),key='twogether.homes.v1', $=s=>document.querySelector(s)
+  // FULL19-BEGIN
   window.lionDone()
+  // FULL19-END
   document.title='Twogether · 为你留盏灯'
   document.querySelectorAll('style').forEach(s=>s.remove())
   document.body.innerHTML=`<style>
@@ -15,7 +17,21 @@ function home18(){
   .plain{border:0;padding:6px 9px;background:transparent}.brand{font:25px Georgia;padding:0}
   input,textarea{width:100%;margin:4px 0 12px;border-radius:12px}textarea{resize:vertical;display:block}
   .launch{min-height:82vh;min-height:82svh;display:grid;justify-items:center;align-content:center;text-align:center;gap:10px}
-  .launch button{width:min(295px,85vw);border-radius:32px}.launch .primary{padding:14px}
+  .launch>button,.launch>.resume{width:min(318px,87vw);border-radius:32px}.launch .primary{padding:14px}
+  .launch nav{justify-content:center}.launch nav button{width:auto}
+  .resume{display:grid;gap:6px}.resume button{border-radius:32px;overflow-wrap:anywhere}
+  .world{display:grid;gap:6px;margin:6px 0 16px}
+  .world button{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:13px 17px}
+  .world button::after{content:'›';font:24px/1 Georgia}.world small{text-align:center}
+  button:focus-visible{outline:3px solid #d39c56;outline-offset:2px}
+  .launch p{font-size:15px}.launch>small{margin-top:6px}
+  @media(max-height:560px) and (min-width:640px){
+    .launch{grid-template-columns:1fr 1fr;gap:4px 12px;min-height:88svh}
+    .launch>button,.launch>.resume,.launch>nav,.launch>small{grid-column:2;width:min(310px,100%)}
+    .launch .hero{grid-column:1;grid-row:1/3;max-height:29vh}
+    .launch h1{grid-column:1;grid-row:3;font-size:clamp(36px,7vw,58px)}
+    .launch p{grid-column:1;grid-row:4}
+  }
   .launch h1{margin:0}.launch p{letter-spacing:3px;color:#758982;margin:0 0 18px}
   .hero{width:210px;max-height:22vh}.wink{transform-origin:100px 82px;animation:wink 5s infinite}@keyframes wink{0%,90%,96%,100%{transform:scaleY(1)}93%{transform:scaleY(.05)}}
   .split{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:center}
@@ -56,6 +72,14 @@ function home18(){
     main.innerHTML=(head?`<header>${b('start','Twogether','plain brand')}<nav>${b('homes','我的小家','plain')}${b('friends','好友','plain')}${b('open','收卡片','plain')}</nav></header>`:'')+html+(volatile?'<p>临时模式，请导出备份后再离开。</p>':'')
     window.scrollTo(0,0)
   }
+  let tourButton='',storyLink='',worldHint='',worldButton=()=>'',backupHint=''
+  // FULL19-BEGIN
+  storyLink=b('lion','去 29 幢找 Lion 玩  ›','plain')
+  tourButton=b('tour','进屋看看 · 3D')
+  worldHint='<small>出门去金鸡湖，逛累了随时回来。</small>'
+  backupHint='小屋备份不含 3D 世界进度和 Lion 的故事。'
+  worldButton=()=>p&&!volatile?b('world','进入 3D 小家','primary'):''
+  // FULL19-END
   function start(){
     page(`<div class="launch"><svg class="hero" viewBox="0 0 210 144" fill="none" stroke="#536c61" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
     <ellipse cx="105" cy="131" rx="84" ry="7" fill="#eff3ef" stroke="none"/>
@@ -67,9 +91,9 @@ function home18(){
     <rect x="73" y="102" width="62" height="32" rx="3" fill="#ffedc8" stroke="#bf884a"/><path d="M74 104l30 19 30-19" stroke="#bf884a"/>
     <circle cx="104" cy="122" r="5" fill="#cd795e" stroke="none"/><path fill="#fff" d="M58 119q9-20 24-9q10 11-3 17H63M149 119q-9-20-24-9q-10 11 3 17h16"/>
     </svg><h1>Twogether</h1><p>给远方的你，留一盏灯</p>
-    ${p?b('home','回到「'+esc(p.title)+'」','primary'):b('new','布置我的第一间小家','primary')}
-    ${b('open','收到朋友的邀请或回信')}${b('lion','去 29 幢找 Lion 玩  ›','plain')}
-    <nav>${b('homes','我的小家','plain')}${b('friends','好友与来信','plain')}</nav><small>Beta 18　·　本机存档　·　无需注册</small></div>`,false)
+    <div class="resume">${p?worldButton()+b('home','回到「'+esc(p.title)+'」',worldButton()?'':'primary'):b('new','布置我的第一间小家','primary')+worldHint}</div>
+    ${b('open','收到朋友的邀请或回信')}${storyLink}
+    <nav>${b('homes','我的小家','plain')}${b('friends','好友与来信','plain')}</nav><small>Beta 19　·　本机存档</small></div>`,false)
   }
   const center=html=>page('<div class="panel center">'+html+'</div>')
   function edit(fresh){
@@ -150,9 +174,10 @@ function home18(){
     page(`<div class="split"><div>${room(p,r?.gift||0)}
     <div class="bar">${b('night',p.night?'打开晨光':'点亮夜灯')}${b('theme','色调 · '+scenes[p.theme])}${b('layout','换家具布局')}${b('plant','换绿植')}${p.pet?b('coat',p.decor?.[4]?'换回预设':coats[p.coat])+b('photo','照片取色')+b('spot','叫'+esc(p.cat)+'过来'):''}</div></div>
     <div class="panel"><em>${esc(p.name)} 的房间</em><h2>${esc(p.title)}</h2>
+    ${worldButton()?'<div class="world">'+worldButton()+worldHint+'</div>':''}
     <p class="note">${esc(p.note)||'桌上还有一张空便签。'}</p>
     ${r?'<p>来自 '+esc(r.from)+' 的'+gifts[r.gift]+'</p><p class="note">'+esc(r.text)+'</p>':'<p class="dim">点亮夜灯，写下便签，把此刻的小屋发给朋友。你睡着以后，朋友也能来坐坐。</p>'}
-    <div class="row">${b('edit','改便签和档案')}${b('invite','邀请串门','primary')}</div>
+    <div class="row">${b('edit','改便签和档案')}${b('invite','邀请串门',worldButton()?'on':'primary')}</div>
     <div class="row">${b('inbox','信箱 · '+p.inbox.length)}${b('friends','好友 · '+p.friends.length)}</div>
     <small>拖动茶几和大盆栽微调位置。布置自动保存在本机。</small></div></div>`)
     arrange()
@@ -161,7 +186,7 @@ function home18(){
     center(`<h2>我的小家</h2>${data.homes.map((h,i)=>`<div class="item">${b('pick'+i,esc(h.title))}　${esc(h.name)} · ${h.inbox.length} 封信</div>`).join('')}
     <div class="row">${b('new','新建小家','primary')}${p?b('export','备份当前小家'):''}</div>
     <label>从备份新增小家<input type="file" accept=".json" id="file"></label>
-    <small>备份含私人信件与好友，换设备时请自己保管。同一间屋不能重复导入。Lion 的故事仍使用原存档。</small>`)
+    <small>备份含私人信件与好友，换设备时请自己保管。同一间屋不能重复导入。${backupHint}</small>`)
     $('#file').onchange=async()=>{
       const f=$('#file').files[0];if(!f)return
       try{
@@ -183,7 +208,20 @@ function home18(){
   }
   function mail(raw){
     const card=api.read(raw.trim().split('#').pop())
-    if(card.kind==='invite'){inv=card;gift=1;visit();return}
+    if(card.kind==='invite'){
+      inv=card;gift=1;visit()
+      // FULL19-BEGIN
+      try{
+        const [code,name,note,item]=JSON.parse(sessionStorage.getItem('twogether.draft19')||'[]')
+        if(code===api.invite(inv.home)){
+          sessionStorage.removeItem('twogether.draft19')
+          $('#from').value=name;$('#text').value=note
+          if([1,2,3].includes(item))$('[data-a=gift'+item+']').click()
+        }
+      }catch{}
+      // FULL19-END
+      return
+    }
     const target=data.homes.find(h=>h.id===card.to)
     if(!target)throw Error('找不到收件小屋。请用当初发邀请的设备打开，或先导入备份。')
     if(target.inbox.some(x=>x.id===card.id)){p=target;inbox();say('这封信已经收下啦。');return}
@@ -196,7 +234,7 @@ function home18(){
     const h=inv.home
     page(`<div class="split"><div>${room(h,gift)}<div class="bar">${gifts.slice(1).map((t,i)=>b('gift'+(i+1),t,gift===i+1?'on':'')).join('')}</div></div>
     <div class="panel"><em>来访 · ${esc(h.name)} 的邀请</em><h2>${esc(h.title)}</h2>
-    <p class="note">${esc(h.note)||'请进来坐坐。'}</p>
+    <div class="row">${tourButton}</div><p class="note">${esc(h.note)||'请进来坐坐。'}</p>
     ${h.pet?'<p>和'+esc(h.cat)+'一起坐一会儿。</p>':''}
     <label>来访昵称<input id="from" maxlength="12" value="${esc(p?.name||'')}" placeholder="可直接回信，无需建家"></label>
     <label>留给对方的话<textarea id="text" maxlength="60" placeholder="你睡着的时候，我来过啦。"></textarea></label>
@@ -214,7 +252,22 @@ function home18(){
   function guard(fn){try{fn()}catch(e){say(e.message||'请检查卡片。')}}
   const actions={
     refresh:()=>location.reload(),photo,start,home,homes,inbox,friends,visit,new:()=>edit(true),edit:()=>edit(false),cancel:()=>p?home():start(),
+    // FULL19-BEGIN
+    tour:()=>{
+      const code=api.invite(inv.home)
+      try{sessionStorage.setItem('twogether.draft19',JSON.stringify([code,$('#from').value,$('#text').value,gift]))}catch{}
+      location.hash='tour19-'+code
+      location.reload()
+    },
     lion:()=>{location.hash='lion';location.reload()},
+    world:()=>{
+      if(!p||volatile)throw Error('请先备份小屋，恢复本机存档后再进入。')
+      const current=JSON.parse(localStorage.getItem(key)||'null')
+      if(!current?.homes?.some(h=>h.id===p.id))throw Error('本机未找到这个家，请先恢复备份。')
+      location.hash='world-'+p.id
+      location.reload()
+    },
+    // FULL19-END
     export:()=>{const a=document.createElement('a');a.download='Twogether-'+p.id.slice(0,6)+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(p)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)},
     invite:()=>share(api.invite(p),false),
     reply:()=>share(api.reply(inv,{name:$('#from').value.trim()},gift,$('#text').value.trim()),true),
@@ -250,10 +303,16 @@ function home18(){
     }
   }))
   function receive(){
+    const target=/^#home-([a-f0-9]{32})$/.exec(location.hash)
+    if(target){
+      const selected=data.homes.find(h=>h.id===target[1])
+      if(selected){p=selected;return home()}
+      say('本机找不到这间小家，请在「我的小家」中恢复备份。')
+    }
     start()
     if(location.hash.startsWith('#TW18_'))guard(()=>mail(location.hash.slice(1)))
   }
-  window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#TW18_'))receive()})
+  window.addEventListener('hashchange',()=>{if(/^#(TW18_|home-)/.test(location.hash))receive()})
   window.addEventListener('storage',e=>{if(e.key===key){volatile=true;center('<h2>另一页更新了小家</h2><p>请刷新后继续，避免覆盖进度。</p>'+b('refresh','刷新进度','primary'));main.querySelector('header').remove()}})
   receive()
 }

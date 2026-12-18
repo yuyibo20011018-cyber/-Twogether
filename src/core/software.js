@@ -165,7 +165,7 @@ export function registerCoreSoftware(game) {
       s.updateMatrixWorld();
       let view = new game.T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements;
       depth.fill(-1e6);
-      buf.fill(s.background ? 0xffcee7ef : 0);
+      buf.fill(s.background ? (game.level===7&&game.shop7==='cottage19'?(game.night?0xff543628:0xffdcf3ff):0xffcee7ef) : 0);
       function pass(o) {
         if (!o.isMesh || light && !o.castShadow) return;
         if (o.isInstancedMesh) {

@@ -35,7 +35,7 @@ export function registerCoreControls(game) {
       let o = hits[0].object;
       while (o) {
         if (o === game.cat || o === game.petObj10) {
-          game.pet11();
+          if(game.profile19)game.menu19();else game.pet11();
           return;
         }
         if (game.people.includes(o) && o.userData.companion) {

@@ -58,7 +58,7 @@ export function registerUiMinimap(game) {
     let home = document.createElement('button');
     home.id = 'home16';
     home.innerHTML = game.ICON7.home + '<span>回家</span>';
-    home.title = '回庭院换拖鞋的地方';
+    home.title = game.profile19?'回小家':'回庭院换拖鞋的地方';
     let grow = document.createElement('button');
     grow.id = 'resize16';
     grow.innerHTML = game.ICON7.plus;
@@ -145,6 +145,7 @@ export function registerUiMinimap(game) {
       if (game.E13.running || game.playing9) return game.speak('活动进行中，结束后可自由走动');
       area.classList.remove('large');
       grow.innerHTML = game.ICON7.plus;
+      if(game.profile19)return game.enter19();
       game.goHome7();
     };
     map.onclick = e => {

@@ -17,12 +17,25 @@ export function registerStateSave(game) {
       time: 0,
       sound: true
     };
+    const profile = game.profile19
+    const store = game.store19
+    const playerName = profile && (profile.pet ? profile.cat : profile.name)
     try {
-      Object.assign(game.data, JSON.parse(localStorage.lionFamily8 || localStorage.lionGarden));
+      const raw = store.lionFamily8 || (!profile && store.lionGarden)
+      if (raw) {
+        const saved = JSON.parse(raw)
+        if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+          delete saved.__proto__
+          Object.assign(game.data, saved)
+        }
+      }
     } catch {}
+    if (profile) game.data.name = playerName
     game.save = () => {
       try {
-        localStorage.lionFamily8 = JSON.stringify(game.data);
+        if (game.profileError19) return false
+        if (profile) game.data.name = playerName
+        store.lionFamily8 = JSON.stringify(game.data);
         return true;
       } catch { return false; }
     };

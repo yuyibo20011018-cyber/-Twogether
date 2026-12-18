@@ -279,7 +279,7 @@ export function registerBuilderHousing(game) {
   function persist10(arr) {
     try {
       if (arr.length > 500) throw Error();
-      localStorage.setItem('homes10', JSON.stringify(arr));
+      game.store19.setItem('homes10', JSON.stringify(arr));
       game.homes10 = arr;
       return true;
     } catch {
@@ -692,7 +692,7 @@ export function registerBuilderHousing(game) {
     game.uid10 = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
     game.homes10 = [];
     try {
-      game.homes10 = JSON.parse(localStorage.getItem('homes10') || '[]').map(clean10);
+      game.homes10 = JSON.parse(game.store19.getItem('homes10') || '[]').map(clean10);
     } catch {}
     game.status10 = '';
     game.index10 = 0;

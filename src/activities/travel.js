@@ -306,7 +306,7 @@ export function registerActivitiesTravel(game) {
       pose: 'natural'
     };
     try {
-      let t = JSON.parse(localStorage.lionTasks13 || 'null');
+      let t = JSON.parse(game.store19.lionTasks13 || 'null');
       if (t) {
         game.E13.queue = (t.queue || []).filter(q => game.jobs13.some(j => j.id === q.id) && q.seconds >= 10);
         game.E13.loop = !!t.loop;
@@ -316,7 +316,7 @@ export function registerActivitiesTravel(game) {
     game.job13 = id => game.jobs13.find(j => j.id === id);
     game.persist13 = () => {
       try {
-        localStorage.lionTasks13 = JSON.stringify({
+        game.store19.lionTasks13 = JSON.stringify({
           queue: game.E13.queue.filter(item=>!item.instant10),
           loop: game.E13.loop,
           pose: game.E13.pose
