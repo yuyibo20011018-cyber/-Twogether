@@ -337,3 +337,8 @@ section a[href*="open-meteo"]{display:block;font-size:12px;color:#266758;margin:
 #bench #reset6{background:none;color:white}
 #bench #close6{padding:7px 28px}
 @media(max-width:760px){body #bench{right:8px;top:8px;padding:8px 10px;font-size:12px}#bench strong{font-size:12px}}
+#knock7{position:fixed;left:50%;top:16%;transform:translateX(-50%);background:#215b4e;color:#fff9e7;z-index:24;border-radius:24px;padding:12px 18px}
+#knock7[hidden]{display:none!important}
+dialog section.dialogue7{text-align:left;padding:10px}
+dialog .dialogue7 p{font:500 19px/1.88 LionSerif,"Songti SC",serif;letter-spacing:.04em;color:#3c473e;border-left:4px solid #e4aa53;background:#fbf3de;padding:14px 18px;border-radius:4px 16px 16px 4px}
+dialog .dialogue7 h2{font:700 24px LionSerif,serif;color:#225846}

@@ -24,6 +24,8 @@ export function registerActivitiesMarket(game) {
   function market15() {
     const vendor=game.inkPerson(4,true)
     vendor.scale.setScalar(.89)
+    const shade=game.makeObj13(()=>{game.cyl(0x573624,.49,1.9,.35,.04,1.91);game.egg(0x267776,.49,2.68,.35,2.2,.51,2.18)},vendor)
+    game.motions.push(()=>shade.visible=game.raining())
     vendor.position.set(-9.85, .09, 8.1);
     vendor.rotation.y = -1.56;
     let arm = vendor.getObjectByName('Wave'),

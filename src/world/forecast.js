@@ -78,7 +78,7 @@ export function registerForecast(game){
     if(!button)return
     const outside=(game.level===4||game.level===0)&&!game.wide11&&!game.mini10&&!game.E13.props?.room
     button.hidden=!outside||game.E13.running||!!game.playing9
-    layer.hidden=!outside||kind==='晴'
+    layer.hidden=!outside||game.atLin()||kind==='晴'
     const label=status||'天气 · 晴'
     if(button.textContent!==label)button.textContent=label
     if(outside&&game.data.climate?.city&&Date.now()-updated>1800000)sync(game.data.climate.city,game.data.climate.coords)

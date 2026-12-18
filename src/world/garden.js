@@ -311,7 +311,6 @@ export function registerWorldGarden(game) {
     for (let i = 0; i < 7; i++) game.plant(-3.67 + i * .842, 0, -4.93, .66, i % 2 === 0);
     game.box(0xb55239, -5.37, .055, -5.02, 1.9, .075, .87);
     game.jamb(-5.37, -4.6);
-    game.mark('进客厅', -5.37, 2.81, -4.61, game.enterHome, 6);
     game.split(-6.78, -10.6, -4.6, [-7.28], 1.15);
     game.mark('阳光房', -6.78, 2.74, -7.28, enterSun, 6.2);
   }

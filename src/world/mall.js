@@ -91,7 +91,7 @@ export function registerMall(game){
     }
     game.mark('一层导览',0,.45,-3,game.mallPlan,8)
     box(0x387d74,0,.04,4,3,.06,1.75)
-    game.motions.push(()=>{if(game.level===7&&!game.E13.running&&game.cat.position.z>4.75)game.leave7()})
+    game.motions.push(()=>{if(game.opts.doors&&game.level===7&&!game.E13.running&&game.cat.position.z>4.75)game.leave7()})
   }
   let markers=[]
   game.setupPan=()=>{

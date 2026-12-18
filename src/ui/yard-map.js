@@ -5,6 +5,7 @@ export function registerUiYardMap(game) {
   function map15() {
     let el = game.$('#home15');
     let active = (game.level === 0 || game.level === 4 && (game.wide11 || game.cat.position.x < -19 && game.cat.position.x > -41 && game.cat.position.z > 10)) && !game.mini10 && !game.E13.running;
+    if(!game.wide11){el.hidden=true;return}
     if (el.hidden === active) el.hidden = !active;
     if (!active) return;
     let inside = game.level === 0,

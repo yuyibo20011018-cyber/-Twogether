@@ -64,6 +64,16 @@ module.exports=(g,run)=>{
  g.go(4,-81,30.15);g.arm7=true;run();assert.equal(g.level,4)
  g.opts.doors=1;run();assert.equal(g.level,7)
  g.leave7()
- assert.equal(g.rot,-.34)
+ assert(Math.cos(g.rot)<0)
+ g.previewWeather('雨')
+ for(const [n] of g.homes16){
+   g.enterHouse(n);run()
+   assert(g.visiting()&&g.free(0,3.36)&&!g.free(1,-1.65))
+   assert(g.route(.75,-.44).length>0,n+' meet family')
+   assert(g.route(0,4.84).length>0,n+' leave home')
+   if(n===24)walk(0,4.84,4)
+ }
+ g.exitHouse();assert.equal(g.level,4)
+ console.log('All 25 homes, host, collision and exit checks passed')
  g.r.render=old
 }

@@ -22,13 +22,14 @@ export function registerCoreFrame(game) {
       dz = +(k.s || k.arrowdown || 0) - (k.w || k.arrowup || 0),
       step = Math.min(.27, dt) * (game.level === 4 ? game.clock < game.rideUntil12 ? 13 : 8 : 5);
     game.walk = false;
+    if(!dx&&!dz)game.heldHeading=null;else if(game.heldHeading==null)game.heldHeading=game.rot
     if (dt && !game.E13.running && (dx || dz)) {
     step = Math.min(step*game.opts.speed, .32);
     if(game.opts.reverse)dz=-dz
     const tank=game.opts.direction===2
     if(tank)game.cat.rotation.y-=dx*2.8*dt
     game.wake();
-    let a = tank?game.cat.rotation.y+(dz>0?Math.PI:0):Math.atan2(dx, dz) + (game.opts.direction?0:game.rot),
+    let a = tank?game.cat.rotation.y+(dz>0?Math.PI:0):Math.atan2(dx, dz) + (game.opts.direction?0:game.heldHeading),
       sx = tank&&!dz?0:Math.sin(a),
       sz = tank&&!dz?0:Math.cos(a),
       x = p.x + step * sx,

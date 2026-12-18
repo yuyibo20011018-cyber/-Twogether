@@ -2,6 +2,7 @@ export function registerActorsPetCare(game) {
   function show(t, msg, options, i) {
     if (i != null && !game.portraits[i]) game.portrait(i);
     let el = game.$('section');
+    el.classList.remove('dialogue7')
     el.innerHTML = i == null ? '' : '<img style="background:' + game.colors[i] + '" src="' + game.portraits[i] + '">';
     let h = document.createElement('h2'),
       p = document.createElement('p');

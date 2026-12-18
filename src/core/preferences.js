@@ -15,13 +15,13 @@ export function registerPreferences(game){
     if(game.playing9||game.E13.running||game.wide11||[5,6].includes(game.level))return
     const shop=game.level===7,street=game.level===4
     const values=mode===3?views[key()]:[
-      [street?-.34:shop?0:.39,street?.64:shop?.76:.88,1],
+      [street?.06:shop?0:.39,street?.64:shop?.76:.88,1],
       [street?-.21:shop?0:.24,street?.5:shop?.63:.74,.85],
       [0,1.18,shop?1.12:1.29]
     ][mode]
     if(!values)return setView(0)
     ;[game.rot,game.tilt,game.zoom]=values
-    game.manualView=mode!==0
+    game.manualView=mode!==0;game.shopStreet7=null;game.streetGoal=null
     game.storeView=false
   }
   game.preferredView=()=>{if(opts.view)setView(opts.view)}

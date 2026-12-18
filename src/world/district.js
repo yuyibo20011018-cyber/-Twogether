@@ -86,6 +86,7 @@ export function registerWorldDistrict(game) {
       game.batch(g);
       game.holder = prev;
       game.block(x, z, 8, 7);
+      game.targets.push([g,x,z+4.93,()=>game.neighborMenu(num)])
       game.towers16.push({
         g,
         x,

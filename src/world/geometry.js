@@ -195,7 +195,6 @@ export function registerWorldGeometry(game) {
     game.panel(1.85, .46, .16, 10.17, 1.38);
     game.panel(-.85, 5.55, 5.4, .13, .65);
     box(0xb55239, -5.37, .044, -4.62, 1.87, .066, 1.08, .03);
-    game.mark('出门', -5.37, 2.75, -4.61, () => game.move(-5.37, -4.03, () => game.go(0, ...game.front13)), 7.3);
     game.mark('上楼', -5.69, 1.06, 5.18, () => game.move(-5.69, 4.53, game.stairs), 5);
   }
   Object.assign(game, {

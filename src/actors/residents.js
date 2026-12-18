@@ -12,10 +12,11 @@ export function registerActorsResidents(game) {
       g.scale.setScalar(.68);
       g.rotation.set(0, 0, 0);
       let happy = 0;
+      game.motions.push(()=>g.visible=!game.raining())
       game.targets.push([g, x + .92, z, () => {
         happy = game.clock + 4;
         game.memory12(n, '和 Lion 碰了碰鼻子');
-        game.effect(n + ' 摇着尾巴，凑近闻了闻。', 'mood', 6);
+        game.show(n,'它摇着尾巴，领你去找它的主人。',[['看看它的家',()=>game.neighborMenu(n==='豆包'?17:25)],['摸摸脑袋',()=>game.effect(n+' 摇摇尾巴。','mood',6)]])
       }]);
       game.motions.push(() => {
         let t = game.clock * .85,

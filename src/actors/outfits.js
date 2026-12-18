@@ -204,7 +204,7 @@ export function registerActorsOutfits(game) {
     game.show('账本 · ' + game.purse.cash + ' 金币', '当天每项首次完成额外 +3。钓鱼每尾 +3（上限 18），网球每次回击 +1（上限 12）。施肥增加收成。跳过无奖励。\n' + game.purse.log.slice(0, 15).join('\n'), []);
   }
   function villaMenu19() {
-    game.show('24 幢 · 霖霖和来喜', '已喂食 ' + game.purse.fed + ' 次 · 兜风时间 07:00 至 18:00', ['visit19', 'can19', 'dry19', 'ride19', 'lin', 'store19'].map(id => [game.errands17[id][0], () => game.quick13(id)]));
+    game.show('24 幢 · 霖霖和来喜', '已喂食 ' + game.purse.fed + ' 次 · 兜风时间 07:00 至 18:00', [['进屋坐坐',()=>game.enterHouse(24)],...['visit19', 'can19', 'dry19', 'ride19', 'lin', 'store19'].map(id => [game.errands17[id][0], () => game.quick13(id)])]);
   }
   Object.assign(game, {
     dress19,

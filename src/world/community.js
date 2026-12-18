@@ -141,7 +141,6 @@ export function registerWorldCommunity(game) {
     game.box(0xc9b897, -22, .05, 15.55, 2.2, .077, 1.6);
     for (let i = 0; i < 4; i++) game.box(0xf7dbab, -22, .105, 15.02 + i * .38, 1.88, .03, .33);
     game.block(-25.28, 12.72, 2.02, 2.63);
-    game.mark('进庭院', -22, 2.3, 10.35, () => game.through15(false, false), 7);
     game.district16(road);
     function court(x, z, w, d, tennis = false) {
       game.box(0xc0c6b2, x, .045, z, w + .6, .085, d + .6);

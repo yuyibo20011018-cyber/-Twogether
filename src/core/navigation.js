@@ -24,7 +24,7 @@ export function registerCoreNavigation(game) {
     game.pins = [];
     game.motions = [];
     game.returnSpot = null;
-    game.level = l;
+    game.streetGoal=null;game.heldHeading=null;game.shopStreet7=null;game.level = l;
     game.wide11 = false;
     game.seed = 128;
     game.moving = [];
@@ -43,7 +43,6 @@ export function registerCoreNavigation(game) {
     if (l === 5) game.terrace10();else if (l === 6) game.interior10();else if (l === 7) game.shopRoom7();else if (l === 4) game.community13();else if (l === 0) {
       game.yard();
       game.beds19();
-      game.mark("出门去小区", 9.95, 1, 15.84, () => move(9.95, 15.84, () => go(4, -22, 14.6)), 12);
     } else if (l === 1) {
       game.room();
       game.living();
@@ -61,7 +60,7 @@ export function registerCoreNavigation(game) {
     game.prepare10();
     game.cat.position.set(x, .083, z);
     game.cat.rotation.y = parking ? Math.PI : .34;
-    game.rot = l === 4 ? -.34 : l === 1 && !parking ? .62 : .06;
+    game.rot = l === 4 ? (z>20.4?Math.PI+.26:.06) : l === 1 && !parking ? .62 : .06;
     game.tilt = l === 4 ? .64 : l === 1 && !parking ? .84 : l === 3 ? 1.032 : .93;
     game.zoom = 1;
     game.focus.set(x, .71, z);

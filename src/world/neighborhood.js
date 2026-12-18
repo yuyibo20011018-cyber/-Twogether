@@ -5,6 +5,7 @@ export function registerWorldNeighborhood(game) {
     g.position.set(x, .08, z);
     g.rotation.set(0, id * .72, 0);
     g.visible = true;
+    game.motions.push(()=>g.visible=!game.raining()||game.E13.running)
     g.scale.setScalar(.88 + id % 3 * .06);
     for (let k of ['RLeg', 'LLeg']) g.getObjectByName(k + id % 4).rotation.x = 0;
     game.vary7(g, id % 4, id * 7 + name.length);

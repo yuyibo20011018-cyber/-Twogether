@@ -33,6 +33,8 @@ export function registerActivitiesBasketball(game) {
     });
     let hoopX = -7 + w / 2 - 1.15;
     game.motions.push(() => {
+      ball.visible=players[0].visible=players[1].visible=!game.raining()
+      if(!ball.visible)return
       let t = (game.clock + idx * 3.25) % 9;
       let A = players[0],
         B = players[1],

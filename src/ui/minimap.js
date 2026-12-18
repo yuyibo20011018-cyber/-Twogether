@@ -87,6 +87,8 @@ export function registerUiMinimap(game) {
       }
       area.classList.remove('large');
       grow.innerHTML = game.ICON7.plus;
+      const addr=game.homes16.find(([n,a,b])=>Math.abs(a-x)<4.4&&Math.abs(b-z)<3.8)
+      if(addr)return game.neighborMenu(addr[0])
       if (game.m20.guest != null && Math.hypot(x - game.places20[game.m20.guest][0], z - game.places20[game.m20.guest][1]) < 4.2) return game.guest20();
       if (z < -86 && x > -96 && x < -58) return game.care19();
       if (Math.hypot(x + 101, z - 7) < 5) return game.villaMenu19();

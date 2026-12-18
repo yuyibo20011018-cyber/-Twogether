@@ -3,6 +3,7 @@ export function registerPortals(game) {
   const distance=d=>Math.hypot(game.cat.position.x-d.x,game.cat.position.z-d.z)
   function jump(place) {
     if(game.E13.running||game.playing9)return game.speak('请先结束当前活动')
+    if(place==='neighbors')return game.directory()
     if(place==='summer')return game.summerWalk()
     if(game.auto10)game.halt11()
     game.walk10=false
@@ -25,7 +26,7 @@ export function registerPortals(game) {
     else game.go(+place)
   }
   function choose(){
-    const rows=[['夏日花径','summer'],['庭院','yard'],['客厅','home'],['小区','town'],['湖边','lake'],['二楼','2'],['三楼','3'],['南门街','street'],
+    const rows=[['邻居簿 · 串门','neighbors'],['夏日花径','summer'],['庭院','yard'],['客厅','home'],['小区','town'],['湖边','lake'],['二楼','2'],['三楼','3'],['南门街','street'],
       ...Object.entries(game.shops7).map(([id,s])=>[s.name,id])]
     game.show('去哪里','点地点直接到达，也可以走上门口的光圈。',rows.map(([name,id])=>[name,()=>jump(id)]))
   }
@@ -36,7 +37,7 @@ export function registerPortals(game) {
     const entries=l===1?[['去庭院',...game.arrival13,'yard']]:
       l===0?[['进客厅',...game.front13,'home'],['去小区',9.95,15.84,'town']]:
       l===4?[['进庭院',...game.gate13,'gate'],...Object.entries(game.shops7).map(([id,s])=>[s.name,s.x,30.08,id])]:
-      l===7?[['回南门街',0,4.84,'street']]:[]
+      l===7?[[game.visiting()?'离开邻居家':'回南门街',0,4.84,'street']]:[]
     doors=entries.map(([name,x,z,to])=>{
       const button=document.createElement('button')
       button.className='stepGate'
@@ -77,6 +78,15 @@ export function registerPortals(game) {
     game.$('#straight').hidden=!!(!game.manualView||hide||game.wide11||level===7&&game.shop7!=='mall'||level===5||level===6)
     game.cam.updateMatrixWorld()
     game.drawPan()
+    const visit=game.$('#knock7')
+    visit.hidden=true
+    if(level===4&&!hide&&!game.wide11){
+      const house=game.homes16.find(([n,x,z])=>Math.abs(game.cat.position.x-x)<3.85&&(n===24?Math.abs(game.cat.position.z-z)<6.4:Math.abs(game.cat.position.z-z-4.4)<1.8))
+      if(house){
+        visit.hidden=false;visit.textContent=house[0]+' 幢 · 敲门'
+        visit.onclick=()=>game.neighborMenu(house[0])
+      }
+    }
     for(const d of doors){
       const v=game.v(d.x,.12,d.z).project(game.cam)
       const x=(v.x+1)*innerWidth*.5,y=(1-v.y)*innerHeight*.5

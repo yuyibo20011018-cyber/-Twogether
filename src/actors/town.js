@@ -74,6 +74,7 @@ export function registerActorsTown(game) {
         };
         game.targets.push([o, ...game.errands17[id].slice(3, 5), () => game.invite17(id)]);
         game.motions.push(() => {
+          o.visible=!game.raining()||game.E13.props?.npc===g||game.E13.props?.id===id
           if (game.E13.props?.npc === g) return;
           arm.rotation.x = -.42 + .21 * Math.sin(game.clock * 2 + x);
           other.rotation.x = -.35;
@@ -94,8 +95,7 @@ export function registerActorsTown(game) {
       for (let j = -3; j <= 3; j++) game.box(0xede4d1, x + j * 1.13, 1.56, 30.65, .076, 2.44, .11);
       game.box(0x534d43, x, 3.97, 33, 8.78, .21, 4.78);
       game.box(c, x, 3.37, 30.61, 8.56, 1.04, .33);
-      game.label17(name + ' · 进店', x, 3.39, 30.37, 5.94);
-      for (let j = 0; j < 14; j++) game.box(j % 2 ? 0xfff3d7 : c, x - 3.91 + j * .6, 2.67, 30.1, .6, .14, 1.33);
+      for (let j = 0; j < 14; j++) game.box(j % 2 ? 0xfff3d7 : c, x - 3.91 + j * .6, 2.67, 29.87, .6, .14, 1.8);
       // Shopfront: the stall moved indoors (walk-in), the street side keeps window displays.
       for (let k of [-1, 1]) {
         let X = x + k * 2.55;
@@ -142,6 +142,7 @@ export function registerActorsTown(game) {
       let child = person(null, k === 1 ? 2 : 3, -143, -36 + k * 1.26, k === 1 ? 0xda735d : 0x77aea0, 1.57, .59);
       game.motions.push(() => {
         let a = game.E13.props?.id === 'school' ? game.T.MathUtils.smoothstep(game.E13.props.u, .46, .8) : 0;
+        child.visible=!game.raining()||game.E13.props?.id==="school"
         child.position.set(-143 + a * .89, .09 + a * .038 * Math.abs(Math.sin(game.clock * 6)), -36 + k * (1.26 - .45 * a));
         child.rotation.y = 1.57 + .95 * k * a;
       });
@@ -179,7 +180,7 @@ export function registerActorsTown(game) {
         let t = game.T.MathUtils.smoothstep(u, .08 + j * .028, .68),
           h = game.T.MathUtils.smoothstep(u, .69, .93);
         if (p?.id === 'clean' && u > .93) swept = game.clock;
-        g.visible = u < .94 && (p?.id === 'clean' || game.clock - swept > 12);
+        g.visible = !game.raining() && u < .94 && (p?.id === 'clean' || game.clock - swept > 12);
         let pick = j % 4 === 0 && p?.id === 'clean',
           a = pick ? game.T.MathUtils.smoothstep(u, .14, .35) : 0;
         g.position.set(-66.7 + (pick ? -.11 : Math.sin(j * 4) * 1.16) * (1 - t) + 1.95 * h, .1 + .45 * a * (1 - h) + 1.18 * h + .44 * Math.sin(h * Math.PI), -15.5 + (pick ? .25 : Math.cos(j) * .64) * (1 - t));
@@ -196,7 +197,8 @@ export function registerActorsTown(game) {
       let i = n.charCodeAt(0) % 4,
         o = game.vary7(person(null, i, x, z, null, 0, .88), i, n.charCodeAt(0)),
         start = game.rand() * 2 * Math.PI;
-      let target = [o, x, z, () => game.show('散步的邻居', '今天去哪里逛逛？', [['去南门取快递', () => game.quick13('parcel')], ['找霖霖', () => game.quick13('lin')], ['打招呼', () => game.effect('邻居笑着挥了挥手。', 'mood', 3)]])];
+      const house=[22,17,10,9,25,23,18,26,27,19,36,35]['春禾枫秋雪山海橙杉夏冬云'.indexOf(n)]
+      let target = [o,x,z,()=>game.show('小'+n,(game.raining()?'过来躲躲雨吧，这里淋不到。':'')+'我住在 '+house+' 幢。下雨的时候，可以来我家坐坐。',[['去串门',()=>game.neighborMenu(house)],['下次见',()=>{}]])]
       game.targets.push(target);
       // The stroll lane is trimmed (once everything is built) to its longest stretch clear of walls, hedges and parked cars.
       let lo = 0,
@@ -207,6 +209,14 @@ export function registerActorsTown(game) {
           return !game.blocks.some(([a, b, w, h]) => Math.abs(px - a) < w + .14 && Math.abs(pz - b) < h + .14);
         };
       game.motions.push(() => {
+        if(game.raining()&&(n==='夏'||n==='冬')){
+          const u=n==='夏'?-83.78:-69.29
+          o.position.set(u,.09,29.46);o.rotation.y=Math.PI+(n==='夏'?.33:-.33)
+          o.visible=game.wide11||o.position.distanceToSquared(game.cat.position)<530
+          target[1]=u;target[2]=28.31
+          game.stride14(o,i,game.clock,0)
+          return
+        }
         if (span === 0) {
           span = -1;
           let from = null;
@@ -230,7 +240,7 @@ export function registerActorsTown(game) {
         o.rotation.y = vertical ? (1 - s) * 1.57 : s * 1.57;
         target[1] = o.position.x;
         target[2] = o.position.z + .68;
-        o.visible = game.wide11 || o.position.distanceToSquared(game.cat.position) < 530;
+        o.visible = !game.raining()&&(game.wide11 || o.position.distanceToSquared(game.cat.position) < 530);
         if (o.visible) {
           game.stride14(o, i, game.clock * 6 + start, s * .42);
           o.getObjectByName('Right' + i).rotation.x = -.22 + s * .43 * Math.sin(game.clock * 6 + start);
@@ -257,7 +267,7 @@ export function registerActorsTown(game) {
       };
       game.targets.push([o, x, z + 1.3, () => game.errands17[id] ? game.invite17(id) : game.effect(isDog ? '小狗摇着尾巴绕了一圈。' : '小猫朝 Lion 眨了眨眼。', 'mood', 4)]);
       game.motions.push(() => {
-        o.visible = game.wide11 || o.position.distanceToSquared(game.cat.position) < 550;
+        o.visible = (!game.raining()||game.E13.running)&&(game.wide11 || o.position.distanceToSquared(game.cat.position) < 550);
         if (game.E13.props?.id === id) return;
         o.position.set(x + .52 * Math.sin(game.clock * .85), .09, z + .27 * Math.cos(game.clock * .85));
         o.rotation.y = Math.cos(game.clock * .85) * 1.55;
@@ -300,7 +310,7 @@ export function registerActorsTown(game) {
     game.motions.push(() => {
       let currentId = game.E13.queue[0]?.id,
         here = game.E13.running && ['visit19', 'dry19', 'can19', 'ride19'].includes(currentId);
-      let home = here || (Math.hypot(game.cat.position.x + 101, game.cat.position.z - 8) < 5 || !game.light19()) && !(game.E13.running && currentId === 'lin');
+      let home = here || game.raining()&&!game.E13.running || (Math.hypot(game.cat.position.x + 101, game.cat.position.z - 8) < 5 || !game.light19()) && !(game.E13.running && currentId === 'lin');
       if (game.clock % 85 < 20 && !home && !game.world19.ridePhase && !game.E13.running && game.light19() && game.cat.position.distanceTo(game.lin17.position) > 5) game.world19.ridePhase = true;
       if (game.clock % 85 >= 20 || home || game.E13.running || !game.light19()) game.world19.ridePhase = false;
       let autoRide = game.world19.ridePhase;

@@ -81,6 +81,17 @@ export function registerWorldShops(game) {
     game.cyl(0xeec796, x, .117, z + .47, 4, .043, 2.88);
     game.cyl(0xbc674a, x + 2.62, .28, z - 1.65, 1.82, .39);
     game.cyl(game.cream, x + 2.62, .49, z - 1.65, 1.55, .12);
+    game.block(x-2,z-1.91,2.67,1.19)
+    game.block(x+2.62,z-1.65,1.64,1.64)
+    for(const s of [-1,1]){
+      game.box(0xfcd590,x-2+s*.88,1.19,z-2,.64,.55,.35,.12,s*.11)
+      for(const j of [-1,1])game.box(0xd28356,x+2.1*s+j*1.21,2.24,z-2.97,.38,2.12,.17,.07)
+    }
+    game.box(0x774729,x+3.58,.67,z+.84,.79,1.32,2.24)
+    for(let i=0;i<8;i++)game.box([0xa7492c,0xffce73,0x3f8471][i%3],x+3.48,1.59,z+.02+i*.226,.44,.58,.18)
+    game.block(x+3.58,z+.84,.79,2.24)
+    game.plant(x-3.44,.11,z+1.81,1.21,true)
+    game.block(x-3.44,z+1.81,.73,.73)
     game.villa20(x, z);
     let scoot = P.scoot = game.makeObj13(() => {
       for (let k of [-1, 1]) {
@@ -129,7 +140,7 @@ export function registerWorldShops(game) {
         game.box(c, a, 7.34, Z + 2.88, 3.37, .91, .16);
         game.box(c, a, 7.34, Z + 2.88, .91, 3.37, .16);
       } else for (let j = -3; j <= 3; j++) game.box(j % 2 ? c : game.cream, a + j, 2.79, b - k * 1.57, 1, .16, 1.48);
-      game.label17(title + (game.shops7[id] ? ' · 进店' : ''), a, 3.49, b - 1.5 * k, 6);
+      if(!game.shops7[id])game.label17(title, a, 3.49, b - 1.5 * k, 6);
       if (north) {
         let o = P[id] = game.resident15(i, .92, {
           ef9266: 0xe2faf8,
@@ -193,7 +204,7 @@ export function registerWorldShops(game) {
           o.visible = true;
           return;
         }
-        o.visible = game.wide11 || o.position.distanceToSquared(game.cat.position) < 650;
+        o.visible = !game.raining()&&(game.wide11 || o.position.distanceToSquared(game.cat.position) < 650);
         let t = game.clock * .24 + i * 3.14,
           d = Math.cos(t);
         o.position.set(-24 + 6 * Math.sin(t), .09, 14.65 + i * 2.68);

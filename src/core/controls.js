@@ -4,13 +4,13 @@ export function registerCoreControls(game) {
     if(game.wide11)game.overview11()
     if(game.opts.view)game.preferredView()
     else{
-      game.manualView=false
+      game.manualView=false;game.shopStreet7=null
       game.tilt=game.level===4?.64:game.level===7?.76:.88
       if(game.level===7)game.rot=0
     }
   }
   game.resetView=resetView
-  const zoom=v=>game.wide11?game.zoom:game.T.MathUtils.clamp(v,game.level===7?.83:.66,game.level===7?1.18:1.53)
+  const zoom=v=>game.wide11?game.zoom:game.T.MathUtils.clamp(v,game.level===7?.83:.66,game.level===7?1.55:game.level===4?2.05:1.62)
   function tap(e) {
     if (game.playing9 || game.walk10 || game.E13.running) return;
     game.ray.setFromCamera({
@@ -20,10 +20,10 @@ export function registerCoreControls(game) {
     if(game.wide11&&game.level===4){
       const hit=game.ray.ray.intersectPlane(game.plane,game.v())
       game.overview11()
-      if(hit)game.move(hit.x,hit.z)
+      if(hit){const home=game.homes16.find(([,x,z])=>Math.abs(x-hit.x)<4&&Math.abs(z-hit.z)<3.8);if(home)return game.neighborMenu(home[0]);game.move(hit.x,hit.z)}
       return
     }
-    let hits = game.ray.intersectObjects([game.petObj10 || game.cat, ...game.people.filter(a => a.parent === game.world), ...game.targets.map(t => t[0])], true);
+    let hits = game.ray.intersectObjects([game.petObj10 || game.cat, ...game.people.filter(a => a.parent === game.world), ...game.targets.filter(t=>t[0].visible).map(t => t[0])], true);
     if (hits.length) {
       let o = hits[0].object;
       while (o) {
@@ -119,7 +119,7 @@ export function registerCoreControls(game) {
         game.drag[4] = true;
         if(game.wide11||game.E13.running||!game.opts.drag)return
         const shop=game.level===7,clamp=game.T.MathUtils.clamp
-        game.manualView=true
+        game.streetGoal=null;game.manualView=true
         const yaw=game.drag[2]-dx*.004*game.opts.drag
         game.rot=shop?clamp(yaw,-.48,.48):yaw
         game.tilt=clamp(game.drag[3]+dy*.003*game.opts.drag*(game.opts.invert?-1:1),shop?.46:.42,shop?1.21:1.36)
@@ -207,7 +207,7 @@ export function registerCoreControls(game) {
         game.keys[k] = true;
       }
       if (k === 'e' && !e.repeat) {
-        let t = game.targets.slice().sort((a, b) => dist(a) - dist(b))[0];
+        let t = game.targets.filter(t=>t[0].visible).sort((a, b) => dist(a) - dist(b))[0];
         if (t) game.move(t[1], t[2], t[3]);
       }
     };

@@ -147,7 +147,7 @@ export function registerStories(game){
     const p=game.cat.position,age=game.clock-began
     for(const patch of patches){
       const {x,z,root,rain}=patch
-      root.visible=!game.wide11&&Math.hypot(p.x-x,p.z-z)<15
+      root.visible=!game.atLin()&&!game.wide11&&Math.hypot(p.x-x,p.z-z)<15
       if(!root.visible)continue
       if(!root.children.length)game.makeObj13(()=>{
         if(rain){

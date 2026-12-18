@@ -197,11 +197,12 @@ export function registerStateJournal(game) {
     g.scale.setScalar(.43);
     game.world.add(g);
     g.visible = true;
+    game.motions.push(()=>g.visible=!game.raining())
     g.rotation.set(0, id * 1.8, 0);
     let meet = () => {
       let s = game.social12(),
         known = s.cats.includes(name);
-      game.show(name, known ? game.pick12(['它已经记得你了，在你脚边转了一圈。', '它闭上眼睛，静静晒太阳。', '它从树后走出来，试探着靠近 Lion。']) : '一只流浪猫停在草丛边，远远看着 Lion。', [['安静地打招呼', () => {
+      game.show(name, known ? game.pick12(['它已经记得你了，在你脚边转了一圈。', '它闭上眼睛，静静晒太阳。', '它从树后走出来，试探着靠近 Lion。']) : '它从邻居家溜达出来，远远看着 Lion。', [['拜访它的家',()=>game.neighborMenu(({橘子:22,团团:10,雪糕:9})[name])],['安静地打招呼', () => {
         if (!s.cats.includes(name)) s.cats.push(name);
         game.memory12(name, '在小区花园遇见它。');
         game.effect('猫咪慢慢眨了眨眼。', 'mood', 6);

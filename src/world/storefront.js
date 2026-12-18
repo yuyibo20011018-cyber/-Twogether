@@ -59,6 +59,7 @@ export function registerStorefront(game) {
     game.ding(880);
   }
   function leave7(then) {
+    if(game.visiting())return game.exitHouse(then)
     let s = game.shops7[game.shop7];
     if (!s) return then?.();
     game.shop7 = null;
@@ -169,6 +170,7 @@ export function registerStorefront(game) {
     });
   }
   function shopRoom7() {
+    if(game.visiting())return game.buildApartment()
     if(game.shop7==='mall')return game.buildMall()
     let s = game.shops7[game.shop7] || game.shops7.store19,
       c = s.c,
