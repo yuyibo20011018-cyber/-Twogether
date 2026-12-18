@@ -1,0 +1,8 @@
+{
+  // Cloudflare Workers static site. `npm run build` puts the game into dist/, which is all that gets published.
+  "name": "twogether",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
