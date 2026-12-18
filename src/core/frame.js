@@ -1,6 +1,13 @@
 export function registerCoreFrame(game) {
   function tick(time) {
     if (document.hidden) return requestAnimationFrame(tick);
+    const cap=game.opts.fps
+    if(cap&&!game.bench){
+      const interval=1000/cap
+      if(game.nextFrame>time+.7&&game.nextFrame-time<=interval+1)return requestAnimationFrame(tick)
+      game.nextFrame=Math.max(time-interval,game.nextFrame||time)+interval
+      if(game.nextFrame<=time)game.nextFrame=time+interval
+    }else game.nextFrame=0
     if (game.bench && game.dialog.open) game.finishBench("请关闭弹窗后重新测试。");
     let dt = Math.min(.33, (time - game.last) / 1000);
     game.last = time;
@@ -16,17 +23,20 @@ export function registerCoreFrame(game) {
       step = Math.min(.27, dt) * (game.level === 4 ? game.clock < game.rideUntil12 ? 13 : 8 : 5);
     game.walk = false;
     if (dt && !game.E13.running && (dx || dz)) {
-    step = Math.min(step, .32);
+    step = Math.min(step*game.opts.speed, .32);
+    if(game.opts.reverse)dz=-dz
+    const tank=game.opts.direction===2
+    if(tank)game.cat.rotation.y-=dx*2.8*dt
     game.wake();
-    let a = Math.atan2(dx, dz) + game.rot,
-      sx = Math.sin(a),
-      sz = Math.cos(a),
+    let a = tank?game.cat.rotation.y+(dz>0?Math.PI:0):Math.atan2(dx, dz) + (game.opts.direction?0:game.rot),
+      sx = tank&&!dz?0:Math.sin(a),
+      sz = tank&&!dz?0:Math.cos(a),
       x = p.x + step * sx,
       z = p.z + step * sz;
     if (game.free(x, p.z) && game.free(x + sx * .34, p.z)) p.x = x;
     if (game.free(p.x, z) && game.free(p.x, z + sz * .34)) p.z = z;
-    game.cat.rotation.y = a;
-    game.walk = true;
+    if(!tank)game.cat.rotation.y = a;
+    game.walk = !tank||!!dz;
   } else if (dt && game.moving.length) {
       while (game.moving.length > 1 && Math.hypot(game.moving[0][0] - p.x, game.moving[0][1] - p.z) < step) {
         let [a, b] = game.moving.shift();

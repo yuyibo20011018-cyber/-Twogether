@@ -92,7 +92,7 @@ export function registerCoreBoot(game) {
     game.$('#where').title = '';
     let pref = 2;
     try {
-      if (['0', '1', '2'].includes(localStorage.lionQuality)) pref = +localStorage.lionQuality;
+      if (['0', '1', '2'].includes(localStorage.lionQuality)) pref = +localStorage.lionQuality;game.softPreference=localStorage.lionSoftQuality==="yes";
     } catch {}
     if (game.social12().ties['小霖']) {
       game.social12().ties['霖霖'] = (game.social12().ties['霖霖'] || 0) + game.social12().ties['小霖'];
@@ -103,9 +103,10 @@ export function registerCoreBoot(game) {
     game.$('#wallet19').onclick = game.town19;
     game.$('#wallet19').textContent = '● ' + game.purse.cash + '  ·  小镇';
     game.initMap16();
-    game.choose(game.r.isWebGLRenderer ? pref : 0);
+    game.choose(game.r.isWebGLRenderer || game.softPreference ? pref : 0);
     await lionStep('正在布置客厅', 76);
     game.go(1);
+    game.initPreferences()
     game.hideLabels = true;
     game.dress19();
     await lionStep('正在绘制第一帧', 92);
@@ -122,9 +123,10 @@ export function registerCoreBoot(game) {
       game.summerWalk()
       if(demo==='#snow'){game.summerDay=false;game.go(0,9.9,-6.6)}
     }
-    if(demo==='#shops'){game.jumpTo('mall');game.cat.position.set(-4.4,.08,-11.4);game.focus.set(-4.4,1,-14);game.tilt=.66}
+    if(demo==='#shops'){game.jumpTo('mall');game.cat.position.set(-4.4,.08,-11.4);game.focus.set(-4.4,1,-14);game.tilt=.66;game.preferredView()}
     if (["#mall","#soft-mall"].includes(location.hash))game.jumpTo("mall")
     if (["#fish","#soft-fish"].includes(location.hash)) {game.jumpTo("lake");game.quick13("fish",true)}
+    if(demo==='#market'){game.summerDay=true;game.go(4,-11.85,9.15);game.rot=-.53;game.tilt=.56;game.zoom=.94;game.preferredView()}
     requestAnimationFrame(game.tick);
     setInterval(() => {
       if (document.hidden || game.dialog.open || game.playing9 || game.level >= 5) return;

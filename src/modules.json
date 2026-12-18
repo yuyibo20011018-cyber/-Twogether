@@ -30,6 +30,7 @@
   "core/portals",
   "core/controls",
   "core/quality",
+  "core/preferences",
   "core/performance",
   "core/frame",
   "actors/lion",

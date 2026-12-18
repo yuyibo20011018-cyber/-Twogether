@@ -21,7 +21,7 @@ export function registerPortals(game) {
     else if(place==='gate')game.go(0,9.92,14.18)
     else if(place==='town')game.go(4,-22,16.25)
     else if(place==='lake')game.go(4,3,-9)
-    else if(place==='street'){game.go(4,-76,27.6);game.resetView()}
+    else if(place==='street'){game.go(4,-76,27.6);if(!game.opts.view){game.rot=Math.PI;game.tilt=.82}}
     else game.go(+place)
   }
   function choose(){
@@ -61,7 +61,7 @@ export function registerPortals(game) {
   function crossing(){
     if(level!==game.level||game.E13.running||game.auto10||game.playing9||game.walk10||game.stepNo||game.dialog.open||game.done)return
     if(locked&&distance(locked)>1.08)locked=null
-    if(!game.walk)return
+    if(!game.walk||!game.opts.doors)return
     for(const d of doors){
       if(locked===d)continue
       const dx=Math.abs(game.cat.position.x-d.x),dz=Math.abs(game.cat.position.z-d.z)
@@ -74,7 +74,7 @@ export function registerPortals(game) {
   function draw(){
     const hide=game.E13.running||game.playing9||game.mini10||game.walk10||game.$('#district').classList.contains('large')
     game.$('#destinations').hidden=!!hide
-    game.$('#straight').hidden=!!(hide||game.wide11||level===7&&game.shop7!=='mall'||level===5||level===6)
+    game.$('#straight').hidden=!!(!game.manualView||hide||game.wide11||level===7&&game.shop7!=='mall'||level===5||level===6)
     game.cam.updateMatrixWorld()
     game.drawPan()
     for(const d of doors){

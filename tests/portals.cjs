@@ -47,5 +47,23 @@ module.exports=(g,run)=>{
  assert.equal(g.level,0)
  g.jumpTo('home')
  assert.equal(g.level,1)
+ g.go(4,-13,8.9)
+ g.rot=.61;g.zoom=.9;g.resetView()
+ assert.equal(g.rot,.61);assert.equal(g.zoom,.9)
+ const p=g.cat.position
+ g.$('#planner13').hidden=true
+ g.opts.direction=2;g.cat.rotation.y=0
+ g.keys={s:true};run()
+ assert(p.z<8.9,JSON.stringify([p,g.walk,g.keys,g.free(-13,8.4),g.pcKeys.open,g.auto10,g.playing9]));assert.equal(g.cat.rotation.y,0)
+ let z=p.z
+ g.opts.reverse=1;run();assert(p.z>z)
+ g.opts.direction=1;g.opts.reverse=0
+ g.keys={w:true};z=p.z;run();assert(p.z<z);assert.equal(p.x,-13)
+ g.resetKeys();g.opts.direction=0
+ g.opts.doors=0
+ g.go(4,-81,30.15);g.arm7=true;run();assert.equal(g.level,4)
+ g.opts.doors=1;run();assert.equal(g.level,7)
+ g.leave7()
+ assert.equal(g.rot,-.34)
  g.r.render=old
 }

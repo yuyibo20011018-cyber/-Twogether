@@ -55,7 +55,7 @@ export function registerStories(game){
   game.storyStore=i=>task()?.stage===1&&entry()[4]===i
   game.storyButton=()=>{
     const b=game.$('#story5'),out=game.level===4||game.level===0
-    b.hidden=!!(game.mini10||game.E13.running||game.playing9||game.wide11||(!out&&!task()))
+    b.hidden=!!(!game.opts.story||game.mini10||game.E13.running||game.playing9||game.wide11||(!out&&!task()))
     if(b.hidden)return
     b.onclick=open
     const s=entry(),title='故事 · '+([s[2],game.mallStops[s[4]][0],'回家'][task()?.stage||0])

@@ -22,15 +22,12 @@ export function registerActivitiesMarket(game) {
     return o;
   }
   function market15() {
-    let vendor = resident15(1, .93, {
-      ef9266: 0x82b994,
-      c46242: 0x31695b,
-      '673f34': 0x342922
-    });
+    const vendor=game.inkPerson(4,true)
+    vendor.scale.setScalar(.89)
     vendor.position.set(-9.85, .09, 8.1);
     vendor.rotation.y = -1.56;
-    let arm = vendor.getObjectByName('Right1'),
-      left = vendor.getObjectByName('Left1');
+    let arm = vendor.getObjectByName('Wave'),
+      left = vendor.getObjectByName('Rest');
     let bag = game.makeObj13(() => {
       game.box(0xf6e0b6, 0, 1, .26, .54, .56, .13, .04);
       game.box(0xc69561, 0, .94, .34, .34, .19, .025);
@@ -49,7 +46,7 @@ export function registerActivitiesMarket(game) {
       let p = game.E13.props,
         active = p?.type === 'shop' && game.E13.stage === 'action';
       if (!active) {
-        vendor.rotation.y = -1.5 + .2 * Math.sin(game.clock);
+        vendor.rotation.y = -.78 + .2 * Math.sin(game.clock);
         arm.rotation.x = -.36 + .24 * Math.sin(game.clock * 2);
         arm.rotation.z = 0;
         left.rotation.x = -.32;

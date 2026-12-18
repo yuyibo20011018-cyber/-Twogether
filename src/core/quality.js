@@ -84,6 +84,7 @@ export function registerCoreQuality(game) {
       choose(+game.mode.value);
       try {
         localStorage.lionQuality = game.mode.value;
+        localStorage.lionSoftQuality = game.r.isWebGLRenderer?"no":"yes";
       } catch {}
     };
     game.run.onclick = () => {

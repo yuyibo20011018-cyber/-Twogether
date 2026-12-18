@@ -26,7 +26,7 @@ export function registerStorefront(game) {
       for (let [id, s] of Object.entries(game.shops7)) if (Math.abs(p.x - s.x) < .95 && p.z > 29.85 && p.z < 31) near = id;
       let far = Object.values(game.shops7).every(s => Math.hypot(p.x - s.x, p.z - 30.2) > 1.7);
       if (far) game.arm7 = true;
-      if (near && game.arm7 && !game.E13.running && !game.dialog.open) game.enter7(near);
+      if (game.opts.doors && near && game.arm7 && !game.E13.running && !game.dialog.open) game.enter7(near);
     });
   }
   function goShop7(id) {
@@ -43,13 +43,14 @@ export function registerStorefront(game) {
   function enter7(id) {
     if (game.level !== 4 && game.level !== 7) return;
     let s = game.shops7[id];
+    if(game.level===4)game.streetCamera=[game.rot,game.tilt,game.zoom,game.manualView]
     game.shop7 = id;
     game.labels7 = game.hideLabels;
     game.go(7, 0, 3.6);
     game.cat.rotation.y = Math.PI;
     game.rot = 0;
     game.tilt = .92;game.focus.set(0,.55,1.66);
-    game.zoom = 1;
+    game.zoom = 1;game.preferredView()
     game.hideLabels = false;
     game.$('#where').dataset.t = '';
     game.$('#where').innerHTML = '<span style="color:#df8042">' + game.icon('map') + '</span> 南门街 · ' + s.name + '<small>店内</small>';
@@ -65,10 +66,9 @@ export function registerStorefront(game) {
     game.keeper7 = null;
     game.hideLabels = game.labels7;
     game.go(4, s.x, 28.9);
+    if(game.streetCamera&&!game.opts.view)[game.rot,game.tilt,game.zoom,game.manualView]=game.streetCamera
     game.cat.rotation.y = Math.PI;
-    game.rot = Math.PI;
-    game.tilt = .82;
-    game.zoom = 1.1;
+    game.preferredView()
     then?.();
   }
   function counter7() {
@@ -641,7 +641,7 @@ export function registerStorefront(game) {
     // cutaway: hide walls that stand between the camera and the room
     game.motions.push(() => {
       for (let [g, test] of walls) g.visible = !test();
-      if (game.level === 7 && game.shop7 && !game.E13.running && game.cat.position.z > 4.75) game.leave7();
+      if (game.opts.doors && game.level === 7 && game.shop7 && !game.E13.running && game.cat.position.z > 4.75) game.leave7();
     });
     for (let [g] of walls) {
       game.batch(g);

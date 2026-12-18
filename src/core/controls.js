@@ -2,11 +2,12 @@ export function registerCoreControls(game) {
   function resetView(){
     if(game.E13.running||game.playing9||game.mini10)return
     if(game.wide11)game.overview11()
-    const street=game.level===4&&game.cat.position.z>20
-    game.rot=street?Math.PI:game.level===1?.42:0
-    game.tilt=street?.82:game.level===4?.73:.91
-    game.zoom=1;game.manualView=false
-    game.focus.copy(game.cat.position)
+    if(game.opts.view)game.preferredView()
+    else{
+      game.manualView=false
+      game.tilt=game.level===4?.64:game.level===7?.76:.88
+      if(game.level===7)game.rot=0
+    }
   }
   game.resetView=resetView
   const zoom=v=>game.wide11?game.zoom:game.T.MathUtils.clamp(v,game.level===7?.83:.66,game.level===7?1.18:1.53)
@@ -116,12 +117,12 @@ export function registerCoreControls(game) {
         dy = e.clientY - game.drag[1];
       if (Math.hypot(dx, dy) > 5 || game.drag[4]) {
         game.drag[4] = true;
-        if(game.wide11||game.E13.running)return
+        if(game.wide11||game.E13.running||!game.opts.drag)return
         const shop=game.level===7,clamp=game.T.MathUtils.clamp
         game.manualView=true
-        const yaw=game.drag[2]-dx*.004
+        const yaw=game.drag[2]-dx*.004*game.opts.drag
         game.rot=shop?clamp(yaw,-.48,.48):yaw
-        game.tilt=clamp(game.drag[3]+dy*.003,shop?.8:.55,shop?1.21:1.36)
+        game.tilt=clamp(game.drag[3]+dy*.003*game.opts.drag*(game.opts.invert?-1:1),shop?.46:.42,shop?1.21:1.36)
       }
     };
     game.canvas.onpointercancel = game.canvas.onlostpointercapture = e => {
@@ -164,6 +165,7 @@ export function registerCoreControls(game) {
       let k = game.pcKey(e),
         map = game.$('#district'),
         panel = game.$('#planner13');
+      if(game.$('#bench').open){if(k==='escape')game.$('#bench').open=false;return}
       if (k === 'escape') {
         if (!panel.hidden) panel.hidden = true;else if (game.wide11) game.overview11();else game.$('#bench').open = false;
         return;

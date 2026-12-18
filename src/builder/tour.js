@@ -143,7 +143,7 @@ export function registerBuilderTour(game) {
       let b = game.btn('#nav10', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>', game.panel13, 'd11 task13');
       b.title = '安排活动';
       b.setAttribute('aria-label', '安排活动');
-      game.dock11(game.level===7?(game.shop7==='mall'?'导览图':'回正'):game.wide11?'跟随宠物':'全景', game.wide11 ? 'near' : 'wide', game.overview11);
+      game.dock11(game.level===7?(game.shop7==='mall'?'导览图':'我的视角'):game.wide11?'跟随宠物':'全景', game.wide11 ? 'near' : 'wide', game.overview11);
       game.dock11('更多', 'more', game.more13);
     }
     let t = document.createElement('span');

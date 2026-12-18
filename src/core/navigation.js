@@ -61,12 +61,12 @@ export function registerCoreNavigation(game) {
     game.prepare10();
     game.cat.position.set(x, .083, z);
     game.cat.rotation.y = parking ? Math.PI : .34;
-    game.rot = l === 4 ? -.84 : l === 1 && !parking ? .62 : .06;
-    game.tilt = l === 4 ? .48 : l === 1 && !parking ? .84 : l === 3 ? 1.032 : .93;
+    game.rot = l === 4 ? -.34 : l === 1 && !parking ? .62 : .06;
+    game.tilt = l === 4 ? .64 : l === 1 && !parking ? .84 : l === 3 ? 1.032 : .93;
     game.zoom = 1;
     game.focus.set(x, .71, z);
     game.manualView=false;game.storeView=false;game.locate();
-    game.setupDoors();
+    game.setupDoors();game.preferredView()
   }
   function visit(i) {
     if (game.spots[i][0] < 0) return game.detail(i);

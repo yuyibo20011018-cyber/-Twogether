@@ -106,6 +106,18 @@ export function registerIllustration(game){
     // Low borders on either side of the winding park lane.
     const petal=game.geo.inkPetal??=new game.T.SphereGeometry(.5,5,3)
     const dab=(col,x,y,z,w,h,d)=>game.mesh(petal,col,x,y,z,w,h,d)
+    for(const [x,z] of [[-8.1,3],[-6.6,4.4],[-6.8,7],[-5.6,7.4],[-9.4,2.84],[-10.9,2.91],[-15.9,3],[-15.9,4.4],[-15.9,5.8],[-15.9,7.2],[-15.9,8.6],[-15.9,10],[-15.9,11.4],[-15.9,12.8],[-15.9,14.2]]){
+      const p=game.v(x,.41,z),id=4+trees.length%4,sz=1.85
+      let mesh
+      if(game.r.isWebGLRenderer){
+        mesh=new game.T.Mesh(plane,art[id]);mesh.userData.dynamic=true
+        mesh.position.copy(p);mesh.scale.set(sz,1.07,1);game.world.add(mesh)
+      }
+      trees.push({p,id,sz,mesh})
+    }
+    for(const [x,z] of [[-6.5,3.32],[-4.2,6.9],[-16,10.7]]){
+      game.inkTree(x,z,3.72);game.block(x,z,.36,.36)
+    }
     for(let i=0;i<52;i++){
       const x=-72+19*(i>>1)/25,z=-8.6+2.66*Math.sin((x+73)*.291)+(i%2?1:-1)*(2.07+rnd()*.29)
       const p=game.v(x,.28,z),id=4+Math.floor(i/7)%4,sz=1.32+rnd()*.35
@@ -160,7 +172,7 @@ export function registerIllustration(game){
     if(game.auto10)game.halt11()
     game.summerDay=true
     game.shop7=game.keeper7=null
-    game.go(4,-62,-8.9);game.rot=.09;game.tilt=.49;game.zoom=1.11
+    game.go(4,-62,-8.9);game.rot=.09;game.tilt=.49;game.zoom=1.11;game.preferredView()
     game.speak('夏日花径 · 沿着花丛散步吧',2)
   }
 }

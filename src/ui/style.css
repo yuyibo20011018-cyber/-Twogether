@@ -319,3 +319,21 @@ section a[href*="open-meteo"]{display:block;font-size:12px;color:#266758;margin:
 #story5{position:fixed;z-index:18;right:22px;top:193px;padding:10px 15px;background:#853f29;color:#fffae9;font-size:14px;border-radius:21px;box-shadow:0 3px 13px #182e2428}
 #story5[hidden]{display:none!important}
 @media(max-width:940px){#story5{top:195px;right:9px;font-size:12px;padding:8px}}
+#bench summary{list-style:none;white-space:nowrap;font-weight:700}
+#bench summary::-webkit-details-marker{display:none}
+#bench[open]{z-index:180;max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;padding:16px;box-sizing:border-box;top:12px;background:#173f38;max-width:calc(100vw - 20px)}
+#options6{width:min(344px,calc(100vw - 56px));text-align:left}
+#options6 section[hidden],#fps[hidden]{display:none!important}
+#tabs6,#options6 footer,#options6 label{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#options6 label{padding:7px 0;border-bottom:1px solid #ffffff20;font-size:14px}
+#bench #options6 select{width:54%;height:34px;background:#ffffff14;color:white;border:1px solid #ffffff42}
+#options6 option{color:#183c36;background:white}
+#tabs6{margin:14px 0 6px}
+#bench #tabs6 button{flex:1;background:#ffffff12;color:white;padding:7px 2px}
+#bench #tabs6 button.chosen,#bench #close6{background:#ffdf99;color:#293c34;font-weight:bold}
+#bench #options6 small{margin:11px 0;line-height:1.55}
+#bench #options6 button:disabled{opacity:.48}
+#bench #save6,#bench #recall6{margin-top:9px;font-size:13px}
+#bench #reset6{background:none;color:white}
+#bench #close6{padding:7px 28px}
+@media(max-width:760px){body #bench{right:8px;top:8px;padding:8px 10px;font-size:12px}#bench strong{font-size:12px}}
