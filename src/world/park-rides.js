@@ -13,7 +13,7 @@ export function registerParkRides(game){
   }
   // guide ticks: a ride counts as done once it has been ridden to the end
   for(const id of IDS)(game.parkDoneBy12??={})[id]=()=>!!book()[id]?.n
-  let R=null,api={},last=0,MAT=null,Q=null
+  let R=null,api={},last=0,MAT=null,Q=null,pend=null
   const v=(x=0,y=0,z=0)=>new game.T.Vector3(x,y,z)
   // orient o so its local z follows f and local y leans to u (returns the side vector)
   const basis=(o,f,u)=>{
@@ -65,7 +65,18 @@ export function registerParkRides(game){
       else{game.speak(msg,3.4);game.ding(880)}
     }
   }
-  game.rides12={begin,finish,get active(){return R},api:()=>api,book}
+  // the park world was torn down mid-ride (go() to another scene, or a time-of-day rebuild). go() has already
+  // wiped game.motions, so frame() will never call finish(). Drop the ride here, put Lion upright and leave the
+  // camera alone: the next scene sets its own. A same-tick rebuild of the park gets the pre-ride view back in frame().
+  function bail(){
+    const r=R;if(!r)return
+    R=null
+    try{r.api.stop?.(r,false)}catch(err){console.error(err)}
+    for(const o of r.riders)o.removeFromParent()
+    game.cat.rotation.set(0,r.ry,0)
+    pend={cam:r.cam,clock:game.clock}
+  }
+  game.rides12={begin,finish,bail,get active(){return R},api:()=>api,book}
   game.parkActs12??={}
   for(const id of IDS)game.parkActs12[id]=()=>{
     const a=INFO[id],rec=book()[id],today=rec?.day===game.day()
@@ -76,6 +87,7 @@ export function registerParkRides(game){
   function frame(){
     const now=game.clock,dt=Math.min(.35,Math.max(0,now-last))
     last=now
+    if(pend){if(game.shop7==='park')[game.rot,game.tilt,game.zoom]=pend.cam;pend=null}
     if(R&&(game.action!=='ride9'||game.shop7!=='park'))finish(false)
     for(const k in api)api[k].idle?.(dt,now)
     const r=R;if(!r)return
@@ -101,7 +113,9 @@ export function registerParkRides(game){
     const f=a.focus?.(r);if(f)game.focus.lerp(f,.6)
   }
   ;(game.parkAddons12??=[]).push(K=>{
-    if(R)finish(false)
+    if(R)bail()
+    if(pend&&pend.clock!==game.clock)pend=null
+    game.world.addEventListener('removed',bail)
     MAT??=new game.T.Matrix4();Q??=game.cat.quaternion.constructor
     api={};last=game.clock
     const T=game.T,G=game.geo,P=K.P,lit=K.night||K.dusk,winter=K.season===3,hash=K.hash

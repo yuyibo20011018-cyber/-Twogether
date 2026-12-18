@@ -88,6 +88,27 @@ module.exports=g=>{
  assert(B.bumps>=3,'bumps counted '+B.bumps)
  assert.equal(g.data.park9.rides12.bumper.best,B.bumps)
  assert.equal(g.purse.cash,106+6+5+5,'one reward per ride per day')
+ // leaving the park mid-ride (any go(), even one that keeps a stale shop7) drops the ride and puts Lion upright
+ assert(board('coaster'))
+ const lr=g.rides12.active.riders.slice()
+ let inv=false
+ run(60,()=>{if(up()<-.6){inv=true;return false}})
+ assert(inv,'reached the loop before leaving')
+ g.go(1,0,0)
+ assert(!g.rides12.active,'ride dropped when the park world goes away')
+ assert(Math.abs(up()-1)<1e-6,'Lion upright in the next scene '+up())
+ assert(Math.abs(g.cat.rotation.x)<1e-9&&Math.abs(g.cat.rotation.z)<1e-9,'no leftover seat tilt')
+ assert(lr.every(o=>!o.parent),'riders removed on scene change')
+ assert.equal(g.action,'')
+ g.shop7=null;g.arrive9('park')
+ // a time-of-day rebuild mid-ride gives the park view back instead of keeping the ride camera
+ const c0=cam()
+ assert(board('coaster'));run(9)
+ assert.notDeepEqual(cam(),c0,'ride camera in use')
+ g.refreshTime(true);run(.1)
+ assert(!g.rides12.active,'rebuild ends the ride')
+ assert.deepEqual(cam(),c0,'pre-ride camera after a rebuild')
+ assert(Math.abs(up()-1)<1e-6,'upright after a rebuild')
  // old saves without ride data still open the guide, and other modules' spots fall through
  delete g.data.park9.rides12
  assert.equal(g.parkDone12('bumper'),false)
