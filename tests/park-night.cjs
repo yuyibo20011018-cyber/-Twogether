@@ -65,6 +65,17 @@ module.exports=g=>{
   run(6,.1);assert(P.s-s0>.3,'and rolls on after a while')}
  pos.set(-20,.08,-1);run(.3)
  assert(g.parkShow12.parade().floats.every(f=>f.top),'floats whole again when Lion is away')
+ // Lion standing still on the route (pinball queue, spokes, street) is never swallowed by a visible float deck
+ {const P=g.parkShow12.state().parade
+  for(const [x,z] of [[-4,-29.1],[0,-20.6],[0,-24],[0,-3.5],[0,-8.3],[5.6,-11]]){
+   pos.set(x,.08,z);let inside=0,s0=P.s
+   for(let t=0;t<140;t+=.2){g.clock+=.2;for(const f of [...g.motions])f()
+    for(const f of P.floats){const o=f.g,dx=x-o.position.x,dz=z-o.position.z,y=f.yaw
+     if(o.visible&&Math.abs(dx*Math.sin(y)+dz*Math.cos(y))<1.15&&Math.abs(dx*Math.cos(y)-dz*Math.sin(y))<.65)inside+=.2}}
+   assert(inside<.01,'float deck over Lion at '+[x,z]+' for '+inside.toFixed(1)+' s')
+   assert(P.s-s0>8,'parade still gets past Lion at '+[x,z]+' '+(P.s-s0).toFixed(1))
+  }
+  pos.set(-20,.08,-1);run(.3)}
  // fireworks: a volley launches rockets, bursts fill the pool, sparks die out, and a new volley follows by itself
  const fw=g.parkShow12.state().fw
  fw.next=g.clock+1e9;run(6,.1)

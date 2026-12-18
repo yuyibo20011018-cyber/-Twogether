@@ -73,6 +73,18 @@ export function registerParkNight(game){
       const along=dx*Math.sin(r)+dz*Math.cos(r),across=dx*Math.cos(r)-dz*Math.sin(r)
       return along>-w&&h>.6+.76*Math.max(0,along-w)&&Math.abs(across)<w+.45
     }
+    // sideways offset that keeps a float deck (path point [x,z,yaw]) clear of Lion: 0 when he is not in its way,
+    // null when neither side of him leaves the float centre on (or just beside) the walk
+    const dodge=([x,z,yaw],p,clr=1.05)=>{
+      const dx=p.x-x,dz=p.z-z,ahead=dx*Math.sin(yaw)+dz*Math.cos(yaw),lat=dx*Math.cos(yaw)-dz*Math.sin(yaw)
+      if(ahead<-1.7||ahead>3.2||Math.abs(lat)>=clr)return 0
+      const near=(u,w)=>[[0,0],[.4,0],[-.4,0],[0,.4],[0,-.4]].some(([a,c])=>P.onWalk(u+a,w+c))
+      const ds=[lat-clr,lat+clr].filter(d=>Math.abs(d)<=1.6).sort((a,b)=>Math.abs(a)-Math.abs(b)),ux=Math.cos(yaw),uz=-Math.sin(yaw)
+        // prefer a side where the whole deck stays on the walk, else one where its centre is at least beside it
+        for(const d of ds)if([-.3,0,.3].every(e=>P.onWalk(x+ux*(d+e),z+uz*(d+e))))return d
+        for(const d of ds)if(near(x+ux*d,z+uz*d))return d
+      return null
+    }
     const dyn=game.group();dyn.userData.dynamic=true
     const stat=game.group(),H0=game.holder
     game.holder=stat
@@ -578,16 +590,28 @@ export function registerParkNight(game){
           const dx=cat.x-f.g.position.x,dz=cat.z-f.g.position.z,ahead=dx*Math.sin(f.yaw)+dz*Math.cos(f.yaw),side=Math.abs(dx*Math.cos(f.yaw)-dz*Math.sin(f.yaw))
           if(ahead>.6&&ahead<4.6&&side<1.2)blocked=true
         }
-        if(blocked&&Pd.wait<6)Pd.wait+=dt
-        else{if(!blocked)Pd.wait=0;Pd.s+=dt*Pd.speed}
+        // after a polite wait the parade rolls on, but a float never runs Lion over: it steers round him on the walk,
+        // and where the walk is too narrow to pass the whole parade keeps waiting
+        Pd.held=blocked&&Pd.wait<6
+        if(Pd.held)Pd.wait+=dt
+        else{
+          if(!blocked)Pd.wait=0
+          let stuck=false
+          Pd.floats.forEach((f,i)=>{const w=dodge(Pd.at(Pd.s+dt*Pd.speed-i*Pd.gap,.45),cat);if(w===null)stuck=true;else f.want=w})
+          if(!stuck)Pd.s+=dt*Pd.speed
+        }
         if(!Pd.announced&&Pd.floats.some(f=>Math.hypot(cat.x-f.g.position.x,cat.z-f.g.position.z)<6)&&!game.dialog?.open){Pd.announced=true;game.speak('星光巡游的花车开过来啦。',2.2)}
         const k=Math.min(1,dt*3)
         Pd.floats.forEach((f,i)=>{
-          const [x,z,yaw]=Pd.at(Pd.s-i*Pd.gap,.45),g=f.g
+          let [x,z,yaw]=Pd.at(Pd.s-i*Pd.gap,.45),g=f.g
+          if(Pd.held)f.want=0
+          f.dodge=(f.dodge||0)+((f.want||0)-(f.dodge||0))*Math.min(1,dt*3);x+=Math.cos(yaw)*f.dodge;z-=Math.sin(yaw)*f.dodge
           g.position.x+=(x-g.position.x)*k;g.position.z+=(z-g.position.z)*k
           let d=yaw-f.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));f.yaw+=d*Math.min(1,dt*2.5);g.rotation.y=f.yaw
           g.position.y=.02*Math.abs(Math.sin(t*3+i))
           f.top.visible=!covers(g.position.x,g.position.z,1.3,3.4)
+          // last resort: Lion inside the deck (walked into a standing float) never gets swallowed by it
+          {const dx=cat.x-g.position.x,dz=cat.z-g.position.z;g.visible=!(Math.abs(dx*Math.sin(f.yaw)+dz*Math.cos(f.yaw))<1.35&&Math.abs(dx*Math.cos(f.yaw)-dz*Math.sin(f.yaw))<.85)}
           // the show piece turns to the crowd: faces the camera, the fish swims across in profile
           const want=f.face==='side'?(Math.sin(f.yaw)>=0?Math.PI/2:-Math.PI/2):(game.rot||0)
           let dl=want-f.yaw-f.ty;dl=Math.atan2(Math.sin(dl),Math.cos(dl));f.ty+=dl*Math.min(1,dt*2);f.top.rotation.y=f.ty

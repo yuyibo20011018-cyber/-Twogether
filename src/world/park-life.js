@@ -629,17 +629,40 @@ export function registerParkLife(game){
         const [x,z,yaw]=at(flt.s);flt.yaw=yaw;base.position.set(x,0,z);top.position.set(x,0,z)
         for(const p of crew){p.x=x;p.z=z;p.yaw=yaw}
       }
+      // sideways offset that keeps the wagon (path point [x,z,yaw]) clear of Lion: 0 when he is not in its way,
+      // null when neither side of him leaves the wagon on (or just beside) the walk
+      function dodge([x,z,yaw],p,clr=1.05){
+        const dx=p.x-x,dz=p.z-z,ahead=dx*Math.sin(yaw)+dz*Math.cos(yaw),lat=dx*Math.cos(yaw)-dz*Math.sin(yaw)
+        if(ahead<-1.7||ahead>3.2||Math.abs(lat)>=clr)return 0
+        const near=(u,w)=>[[0,0],[.4,0],[-.4,0],[0,.4],[0,-.4]].some(([a,c])=>P.onWalk(u+a,w+c))
+        const ds=[lat-clr,lat+clr].filter(d=>Math.abs(d)<=1.6).sort((a,b)=>Math.abs(a)-Math.abs(b)),ux=Math.cos(yaw),uz=-Math.sin(yaw)
+        // prefer a side where the whole deck stays on the walk, else one where its centre is at least beside it
+        for(const d of ds)if([-.3,0,.3].every(e=>P.onWalk(x+ux*(d+e),z+uz*(d+e))))return d
+        for(const d of ds)if(near(x+ux*d,z+uz*d))return d
+        return null
+      }
       function floatFrame(dt,t){
         const f=flt,cat=game.cat.position
         let [x,z,yaw]=f.at(f.s)
         const ahead=(cat.x-x)*Math.sin(f.yaw)+(cat.z-z)*Math.cos(f.yaw),side=Math.abs((cat.x-x)*Math.cos(f.yaw)-(cat.z-z)*Math.sin(f.yaw))
-        // wait politely while Lion stands right in front, then roll on
-        if(ahead>0&&ahead<2.3&&side<1.1&&f.wait<6)f.wait+=dt
-        else{if(ahead<=0||side>=1.1||ahead>=2.3)f.wait=0;f.s+=dt*.42;[x,z,yaw]=f.at(f.s)}
+        // wait politely while Lion stands right in front, then roll on, steering round him (never through him);
+        // where the walk is too narrow to pass, keep waiting
+        const held=ahead>0&&ahead<2.3&&side<1.1&&f.wait<6
+        if(held){f.wait+=dt;f.want=0}
+        else{
+          if(ahead<=0||side>=1.1||ahead>=2.3)f.wait=0
+          const w=dodge(f.at(f.s+dt*.42),cat)
+          if(w!==null){f.want=w;f.s+=dt*.42;[x,z,yaw]=f.at(f.s)}
+        }
         let dy=yaw-f.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));f.yaw+=dy*Math.min(1,dt*2.5)
+        f.dodge=(f.dodge||0)+((f.want||0)-(f.dodge||0))*Math.min(1,dt*3);x+=Math.cos(yaw)*f.dodge;z-=Math.sin(yaw)*f.dodge
         for(const o of [f.base,f.top]){o.position.set(x,.02*Math.abs(Math.sin(t*3)),z);o.rotation.y=f.yaw}
-        // the tall cat and the balloon arch step out of the way when Lion is just north of the wagon
-        f.top.visible=!(cat.z<z+.4&&cat.z>z-3.4&&Math.abs(cat.x-x)<1.9)
+        // the tall cat and the balloon arch step out of the way when Lion is just north of the wagon;
+        // and Lion inside the wagon's footprint (walked into it) hides the whole float rather than being swallowed
+        const fa=(cat.x-x)*Math.sin(f.yaw)+(cat.z-z)*Math.cos(f.yaw),fs=Math.abs((cat.x-x)*Math.cos(f.yaw)-(cat.z-z)*Math.sin(f.yaw))
+        const inside=Math.abs(fa)<1.35&&fs<.85
+        f.base.visible=!inside
+        f.top.visible=!inside&&!(cat.z<z+.4&&cat.z>z-3.4&&Math.abs(cat.x-x)<1.9)
         const sx=Math.cos(f.yaw),sz=-Math.sin(f.yaw),fx=Math.sin(f.yaw),fz=Math.cos(f.yaw)
         for(const p of crew){
           const tx=x+sx*p.side*1.05-fx*.5,tz=z+sz*p.side*1.05-fz*.5

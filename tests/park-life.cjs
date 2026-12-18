@@ -114,6 +114,18 @@ module.exports=g=>{
   assert(f.s>s0||f.wait>0,'float moves')
   assert(L.onWalk(f.base.position.x,f.base.position.z),'float on the parade route')
  }else assert(!f,'no daytime float after dusk')
+ // Lion standing still on the route: the daytime wagon waits, then steers round him, never over him
+ {const ph0=g.data.phase;g.data.phase=1;g.refreshTime(true);g.arrive9('park');run(.2)
+ const f=g.parkLife12.crowd.float();assert(f,'daytime float for the pass test')
+ for(const [x,z] of [[-4,-29.1],[0,-3.5],[0,-24]]){
+  g.cat.position.set(x,.08,z);g.wake();let inside=0;const s1=f.s
+  for(let t=0;t<200;t+=.25){g.clock+=.25;for(const m of [...g.motions])m()
+   const o=f.base,dx=x-o.position.x,dz=z-o.position.z,y=f.yaw
+   if(o.visible&&Math.abs(dx*Math.sin(y)+dz*Math.cos(y))<1.15&&Math.abs(dx*Math.cos(y)-dz*Math.sin(y))<.65)inside+=.25}
+  assert(inside<.01,'daytime float over Lion at '+[x,z]+' for '+inside+' s')
+  assert(f.s-s1>20,'daytime float keeps going past Lion at '+[x,z])
+ }
+ g.data.phase=ph0;g.refreshTime(true);g.arrive9('park')}
  g.purse.cash=cash;g.parkLife12.drop()
  // every time of day keeps 20-30 walking guests and the same standing rules
  const phase=g.data.phase

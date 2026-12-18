@@ -111,6 +111,7 @@ module.exports=g=>{
   g.show=(title,text,rows)=>{dlg={title,text,rows};fake.open=true}
   dlg=null
   g.clock+=10;g.arrive9('park');g.dialog=fake
+  E.visit().n=99 // no random event may start while this one is paused
   assert(g.parkEvent12('kitten'))
   const c=E.cur(),[x,z]=[c.walk.x,c.walk.z]
   at(x,z);tick(.2)
@@ -129,7 +130,7 @@ module.exports=g=>{
   at(x,z);tick(.2)
   assert(c.follow.every(f=>f.o.visible),'followers back after the ride')
   c.closing=g.clock;tick(3.2)
-  assert.equal(E.cur(),null)
+  assert(E.cur()===null,'paused event cleared')
   g.dialog=dlg0;dlg=null
   g.show=(title,text,rows)=>{dlg={title,text,rows}}
  }
