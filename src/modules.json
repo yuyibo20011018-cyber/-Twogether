@@ -1,6 +1,7 @@
 [
   "core/renderer",
   "world/shared-assets",
+  "world/mall",
   "state/save",
   "ui/hud",
   "activities/studio",

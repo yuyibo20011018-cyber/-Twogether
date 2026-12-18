@@ -20,11 +20,25 @@ module.exports=(g,run)=>{
  for(let [id,s] of Object.entries(g.shops7)){
    walk(s.x,30.15,7)
    assert.equal(g.shop7,id)
+   if(id==='mall'){
+     for(const [name,x,z] of g.mallStops){
+       walk(x,z+2,7)
+       assert(Math.hypot(g.cat.position.x-x,g.cat.position.z-z-2)<.32,name)
+     }
+   }
    walk(0,5,4)
    g.jumpTo(id)
    assert.equal(g.shop7,id)
    g.jumpTo('street')
  }
+ g.jumpTo('street')
+ assert(Math.cos(g.rot)<0)
+ const angle=g.rot
+ g.overview11()
+ run()
+ assert(g.wide11&&g.cam.top>65)
+ g.overview11()
+ assert.equal(g.rot,angle)
  g.jumpTo('yard')
  assert.equal(g.level,0)
  g.jumpTo('home')

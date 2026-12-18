@@ -1,10 +1,27 @@
 export function registerCoreControls(game) {
+  function resetView(){
+    if(game.E13.running||game.playing9||game.mini10)return
+    if(game.wide11)game.overview11()
+    const street=game.level===4&&game.cat.position.z>20
+    game.rot=street?Math.PI:game.level===1?.42:0
+    game.tilt=street?.82:game.level===4?.73:.91
+    game.zoom=1;game.manualView=false
+    game.focus.copy(game.cat.position)
+  }
+  game.resetView=resetView
+  const zoom=v=>game.wide11?game.zoom:game.T.MathUtils.clamp(v,game.level===7?.83:.66,game.level===7?1.18:1.53)
   function tap(e) {
     if (game.playing9 || game.walk10 || game.E13.running) return;
     game.ray.setFromCamera({
       x: 2 * e.clientX / innerWidth - 1,
       y: 1 - 2 * e.clientY / innerHeight
     }, game.cam);
+    if(game.wide11&&game.level===4){
+      const hit=game.ray.ray.intersectPlane(game.plane,game.v())
+      game.overview11()
+      if(hit)game.move(hit.x,hit.z)
+      return
+    }
     let hits = game.ray.intersectObjects([game.petObj10 || game.cat, ...game.people.filter(a => a.parent === game.world), ...game.targets.map(t => t[0])], true);
     if (hits.length) {
       let o = hits[0].object;
@@ -35,12 +52,6 @@ export function registerCoreControls(game) {
       if (game.level === 4 && game.spot14(p)) return;
       if (game.level === 0 && Math.abs(p.x + 5.37) < 1.1 && Math.abs(p.z + 4.88) < .93) return game.toDoor14();
       if (game.auto10) game.halt11();
-      if (game.level === 4 && game.wide11) {
-        game.wide11 = false;
-        game.rot = -.5;
-        game.tilt = .68;
-        game.hud10();
-      }
       if (game.level === 5 && Math.hypot(p.x - 7, p.z - 11.6) < 2) return game.walkin10();
       if (game.level === 5 && Math.hypot(p.x + 2, p.z + 3) < 2) return game.move(-2, -3, game.enter10);
       game.move(p.x, p.z);
@@ -97,7 +108,7 @@ export function registerCoreControls(game) {
       if (!game.fingers.has(e.pointerId)) return;
       game.fingers.set(e.pointerId, [e.clientX, e.clientY]);
       if (game.pinch && game.fingers.size >= 2) {
-        game.zoom = game.T.MathUtils.clamp(game.pinch[1] * game.pinch[0] / game.gap9(), .48, 2.4);
+        game.zoom = zoom(game.pinch[1]*game.pinch[0]/game.gap9());
         return;
       }
       if (!game.drag) return;
@@ -105,8 +116,12 @@ export function registerCoreControls(game) {
         dy = e.clientY - game.drag[1];
       if (Math.hypot(dx, dy) > 5 || game.drag[4]) {
         game.drag[4] = true;
-        game.rot = game.drag[2] - dx * .008;
-        game.tilt = game.T.MathUtils.clamp(game.drag[3] + dy * .006, .27, 1.42);
+        if(game.wide11||game.E13.running)return
+        const shop=game.level===7,clamp=game.T.MathUtils.clamp
+        game.manualView=true
+        const yaw=game.drag[2]-dx*.004
+        game.rot=shop?clamp(yaw,-.48,.48):yaw
+        game.tilt=clamp(game.drag[3]+dy*.003,shop?.8:.55,shop?1.21:1.36)
       }
     };
     game.canvas.onpointercancel = game.canvas.onlostpointercapture = e => {
@@ -121,7 +136,7 @@ export function registerCoreControls(game) {
       game.drag = null;
       game.pinch = null;
     };
-    game.canvas.onwheel = e => game.zoom = game.T.MathUtils.clamp(game.zoom * Math.exp(e.deltaY * .001), .52, 2.4);
+    game.canvas.onwheel = e => game.zoom = zoom(game.zoom*Math.exp(e.deltaY*.0007));
     game.pcKeys = game.$('#pcKeys');
     game.pcFull = game.$('#pcFull');
     game.$('#pcHelp').onclick = () => game.pcKeys.showModal();
@@ -150,7 +165,7 @@ export function registerCoreControls(game) {
         map = game.$('#district'),
         panel = game.$('#planner13');
       if (k === 'escape') {
-        if (!panel.hidden) panel.hidden = true;else if (map.classList.contains('large')) game.$('#resize16').click();else game.$('#bench').open = false;
+        if (!panel.hidden) panel.hidden = true;else if (game.wide11) game.overview11();else game.$('#bench').open = false;
         return;
       }
       if (e.target.matches('input,textarea,select,[contenteditable=true]')) return;
@@ -166,7 +181,8 @@ export function registerCoreControls(game) {
         return;
       }
       if (!panel.hidden) return;
-      if (k === 'm' && !map.hidden) {
+      if(k==='r'&&!e.repeat)return resetView();
+      if(k==='m'&&!game.mini10) {
         if (!e.repeat) {
           game.resetKeys();
           map.classList.remove('folded');

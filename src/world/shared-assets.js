@@ -17,6 +17,7 @@ export function registerSharedAssets(game) {
     game.pants7 = ['3e4957', 'c46242', '397886', 'b65f76', '3d465e'];
     game.heads7 = {};
     game.shops7 = {
+      mall:{name:'晴湾商场',keeper:'服务台',x:-35,c:0x448b83},
       store19: {
         name: '桃桃宠物店',
         keeper: '店长桃桃',

@@ -1,6 +1,7 @@
 export function registerCoreBounds(game) {
   // Door extension only on the street side. Furniture uses game.blocks separately.
   function insideShop(x, z) {
+    if(game.shop7==='mall')return Math.abs(x)<17.7&&z>-20.7&&z<4.1||Math.abs(x)<1.35&&z>=4.1&&z<5.35
     return (Math.abs(x) < 5.62 && z > -4.05 && z < 4.1) ||
       (Math.abs(x) < .78 && z >= 4.1 && z < 5.4);
   }
@@ -8,7 +9,7 @@ export function registerCoreBounds(game) {
     // Sidewalks, courts, house garden, public road junctions. Boundary prevents walking into lake and outside compound.
     if (x >= 4.5 && x < 7.66 && z > -21.12 && z < -16.6) return true;
     if (x >= -95 && x <= -58 && z > -92.2 && z < -85) return true;
-    if (x >= -103 && x <= -50 && z >= 27.1 && z <= 30.4 || x >= -78 && x <= -74 && z >= 17 && z <= 28) return true;
+    if (x >= -103 && x <= -21 && z >= 27.1 && z <= 30.4 || x >= -78 && x <= -74 && z >= 17 && z <= 28) return true;
     if (x <= -127 && x >= -141.45 && Math.abs(z + 36) < 1.52 || x <= -139.1 && x >= -141.44 && Math.abs(z + 36) < 9) return true;
     if (x <= -132 || x >= 4.82 || z <= -89 || z >= 20) return false;
     if (z < -38.5 && x < -1.2 || x < -48.2 && z < 18.5 || z >= 14.35 && z <= 18.3 && x <= -39 || x < -28 && z >= -30.95 && z <= -27.15 || x < -10 && x > -15.4 && z <= -34 || x < -74 && x > -78 && z > 17) return true;

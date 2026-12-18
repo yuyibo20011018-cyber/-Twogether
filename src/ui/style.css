@@ -288,3 +288,15 @@ body.summerView #district,body.summerView #fold18,body.summerView #pins,body.sum
 body.summerView #fishControls:not([hidden]){bottom:max(4%,env(safe-area-inset-bottom));width:min(248px,62vw);padding:10px 16px}
 body.summerView #fishView{top:16%;font-size:14px}
 .stepGate{transition:none}
+#straight,.mapPin{position:fixed;z-index:18;border-radius:24px;color:#204c42;background:#fff9ec;padding:10px 16px;font-size:14px;box-shadow:0 3px 14px #19372925;pointer-events:auto}
+#straight{right:22px;top:85px}
+.mapPin,.mapPin:hover{transform:translate(-50%,-50%);padding:6px 11px;background:#154d43ec;color:white}
+.mapPin.lionDot{background:#cb572e}
+#straight[hidden],.mapPin[hidden]{display:none!important}
+dialog:has(#mallMap){width:min(700px,94vw);max-height:95dvh;overflow:auto;padding:14px}
+dialog:has(#mallMap) section{width:100%;max-width:none;padding:8px}
+#mallMap{width:100%;height:min(58dvh,420px);min-height:205px;position:relative;background:#eee7d3;border:5px solid #d3e4cc;border-radius:20px}
+#mallMap button,#mallMap span{display:grid;place-items:center;position:absolute;transform:translate(-50%,-50%);font-size:clamp(11px,2.6vw,16px);border-radius:12px;color:white;padding:0;margin:0;min-width:0;min-height:0}
+#mallMap button:hover{filter:brightness(1.13)}
+#mallMap span:last-child{color:#fa633f;text-shadow:0 0 2px white;pointer-events:none}
+@media(max-width:940px){#straight{top:104px;right:9px}.mapPin{font-size:11px;padding:4px 6px}}

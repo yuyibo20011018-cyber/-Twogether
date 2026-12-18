@@ -47,8 +47,8 @@ export function registerStorefront(game) {
     game.labels7 = game.hideLabels;
     game.go(7, 0, 3.6);
     game.cat.rotation.y = Math.PI;
-    game.rot = .3;
-    game.tilt = .8;
+    game.rot = 0;
+    game.tilt = .92;game.focus.set(0,.55,1.66);
     game.zoom = 1;
     game.hideLabels = false;
     game.$('#where').dataset.t = '';
@@ -66,8 +66,8 @@ export function registerStorefront(game) {
     game.hideLabels = game.labels7;
     game.go(4, s.x, 28.9);
     game.cat.rotation.y = Math.PI;
-    game.rot = -.3;
-    game.tilt = .6;
+    game.rot = Math.PI;
+    game.tilt = .82;
     game.zoom = 1.1;
     then?.();
   }
@@ -169,6 +169,7 @@ export function registerStorefront(game) {
     });
   }
   function shopRoom7() {
+    if(game.shop7==='mall')return game.buildMall()
     let s = game.shops7[game.shop7] || game.shops7.store19,
       c = s.c,
       th = s.theme,
@@ -636,7 +637,7 @@ export function registerStorefront(game) {
         n.rotation.y = ry + .25 * Math.sin(game.clock * .6);
       });
     }
-    game.mark('出门 · 回到街上', 0, 1.4, 4.3, () => game.move(0, 5.2), 9);
+
     // cutaway: hide walls that stand between the camera and the room
     game.motions.push(() => {
       for (let [g, test] of walls) g.visible = !test();

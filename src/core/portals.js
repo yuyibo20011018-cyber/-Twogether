@@ -20,7 +20,7 @@ export function registerPortals(game) {
     else if(place==='gate')game.go(0,9.92,14.18)
     else if(place==='town')game.go(4,-22,16.25)
     else if(place==='lake')game.go(4,3,-9)
-    else if(place==='street')game.go(4,-76,27.6)
+    else if(place==='street'){game.go(4,-76,27.6);game.resetView()}
     else game.go(+place)
   }
   function choose(){
@@ -53,6 +53,9 @@ export function registerPortals(game) {
     })
     locked=doors.find(d=>distance(d)<1.02)
     game.$('#destinations').onclick=choose
+    game.$('#straight').onclick=game.resetView
+    game.hud10()
+    game.setupPan()
   }
   function crossing(){
     if(level!==game.level||game.E13.running||game.auto10||game.playing9||game.walk10||game.stepNo||game.dialog.open||game.done)return
@@ -70,12 +73,14 @@ export function registerPortals(game) {
   function draw(){
     const hide=game.E13.running||game.playing9||game.mini10||game.walk10||game.$('#district').classList.contains('large')
     game.$('#destinations').hidden=!!hide
+    game.$('#straight').hidden=!!(hide||game.wide11||level===7&&game.shop7!=='mall'||level===5||level===6)
     game.cam.updateMatrixWorld()
+    game.drawPan()
     for(const d of doors){
       const v=game.v(d.x,.12,d.z).project(game.cam)
       const x=(v.x+1)*innerWidth*.5,y=(1-v.y)*innerHeight*.5
       d.button.hidden=!!(hide||game.wide11||distance(d)>10||x<38||x>innerWidth-38||y<64||y>innerHeight-20)
-      if(!d.button.hidden)d.button.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px) translate(-50%,-165%)'
+      if(!d.button.hidden)d.button.style.transform='translate('+Math.round(x)+'px,'+Math.round(level===7?Math.min(y,innerHeight-92):y)+'px) translate(-50%,-165%)'
     }
   }
   Object.assign(game,{jumpTo:jump,setupDoors:setup,crossDoor:crossing,drawDoors:draw})

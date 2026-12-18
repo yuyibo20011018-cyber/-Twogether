@@ -61,16 +61,12 @@ export function registerUiMinimap(game) {
       }[id], '#214337', 3.16);
     }
     for (let [a, b, label] of [[-85, -90, '宠物医院'], [-66, -90, '美容院'], [-100, 33, '宠物店'], [-53, 33, '鱼铺'], [-101, 5, '霖霖家'], [6, -18, '摩天轮'], [-55, -25, '秋千']]) bg += txt(a, b, label, '#863f21', 3.06);
+    bg+=rect(-35,35,26,10,'#568880',2)+txt(-35,36,'晴湾商场','#214337',3.6)
     bg += '<g id="star20" style="display:none"><circle r="4.1" fill="#663d6c" stroke="white" stroke-width=".55"/><path fill="#ffd767" d="M0 -3.7 L1 -1.2 L3.6 -1.1 L1.52 .64 L2.23 3.1 L0 1.74 L-2.23 3.1 L-1.52 .64 L-3.6 -1.1 L-1 -1.2Z"/></g>';
     bg += '<g id="lin17"><circle r="2.8" fill="#834bb5" stroke="white" stroke-width=".8"/>' + txt(0, -4, '霖霖', '#613591') + '</g>';
     map.innerHTML = bg + '<polyline id="walk16" fill="none" stroke="#aa532c" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="2 2"/><g id="marker16"><circle r="5.4" fill="#f2763d" opacity=".25"/><path d="M0 5.6 L-2.6 1.2 L2.6 1.2Z" fill="#e75b2c" stroke="white" stroke-width=".7" stroke-linejoin="round"/><circle r="2.65" fill="#e75b2c" stroke="white" stroke-width="1"/></g>';
-    grow.onclick = () => {
-      let big = area.classList.toggle('large');
-      grow.innerHTML = big ? game.ICON7.minus : game.ICON7.plus;
-      grow.title = grow.ariaLabel = big ? '缩小地图' : '放大地图';
-      game.lastMap16 = -1;
-      game.drawMap16();
-    };
+    grow.title=grow.ariaLabel='打开全景'
+    grow.onclick=()=>game.overview11()
     home.onclick = () => {
       if (game.E13.running || game.playing9) return game.speak('活动进行中，结束后可自由走动');
       area.classList.remove('large');
@@ -94,6 +90,7 @@ export function registerUiMinimap(game) {
       if (game.m20.guest != null && Math.hypot(x - game.places20[game.m20.guest][0], z - game.places20[game.m20.guest][1]) < 4.2) return game.guest20();
       if (z < -86 && x > -96 && x < -58) return game.care19();
       if (Math.hypot(x + 101, z - 7) < 5) return game.villaMenu19();
+      if(z>26&&x>-48&&x<-22)return game.goShop7('mall')
       if (z > 26 && x < -94 && x > -106) return game.goShop7('store19');
       if (z > 26 && x > -58 && x < -48) return game.goShop7('sell19');
       if (Math.hypot(x + 55, z + 25) < 3.9) return game.quick13('swing19');
@@ -117,7 +114,7 @@ export function registerUiMinimap(game) {
   }
   function drawMap16() {
     let area = game.$('#district');
-    area.hidden = game.mini10 || game.level >= 5 || !!game.E13.props?.room;
+    area.hidden = game.wide11 || game.mini10 || game.level >= 5 || !!game.E13.props?.room;
     if (area.hidden || game.clock - game.lastMap16 < .09) return;
     game.lastMap16 = game.clock;
     let x = game.cat.position.x,
@@ -137,7 +134,7 @@ export function registerUiMinimap(game) {
     game.$('#marker16').setAttribute('transform', 'translate(' + x + ' ' + z + ') rotate(' + (game.level === 4 || game.level === 0 ? -game.cat.rotation.y * 57.3 : 180) + ')');
     // The small disc is a moving window centred on Lion; the enlarged map shows the whole compound.
     let R = 26,
-      vb = area.classList.contains('large') ? '-155 -94 170 136' : x - R + ' ' + (z - R) + ' ' + 2 * R + ' ' + 2 * R;
+      vb = x - R + ' ' + (z - R) + ' ' + 2 * R + ' ' + 2 * R;
     let map = game.$("#localMap");
     if (map.getAttribute("viewBox") !== vb) map.setAttribute("viewBox", vb);
     game.$('#walk16').setAttribute('points', game.level === 4 && game.moving.length ? [[x, z], ...game.moving.filter((p, i) => i % 5 === 0), game.moving.at(-1)].map(a => a.join(',')).join(' ') : '');

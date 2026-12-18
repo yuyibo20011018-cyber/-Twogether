@@ -231,7 +231,7 @@ export function registerWorldCommunity(game) {
     game.residents14();
     game.life17();
     game.build19();
-    game.doors7();
+    game.mallFront();game.doors7();
     game.avenues20();
     game.visitorBuild20();
     game.city7();

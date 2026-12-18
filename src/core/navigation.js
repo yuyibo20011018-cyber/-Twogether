@@ -65,7 +65,7 @@ export function registerCoreNavigation(game) {
     game.tilt = l === 4 ? .48 : l === 1 && !parking ? .84 : l === 3 ? 1.032 : .93;
     game.zoom = 1;
     game.focus.set(x, .71, z);
-    game.locate();
+    game.manualView=false;game.storeView=false;game.locate();
     game.setupDoors();
   }
   function visit(i) {
@@ -109,11 +109,7 @@ export function registerCoreNavigation(game) {
   }
   function move(x, z, fn) {
     if (game.level === 4 && game.wide11) {
-      game.wide11 = false;
-      game.rot = -.5;
-      game.tilt = .7;
-      game.zoom = 1.22;
-      game.hud10();
+      game.overview11();
     }
     wake();
     let a = game.cat.position.x,
