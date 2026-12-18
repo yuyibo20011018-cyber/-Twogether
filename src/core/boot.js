@@ -56,13 +56,14 @@ export function registerCoreBoot(game) {
       game.btn('#family', game.names[i] + '<small>' + game.jobs[i] + '</small>', () => game.visit(i));
     });
     game.cat.scale.setScalar(game.size);
+    game.pairStart();
     game.animateFamily();
     game.stats();
     game.$('#pet').onclick = game.settings;
     game.$('#bag').innerHTML = game.icon('bag') + '背包';
     game.$('#bag').onclick = game.bag;
     game.$('#weather').onclick = game.timeMenu;
-    for (let i of [3, 2, 1, 0, 4]) game.btn('#floors', i === 4 ? '湖畔' : i ? i + 'F' : '庭院', () => i === 0 ? game.go(0, 10.11, -5.69) : game.go(i));
+    for (let i of [3, 2, 1, 0, 4]) game.btn('#floors', i === 4 ? '湖畔' : i ? i + 'F' : '庭院', () => { if (game.E13.running) return game.speak("请先停止当前活动再换楼层"); if(game.level===7){game.shop7=null;game.keeper7=null;game.arm7=false} i === 0 ? game.go(0, 10.11, -5.69) : game.go(i) });
     let audio = game.btn('#tools', game.icon(game.data.sound ? 'sound' : 'mute'), () => {
       game.data.sound = !game.data.sound;
       audio.innerHTML = game.icon(game.data.sound ? 'sound' : 'mute');
@@ -112,7 +113,7 @@ export function registerCoreBoot(game) {
     game.bind13();
     game.run.disabled = false;
     game.$('#load').remove();
-    game.speak(game.purse.check.Lion && Date.now() - game.purse.check.Lion >= 604800000 ? 'Lion 该去北区复查啦' : game.purse.check['来喜'] && Date.now() - game.purse.check['来喜'] >= 604800000 ? '来喜该去北区复查啦' : '欢迎回家，点「去小区」出门散步', 5);
+    game.speak(game.purse.check.Lion && Date.now() - game.purse.check.Lion >= 604800000 ? 'Lion 该去北区复查啦' : game.purse.check['来喜'] && Date.now() - game.purse.check['来喜'] >= 604800000 ? '来喜该去北区复查啦' : '点「小镇」试试摩天轮、手动钓鱼和街坊小铺', 5);
     requestAnimationFrame(game.tick);
     setInterval(() => {
       if (document.hidden || game.dialog.open || game.playing9 || game.level >= 5) return;

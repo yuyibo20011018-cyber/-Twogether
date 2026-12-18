@@ -9,7 +9,7 @@ export function registerActivitiesClinic(game) {
       I = 0xfffaf0;
     let staff = game.actor20(p, bath ? 3 : 1, -1.47, -.64, c),
       pet = game.actor20(p, doggy ? -2 : -1, 0, 0);
-    pet.getObjectByName('outfit19')?.removeFromParent();
+    game.strip19(pet);
     let arm = staff.getObjectByName('Right' + (bath ? 3 : 1)),
       face = pet.getObjectByName(doggy ? 'Puppy' : 'KittyHead');
     if (doggy) {

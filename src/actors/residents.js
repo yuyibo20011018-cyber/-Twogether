@@ -33,8 +33,8 @@ export function registerActorsResidents(game) {
     x,
     z
   }) {
-    if (z > 28.8 && z < 36) for (let [id] of game.shops17) if (Math.abs(x - game.errands17[id][3]) < 4.4) {
-      game.invite17(id);
+    if (z > 28.8 && z < 36) for (let [id, s] of Object.entries(game.shops7)) if (Math.abs(x - s.x) < 4.4) {
+      game.goShop7(id);
       return true;
     }
     if (x < -141.45 && Math.abs(z + 36) < 10) {
@@ -52,7 +52,7 @@ export function registerActorsResidents(game) {
       return true;
     }
     if (near(-25.8, 5.1, 9.75, 5.8) || near(-22, 12, 1.4, 2.2)) {
-      through15(false, false);
+      game.through15(false, false);
       return true;
     }
     return false;

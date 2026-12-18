@@ -3,10 +3,10 @@ export function registerWorldShops(game) {
     const x = 20,
       z = -26;
     game.box(0x648975, x, -.52, z, 18, 1.04, 8, .35);
-    for (let k of [-1, 1]) for (let j of [-1, 1]) game.twig(game.v(x + 6 * k, 0, z + j * 2), game.v(x, 13, z), .54, 0xf9e5bd);
+    for (let k of [-1, 1]) for (let j of [-1, 1]) game.twig(game.v(x + 6 * k, 0, z + j * 2), game.v(x, 14, z), .54, 0xf9e5bd);
     let pivot = game.makeObj13(() => {}),
       cabins = [];
-    pivot.position.set(x, 13, z);
+    pivot.position.set(x, 14, z);
     game.makeObj13(() => {
       for (let rad of [10.6, 11.3]) game.hoop(0xfce4b6, 0, 0, 0, rad, .16).rotation.x = 0;
       for (let i = 0; i < 16; i++) {
@@ -17,10 +17,14 @@ export function registerWorldShops(game) {
         game.twig(game.v(0, 0, 0), game.v(u, b, 0), .094, 0xffeee1);
         game.egg(0xffdc8c, u, b, .14, .42, .42, .42);
         let g = game.makeObj13(() => {
-          game.cyl(c, 0, -1.6, 0, 1.87, .74);
-          game.cyl(0xa2d1db, 0, -.95, 0, 1.67, .77);
-          game.cyl(c, 0, -.52, 0, 1.95, .2);
-          game.cyl(game.white, 0, -.24, 0, .16, .5);
+          game.cyl(c, 0, -2.13, 0, 2.16, .26);
+          game.cyl(c, 0, -.36, 0, 2.2, .18);
+          game.cyl(game.white, 0, -.15, 0, .12, .3);
+          for (const side of [-1,1]) {
+            game.cyl(game.white, side*.89, -1.23, 0, .07, 1.65);
+            game.box(c,side*.88,-1.76,0,.1,.46,.95);
+          }
+          game.box(c,0,-1.56,-.72,1.36,.86,.12);
         }, pivot);
         g.position.set(u, b, 0);
         game.batch(g);
@@ -29,10 +33,7 @@ export function registerWorldShops(game) {
       game.egg(0xf68f54, 0, 0, 0, 3, 3, 1.8);
     }, pivot);
     game.batch(pivot);
-    game.motions.push(() => {
-      pivot.rotation.z = game.clock * .075;
-      for (let g of cabins) g.rotation.z = -pivot.rotation.z;
-    });
+    game.wheelMotion(pivot, cabins);
     for (let j = 0; j < 8; j++) {
       let Z = -35 + j * 7;
       if (Math.abs(Z + 9) < 3 || Math.abs(Z - 10) < 2) continue;
@@ -61,7 +62,7 @@ export function registerWorldShops(game) {
   }
   function build19() {
     game.world19 = {};
-    wheel19();
+    game.wheel19();
     let P = game.world19;
     // Villa with a removable roof and a ground-floor living room.
     let x = -101,
@@ -97,6 +98,7 @@ export function registerWorldShops(game) {
       game.box(0xdfab64, 0, 1.1, -1.23, 1.06, .47, .86, .06);
     });
     game.batch(scoot);
+    game.block(-94.2, 13.05, 3.3, .95);
     let swing = P.swing = game.makeObj13(() => {
       for (let k of [-1, 1]) game.cyl(0x966039, k * .73, -1.4, 0, .06, 2.8);
       game.box(0xee9360, 0, -2.8, 0, 1.72, .17, 1.32, .06);
@@ -127,19 +129,21 @@ export function registerWorldShops(game) {
         game.box(c, a, 7.34, Z + 2.88, 3.37, .91, .16);
         game.box(c, a, 7.34, Z + 2.88, .91, 3.37, .16);
       } else for (let j = -3; j <= 3; j++) game.box(j % 2 ? c : game.cream, a + j, 2.79, b - k * 1.57, 1, .16, 1.48);
-      game.label17(title, a, 3.49, b - 1.5 * k, 6);
-      let o = P[id] = game.resident15(i, .92, {
-        ef9266: 0xe2faf8,
-        '648ca7': c,
-        e78795: c
-      });
-      o.position.set(a - .72, .09, b - 1.17 * k);
-      o.rotation.y = north ? .55 : 2.63;
-      game.motions.push(() => {
-        o.visible = game.wide11 || o.position.distanceToSquared(game.cat.position) < 600;
-      });
-      let fn = id === 'vet19' || id === 'bath19' ? game.care19 : () => game.quick13(id);
-      game.targets.push([o, a, b, fn]);
+      game.label17(title + (game.shops7[id] ? ' · 进店' : ''), a, 3.49, b - 1.5 * k, 6);
+      if (north) {
+        let o = P[id] = game.resident15(i, .92, {
+          ef9266: 0xe2faf8,
+          '648ca7': c,
+          e78795: c
+        });
+        o.position.set(a - .72, .09, b - 1.17 * k);
+        o.rotation.y = north ? .55 : 2.63;
+        game.motions.push(() => {
+          o.visible = game.wide11 || o.position.distanceToSquared(game.cat.position) < 600;
+        });
+        let fn = id === 'vet19' || id === 'bath19' ? game.care19 : () => game.quick13(id);
+        game.targets.push([o, a, b, fn]);
+      } else P[id] = null;
       if (north) {
         game.box(0x466e76, a, 1.36, b - 2.06, 2.42, 2.67, .19);
         game.box(0x9ed5d6, a, 1.58, b - 1.95, 2.1, 2.12, .06);
@@ -147,18 +151,26 @@ export function registerWorldShops(game) {
         game.box(c, a, 2.86, b - 1.68, 3.5, .24, 1.58);
         game.box(c, a, .093, b - .94, 2.2, .04, 1.16);
       }
-      if (!north) {
-        game.box(game.wood, a + 1, .52, b + 1.26, 2.7, .95, .81);
-        for (let j = 0; j < 5; j++) {
-          let A = a + j * .51;
+      if (!north) for (let s of [-1, 1]) {
+        // window displays either side of the walk-in door
+        let X = a + s * 2.45;
+        game.box(0x77a6ac, X, 1.45, 30.66, 2.4, 1.9, .06);
+        game.box(game.cream, X, 1.45, 30.62, .06, 1.9, .05);
+        game.box(game.wood, X, .32, 30.38, 2.6, .64, .5, .04);
+        game.box(game.cream, X, .66, 30.38, 2.7, .06, .56);
+        game.block(X, 30.38, 2.6, .5);
+        for (let j = 0; j < 4; j++) {
+          let A = X - .9 + j * .6;
           if (id === 'store19') {
-            game.cyl(j % 2 ? 0xf49a50 : game.teal, A, 1.23, b + 1.27, .43, .44);
-            game.cyl(game.cream, A, 1.47, b + 1.27, .44, .06);
+            game.cyl(j % 2 ? 0xf49a50 : game.teal, A, .9, 30.36, .36, .4);
+            game.cyl(game.cream, A, 1.11, 30.36, .37, .05);
           } else {
-            game.egg(0x83bbbe, A, 1.12, b + 1.26, .36, .21, .76);
-            game.egg(game.dark, A + .12, 1.19, b + 1.04, .073, .08, .08);
+            game.egg(0x83bbbe, A, .82, 30.36, .3, .18, .62);
+            game.egg(game.dark, A + .1, .88, 30.17, .06, .07, .07);
           }
         }
+        game.cyl(0x6f7b72, X + s * 1.3, .35, 29.8, .5, .7);
+        for (let j = 0; j < 5; j++) game.egg(j % 2 ? 0x5f9a5a : 0x7fb36e, X + s * 1.3 + .15 * Math.sin(j * 1.3), .82 + .06 * j, 29.8 + .15 * Math.cos(j * 1.3), .36, .34, .36);
       }
     }
     for (let [i, id, c] of [[0, 'post19', 0x275e97], [1, 'food19', 0xf3b742]]) {

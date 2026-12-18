@@ -20,7 +20,7 @@ export function registerWorldDistrict(game) {
         if (j % 13 === 3 && len > 20) {
           let l = a + (dx ? 0 : 2.62),
             k = b + (dx ? 2.62 : 0);
-          if (k < 14 && k > -85 && l < -15) {
+          if (k < 14 && k > -85 && l < -15 && !(l > -106.4 && l < -95.6 && k > 3.6)) {
             tree(l, k);
             game.block(l, k, .32, .32);
           }
@@ -129,17 +129,8 @@ export function registerWorldDistrict(game) {
         }
       }
     }
-    for (let [x, z] of [[-104, -34], [-78, -16], [-119, 2.6], [-47, -55], [-33, -85], [-67, -85], [-15, -70], [-58, -65.9]]) {
-      game.box(0x35494b, x, .54, z, 1.63, .88, 3.08, .2);
-      game.box(0x829fa6, x, 1.16, z, 1.43, .71, 1.93, .14);
-      game.box(0xe6dbc7, x, 1.55, z, 1.51, .13, 1.86, .06);
-      for (let k of [-1, 1]) {
-        game.box(0xf4c674, x + .49 * k, .61, z + 1.53, .35, .18, .12);
-        for (let j of [-1, 1]) {
-          let wheel = game.cyl(0x434444, x + k * .78, .4, z + j * .98, .69, .18);
-          wheel.rotation.z = 1.57;
-        }
-      }
+    for (let [x, z] of [[-104, -34], [-78, -15.2], [-119, 2.6], [-47, -55], [-33, -85], [-67, -85], [-15, -70], [-58, -65.9]]) {
+      game.car7(Math.round(x * 7 + z * 3) & 255, x, z, (x + z) % 2 ? 0 : Math.PI);
       game.block(x, z, 1.75, 3.16);
     }
     // Children's park with twin towers, bridge, ladder and curved chute.
@@ -191,7 +182,7 @@ export function registerWorldDistrict(game) {
     district16
   });
   return function initialize() {
-    game.drum16 = new game.T.CylinderGeometry(.5, .5, 1, 10);
+    game.drum16 = new game.T.CylinderGeometry(.5,.5,1,window.lionSoft?10:24);
     game.cap16 = new game.T.CylinderGeometry(.04, .5, 1, 4);
   };
 }

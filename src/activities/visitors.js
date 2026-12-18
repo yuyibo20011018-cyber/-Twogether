@@ -144,7 +144,7 @@ export function registerActivitiesVisitors(game) {
       }, staff);
       visitor = game.actor20(p, fire ? -1 : 1, 2, 0, 0x965b43);
       if (fire) {
-        visitor.getObjectByName('outfit19')?.removeFromParent();
+        game.strip19(visitor);
         visitor.scale.setScalar(.56);
         for (let j = 0; j < 14; j++) pieces.push(obj(() => game.egg(j < 7 ? 0xff9031 : 0x727785, 0, 0, 0, .8, 1, .83)));
         stream = obj(() => game.cyl(0x86d4f3, 0, 0, 0, 4, 1));
@@ -226,7 +226,7 @@ export function registerActivitiesVisitors(game) {
       market19: ['卖菜给林阿姨', '🧺', '送到菜摊，按品种结清整篮菜款', -11, 8.2, '林阿姨'],
       food19: ['接外卖', '🍱', '到院门核对订单，接过热饭', -22, 14.6, '骑手阿乐'],
       post19: ['签收快递', '📦', '到院门签收快递，和快递员道谢', -22, 14.6, '快递员大齐'],
-      pier19: ['湖畔看摩天轮', '🎡', '走到观景台，看看湖面和远处的彩色吊舱', 3, -19, '湖畔导览员']
+      pier19: ['乘坐摩天轮', '🎡', '走过栈桥登舱，切换全景，在最高点拍照', 3, -19, '湖畔导览员']
     };
     game.pay19 = {
       shop: 15,

@@ -63,6 +63,7 @@ export function registerCoreControls(game) {
       c = new game.T.OrthographicCamera(-h, h, h, -h, .01, 20);
     c.position.set(.29, y + .6, 6);
     c.lookAt(0, y, 0);
+    game.lastViewport = null;
     game.r.setSize(108, 108);
     game.r.render(s, c);
     game.portraits[i] = game.canvas.toDataURL();

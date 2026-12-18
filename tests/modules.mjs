@@ -45,7 +45,7 @@ Object.assign(game, {
   r:{isWebGLRenderer:true,setPixelRatio:v=>ratio=v,setSize(){},render(){renders++}},
   sun:{shadow:{map:{}}},world:{},slowHD:false
 })
-for(const [width,height,dpr,limit] of [[390,844,3,1.24],[844,390,3,1.65],[1920,1080,1,1]]){
+for(const [width,height,dpr,limit] of [[390,844,3,1.24],[844,390,3,1.65],[1920,1080,1,1.6]]){
   Object.assign(global,{innerWidth:width,innerHeight:height,devicePixelRatio:dpr})
   game.resize()
   assert.equal(ratio,limit)

@@ -186,8 +186,7 @@ export function registerStateJournal(game) {
     }], ['看看地图', atlas12]]);
   }
   function stray12(name, coat, x, z, id) {
-    let g = game.cat.clone();
-    g.getObjectByName("outfit19")?.removeFromParent();
+    let g = game.strip19(game.cat.clone());
     g.traverse(o => {
       if (o.isMesh) {
         o.material = o.material.clone();
@@ -200,18 +199,18 @@ export function registerStateJournal(game) {
     g.visible = true;
     g.rotation.set(0, id * 1.8, 0);
     let meet = () => {
-      let s = social12(),
+      let s = game.social12(),
         known = s.cats.includes(name);
       game.show(name, known ? game.pick12(['它已经记得你了，在你脚边转了一圈。', '它闭上眼睛，静静晒太阳。', '它从树后走出来，试探着靠近 Lion。']) : '一只流浪猫停在草丛边，远远看着 Lion。', [['安静地打招呼', () => {
         if (!s.cats.includes(name)) s.cats.push(name);
-        memory12(name, '在小区花园遇见它。');
+        game.memory12(name, '在小区花园遇见它。');
         game.effect('猫咪慢慢眨了眨眼。', 'mood', 6);
       }], ['保持距离，观察它', () => {
-        memory12(name, '远远看了一会儿。');
+        game.memory12(name, '远远看了一会儿。');
         game.speak('它在这里安心休息。');
       }], ['留一份猫粮', () => {
         if (!s.cats.includes(name)) s.cats.push(name);
-        memory12(name, '放下一份猫粮。');
+        game.memory12(name, '放下一份猫粮。');
         game.effect('它闻了闻，慢慢靠近。', 'mood', 8);
       }]]);
     };

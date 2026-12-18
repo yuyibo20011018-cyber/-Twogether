@@ -11,77 +11,16 @@ export function registerWorldBedrooms(game) {
     game.box(game.cream, (x + x2) / 2, .16, (z + z2) / 2, Math.abs(x2 - x) + .095, .192, Math.abs(z2 - z) + .095);
   }
   function curvedStair() {
-    const cx = 1.75,
-      cz = 6.42,
-      R = 2.16,
-      r = .68;
-    game.box(game.wood, cx, -.143, 3.65, 4.5, .25, 1.04);
-    game.box(0x755446, cx, -3.55, 5.35, 4.4, .22, 2.61);
-    game.cyl(0x755446, cx, -3.55, cz, 4.41, .23);
-    let height = i => -.12 - i * .169;
-    function rail(p, q) {
-      let d = q.clone().sub(p),
-        m = p.clone().lerp(q, .5);
-      let o = game.cyl(0x955a32, m.x, m.y, m.z, .106, d.length() + .033);
-      o.quaternion.setFromUnitVectors(game.v(0, 1, 0), d.normalize());
-    }
-    let last = [];
-    function side(x, z, h, id) {
-      let p = game.v(x, h + .89, z);
-      game.cyl(0xb47940, x, h + .45, z, .063, .89);
-      if (last[id]) rail(last[id], p);
-      last[id] = p;
-    }
-    game.item('弧形楼梯', .46, 1.34, 4.94, game.stairs, () => {
-      for (let i = 0; i < 22; i++) {
-        let h = height(i);
-        if (i < 5 || i >= 17) {
-          let left = i < 5,
-            s = left ? -1 : 1,
-            z = 4.16 + ((left ? i : 21 - i) + .5) * .452,
-            x = cx + s * (r + R) / 2;
-          game.box(i % 2 ? 0xd99655 : 0xe0a668, x, h - .097, z, R - r, .202, .457, .022);
-          game.box(game.cream, x, h, z - s * .19, R - r, .026, .042);
-          side(cx + s * r, z, h, 0);
-          side(cx + s * (R - .04), z, h, 1);
-        } else {
-          let a = Math.PI - (i - 5) * Math.PI / 12,
-            b = a - Math.PI / 12,
-            mid = (a + b) * .5;
-          let shape = new game.T.Shape();
-          shape.moveTo(r * Math.cos(b), -r * Math.sin(b));
-          shape.lineTo(R * Math.cos(b), -R * Math.sin(b));
-          shape.absarc(0, 0, R, -b, -a, true);
-          shape.lineTo(r * Math.cos(a), -r * Math.sin(a));
-          shape.absarc(0, 0, r, -a, -b, false);
-          shape.closePath();
-          let g = game.geo['curve' + i] ??= new game.T.ExtrudeGeometry(shape, {
-            depth: .194,
-            bevelEnabled: false,
-            curveSegments: 4
-          });
-          game.mesh(g, i % 2 ? 0xd99655 : 0xe0a668, cx, h - .194, cz, 1, 1, 1).rotation.x = -Math.PI / 2;
-          game.box(game.cream, cx + 1.42 * Math.cos(a), h, cz + 1.42 * Math.sin(a), 1.47, .026, .045, 0, 0, -a);
-          side(cx + r * Math.cos(mid), cz + r * Math.sin(mid), h, 0);
-          side(cx + (R - .04) * Math.cos(mid), cz + (R - .04) * Math.sin(mid), h, 1);
-        }
-      }
-      for (let j = 0; j < 32; j++) {
-        let a = Math.PI * (j + .5) / 32,
-          x = cx + 2.213 * Math.cos(a),
-          z = cz + 2.213 * Math.sin(a);
-        game.box(0xffdda4, x, -1.535, z, .147, 3.96, .237, 0, 0, -a);
-        game.box(game.wood, x, .459, z, .176, .099, .242, 0, 0, -a);
-      }
-      for (let x of [-.446, 3.946]) {
-        game.box(0xffdda4, x, -1.457, 5.295, .14, 4.125, 2.33);
-        game.box(game.wood, x, .63, 5.295, .173, .099, 2.36);
-      }
-      for (let i = 0; i <= 9; i++) game.cyl(game.wood, 1.07 + i * .31, .43, 4.12, .058, .86);
-      game.box(game.wood, 2.466, .887, 4.12, 2.89, .104, .12, .04);
+    game.box(game.wood, 1.75, -.143, 3.955, 4.5, .25, 1.65);
+    game.box(0x755446, 1.75, -3.41, 6.33, 4.34, .22, 3.1);
+    game.item('楼梯', .46, 1.34, 5.2, game.stairs, () => {
+      game.coreStair(-.5, 4, 4.78, 7.88, -3.3);
+      for (let [x, z, w, d] of [[-.446, 6.33, .14, 3.1], [3.93, 6.33, .14, 3.1], [1.75, 7.86, 4.5, .14]]) game.box(0xffdda4, x, -1.66, z, w, 3.28, d);
+      for (let [x, z, w, d] of [[-.446, 6.33, .17, 3.12], [3.93, 6.33, .17, 3.12], [1.75, 7.86, 4.52, .17]]) game.box(game.wood, x, -.02, z, w, .06, d);
+      for (let i = 0; i <= 8; i++) game.cyl(game.wood, 1.3 + i * .32, .43, 4.75, .058, .86);
+      game.box(game.wood, 2.6, .887, 4.75, 2.7, .104, .12, .04);
     }, .45, 3.76, 6.1);
-    game.block(2.5, 4.12, 2.83, .138);
-    game.block(1.75, 6.5, 4.32, 4.51);
+    game.block(1.75, 6.33, 4.5, 3.1);
   }
   function cupboard(x, z, w, label) {
     game.item(label, x, 2.36, z, () => game.effect('打开柜门，咪闻到了晒过的衣服的味道。'), () => {
@@ -148,145 +87,140 @@ export function registerWorldBedrooms(game) {
     game.block(x - .72, Z - .21 * sign, .84, 1.21);
   }
   function eastWindow() {
-    for (let z of [3.11, 4.69, 6.27, 7.86]) game.box(game.cream, 14.94, 1.78, z, .14, 3.54, .14);
-    for (let y of [.89, 2.43, 3.5]) game.box(game.cream, 14.94, y, 5.49, .16, .14, 4.84);
-    game.box(game.wood, 14.96, .41, 5.49, .18, .82, 4.77);
-    game.box(game.pale, 14.85, .87, 5.49, .41, .13, 4.77, .06);
-    for (let j of [-1, 1]) for (let k = 0; k < 3; k++) game.box(k % 2 ? 0x669caa : 0x7bbabd, 14.78, 2.23, 5.49 + j * (2.25 - k * .15), .225, 2.66, .217, .092);
-    game.table(13.87, 5.46, 1.53, 4.63, 1.045, 0xf2b979);
+    for (let z of [-2, -1.07, -.13, .8]) game.box(game.cream, 3.94, 1.78, z, .14, 3.54, .14);
+    for (let y of [.89, 2.43, 3.5]) game.box(game.cream, 3.94, y, -.6, .16, .14, 2.86);
+    game.box(game.wood, 3.96, .41, -.6, .18, .82, 2.78);
+    game.box(game.pale, 3.85, .87, -.6, .41, .13, 2.78, .06);
+    for (let j of [-1, 1]) for (let k = 0; k < 3; k++) game.box(k % 2 ? 0x669caa : 0x7bbabd, 3.78, 2.23, -.6 + j * (1.32 - k * .15), .225, 2.66, .217, .092);
+    game.table(3.3, -.65, 1.2, 2.6, 1.045, 0xf2b979);
     let lamp;
-    game.item('小波的书桌', 13.87, 2.19, 5.45, () => game.show('小波的书桌', '电脑开着，想试试什么？', [['打开活动册', game.club], ['开关台灯', () => {
+    game.item('小波的书桌', 3.3, 2.19, -.65, () => game.show('小波的书桌', '电脑开着，想试试什么？', [['打开活动册', game.club], ['开关台灯', () => {
       lamp.visible = !lamp.visible;
       game.effect(lamp.visible ? '台灯亮了，陪小波写作业。' : '咪把台灯按灭啦。');
     }]]), () => {
-      game.box(0x364151, 14.33, 1.77, 5.32, .13, 1.163, 1.87, .051);
-      game.box(0x84c7ce, 14.25, 1.77, 5.32, .057, 1.032, 1.734);
-      game.box(game.dark, 13.62, 1.12, 5.34, .567, .09, 1.65, .032);
-      for (let k = 0; k < 8; k++) game.box(0x809699, 13.61, 1.17, 4.66 + .19 * k, .478, .014, .142);
-      for (let i = 0; i < 3; i++) game.box([game.pink, game.white, game.teal][i], 13.82, 1.114 + .111 * i, 7.092, .77, .106, .89, .036, 0, .18 * i);
-      game.cyl(game.wood, 13.69, 1.53, 3.74, .065, .959);
-      game.cyl(game.dark, 13.69, 1.13, 3.74, .417, .066);
-      game.mesh(game.cone, 0xbb7838, 13.69, 1.994, 3.74, .66, .44, .66);
-      lamp = game.mesh(game.cone, 0xffdf74, 13.69, 1.992, 3.74, .69, .46, .69);
-    }, 12.02, 6.41, 4.65);
-    game.cyl(game.dark, 12.38, .36, 4.97, .32, .69);
-    game.box(game.teal, 12.38, .735, 4.97, .92, .19, .99, .092);
-    game.box(game.teal, 11.95, 1.16, 4.97, .164, 1.016, .99, .077);
-    game.block(12.38, 4.97, .95, 1);
-    game.mark('东窗', 14.89, 3.65, 5.45, () => game.move(12.55, 6.98, () => game.effect('趴在窗边看一会儿小鸟。')), 5.4);
+      game.box(0x364151, 3.76, 1.77, -.72, .13, 1.0, 1.5, .051);
+      game.box(0x84c7ce, 3.68, 1.77, -.72, .057, .88, 1.38);
+      game.box(game.dark, 3.05, 1.12, -.7, .5, .09, 1.25, .032);
+      for (let k = 0; k < 7; k++) game.box(0x809699, 3.04, 1.17, -1.19 + .165 * k, .42, .014, .125);
+      for (let i = 0; i < 3; i++) game.box([game.pink, game.white, game.teal][i], 3.3, 1.114 + .111 * i, .22, .62, .106, .5, .036, 0, .18 * i);
+      game.cyl(game.wood, 3.15, 1.53, -1.62, .065, .959);
+      game.cyl(game.dark, 3.15, 1.13, -1.62, .417, .066);
+      game.mesh(game.cone, 0xbb7838, 3.15, 1.994, -1.62, .66, .44, .66);
+      lamp = game.mesh(game.cone, 0xffdf74, 3.15, 1.992, -1.62, .69, .46, .69);
+    }, 1.7, .3, 4.65);
+    game.cyl(game.dark, 2.3, .36, -.65, .32, .69);
+    game.box(game.teal, 2.3, .735, -.65, .92, .19, .99, .092);
+    game.box(game.teal, 1.87, 1.16, -.65, .164, 1.016, .99, .077);
+    game.block(2.3, -.65, .95, 1);
+    game.mark('东窗', 3.95, 3.65, -.65, () => game.move(1.75, .35, () => game.effect('趴在窗边看一会儿小鸟。')), 5.4);
   }
   function beds() {
     // Upper terrace wraps the north and west edges, the landing joins the horizontal hallway.
     game.boards(-9, 4, -5.5, .8);
-    game.boards(6.54, 15, -5.5, 7.88);
     game.boards(-9, 4, .8, 3.15);
-    game.boards(4, 6.54, .8, 3.15);
-    game.panel(5.27, 3.15, 2.54, .15, 1.12);
     game.boards(-9, -.5, 3.15, 7.88);
-    game.boards(-14, 4, -10, -5.5, 0xf7d99d);
-    game.boards(-14, -9, -5.5, 7.88, 0xf7d99d);
-    terraceRail(-13.95, -9.96, 3.98, -9.96);
-    terraceRail(-13.95, -9.96, -13.95, 7.83);
-    terraceRail(-13.95, 7.83, -9, 7.83);
-    terraceRail(3.98, -9.96, 3.98, -5.46);
-    for (let k = 0; k < 8; k++) game.plant(-13.34, 0, -8.96 + k * 2.268, .71, k % 2 === 0);
-    for (let k = 0; k < 6; k++) game.plant(-10.66 + 2.23 * k, 0, -9.32, .725, true);
-    for (let k = 0; k < 7; k++) game.box(0xfde5b4, -11.08, .022, -6.48 + 2.15 * k, 2.48, .047, 1.72, .021);
-    game.mark('西阳台', -10.84, .95, 1.95, () => game.move(-11.09, 1.95), 5);
-    game.item('晒太阳', -11.16, .796, 5.95, () => {
+    game.boards(-11.2, 4, -8.6, -5.5, 0xf7d99d);
+    game.boards(-11.2, -9, -5.5, 7.88, 0xf7d99d);
+    game.terraceRail(-11.15, -8.56, 3.98, -8.56);
+    game.terraceRail(-11.15, -8.56, -11.15, 7.83);
+    game.terraceRail(-11.15, 7.83, -9, 7.83);
+    game.terraceRail(3.98, -8.56, 3.98, -5.46);
+    for (let k = 0; k < 7; k++) game.plant(-10.78, 0, -7.6 + k * 2.15, .58, k % 2 === 0);
+    for (let k = 0; k < 6; k++) game.plant(-10.1 + 2.23 * k, 0, -8.05, .66, true);
+    for (let k = 0; k < 7; k++) game.box(0xfde5b4, -9.86, .022, -6.48 + 2.15 * k, 1.5, .047, 1.72, .021);
+    game.mark('西阳台', -10.1, .95, 1.95, () => game.move(-10.05, 1.95), 5);
+    game.item('晒太阳', -10.1, .796, 5.95, () => {
       game.cat.position.y = .34;
       game.nap(false);
     }, () => {
-      game.cyl(0xf2ac61, -11.16, .15, 5.95, 1.857, .26);
-      game.egg(game.cream, -11.16, .268, 5.95, 1.59, .26, 1.59);
-    }, -11.16, 5.95);
-    game.item('北阳台 · 浇花', 2.41, 1.83, -7.91, () => {
+      game.cyl(0xf2ac61, -10.1, .15, 5.95, 1.8, .26);
+      game.egg(game.cream, -10.1, .268, 5.95, 1.54, .26, 1.54);
+    }, -10.1, 5.95);
+    game.item('北阳台 · 浇花', 2.41, 1.83, -7.3, () => {
       game.effect('给盆栽浇好水了！');
       flowerTime = game.clock + 3;
     }, () => {
-      for (let j = 0; j < 3; j++) game.plant(2.91, 0, -8.89 + j * 1.22, .91, true);
-    }, 1.74, -7.49);
+      for (let j = 0; j < 3; j++) game.plant(2.91, 0, -8.1 + j * .9, .82, true);
+    }, 1.74, -6.9);
     let flowerTime = 0;
     for (let i = 0; i < 7; i++) {
-      let drop = game.egg(0x52b9df, 2.98 + .21 * Math.cos(i), 2, -7.64 + .21 * Math.sin(i), .088, .17, .088);
+      let drop = game.egg(0x52b9df, 2.98 + .21 * Math.cos(i), 2, -7.2 + .21 * Math.sin(i), .088, .17, .088);
       game.motions.push(() => {
         drop.visible = game.clock < flowerTime;
         drop.position.y = 1.95 - (game.clock * 1.77 + i * .21) % 1.2;
       });
     }
-    game.table(-6.51, -8.02, 2.01, 1.12, .81);
-    game.plant(-6.51, .81, -8.02, .49, true);
-    for (let j of [-1, 1]) game.cyl(game.teal, -6.51 + j * 1.53, .34, -8.02, .86, .67);
-    game.mark('北阳台', -5.16, .78, -6.65, () => game.move(-4.86, -6.77), 5);
+    game.table(-6.51, -7.1, 2.01, 1.12, .81);
+    game.plant(-6.51, .81, -7.1, .49, true);
+    for (let j of [-1, 1]) game.cyl(game.teal, -6.51 + j * 1.53, .34, -7.1, .86, .67);
+    game.mark('北阳台', -5.16, .78, -6.4, () => game.move(-4.1, -6.3), 5);
     // Door openings follow the new floor sketch.
     game.split(-9, -5.5, 7.88, [-1.86, 1.97, 6.28], 1.45);
-    game.panel(-2.5, .8, 13, .15, 1.16);
+    game.divide(-9, 4, .8, 1.4, 1.16);
     game.divide(-9, -.5, 3.15, -7.18, 1.14);
-    game.panel(5.27, .8, 2.54, .15, 1.11);
-    game.panel(4, -2.35, .16, 6.31, 1.62);
-    game.split(6.54, -5.5, 7.88, [1.97], 1.21);
-    game.panel(10.77, 7.88, 8.46, .15, 1.09);
-    game.panel(15, -1.195, .15, 8.61, 1.27);
+    game.panel(4, -3.75, .16, 3.5, 1.62);
+    game.panel(4, 1.975, .16, 2.35, 1.62);
+    game.panel(4, 5.515, .16, 4.73, 1.62);
     game.panel(-.5, 5.49, .14, 4.68, 1.12);
-    game.panel(-4.72, 7.89, 8.57, .15, 1.03);
+    game.panel(-2.5, 7.89, 13, .15, 1.03);
     game.panel(-5.68, -5.49, 6.6, .17, 2.72, 0xf1d6b8);
     for (let k = 0; k < 13; k++) game.box(0xcd9f7b, -8.81 + k * .51, 1.27, -5.38, .032, 2.54, .041);
-    game.box(0x996244, -4.27, 2.02, -5.28, 2.27, 1.01, .1);
-    game.box(game.cream, -4.27, 2.02, -5.22, 2.13, .9, .03);
-    game.egg(0xd57243, -3.7, 2.19, -5.17, .33, .33, .04);
-    for (let j = 0; j < 3; j++) game.egg([0x8faaa1, 0x5b8381, 0x476868][j], -4.77 + j * .48, 1.86, -5.18 + j * .02, .97, .44, .04);
+    game.box(0x996244, -5.3, 2.02, -5.28, 2.27, 1.01, .1);
+    game.box(game.cream, -5.3, 2.02, -5.22, 2.13, .9, .03);
+    game.egg(0xd57243, -4.73, 2.19, -5.17, .33, .33, .04);
+    for (let j = 0; j < 3; j++) game.egg([0x8faaa1, 0x5b8381, 0x476868][j], -5.8 + j * .48, 1.86, -5.18 + j * .02, .97, .44, .04);
     game.panel(.83, -5.5, 6.36, .15, 2.43);
-    game.panel(10.77, -5.51, 8.46, .14, 2.49);
-    game.box(0xc5754b, -1.25, .043, 1.973, 14.83, .065, 1.43, .029);
-    for (let i of [-1, 1]) game.box(game.cream, -1.25, .083, 1.973 + i * .591, 14.63, .016, .024);
-    for (let k = 0; k < 14; k++) game.box(game.cream, -8.09 + k * 1.052, .083, 1.973, .173, .016, .173, 0, 0, .786);
-    game.box(game.wood, 2.42, .52, 1.136, 2.49, 1.02, .568, .047);
-    game.box(game.pale, 2.42, 1.066, 1.136, 2.64, .111, .61, .045);
-    game.book(1.63, 1.114, 1.16, 5);
-    game.plant(3.18, 1.122, 1.152, .458);
-    game.block(2.42, 1.136, 2.51, .61);
-    curvedStair();
+    game.box(0xc5754b, -2.5, .043, 1.973, 12.8, .065, 1.43, .029);
+    for (let i of [-1, 1]) game.box(game.cream, -2.5, .083, 1.973 + i * .591, 12.6, .016, .024);
+    for (let k = 0; k < 12; k++) game.box(game.cream, -8.3 + k * 1.052, .083, 1.973, .173, .016, .173, 0, 0, .786);
+    game.box(game.wood, -4.5, .52, 1.136, 2.49, 1.02, .568, .047);
+    game.box(game.pale, -4.5, 1.066, 1.136, 2.64, .111, .61, .045);
+    game.book(-5.29, 1.114, 1.16, 5);
+    game.plant(-3.74, 1.122, 1.152, .458);
+    game.block(-4.5, 1.136, 2.51, .61);
+    game.curvedStair();
     // Parents' suite
-    game.bedAt(-4.27, -3.39, game.teal, '爸妈房 · 休息');
-    game.rug(-6.97, -1.55, 2.51, 0x77b7a9);
-    game.table(-6.29, -4.48, 1.04, 1.03, .76);
+    game.bedAt(-5.3, -3.39, game.teal, '爸妈房 · 休息');
+    game.rug(-7.55, -1.2, 2.2, 0x77b7a9);
+    game.table(-7.5, -4.48, 1.04, 1.03, .76);
     let bulb;
-    game.item('床头灯', -6.29, 1.87, -4.48, () => {
+    game.item('床头灯', -7.5, 1.87, -4.48, () => {
       bulb.visible = !bulb.visible;
       game.effect(bulb.visible ? '暖暖的灯光。' : '关好灯，晚安。');
     }, () => {
-      game.cyl(game.wood, -6.29, 1.13, -4.48, .097, .69);
-      game.mesh(game.cone, game.wood, -6.29, 1.48, -4.48, .69, .59, .69);
-      bulb = game.mesh(game.cone, 0xffdf69, -6.29, 1.48, -4.48, .71, .61, .71);
-    }, -6.28, -3.38, 3.38);
-    game.split(1.2, -5.5, .8, [-3.925, -.775], 1.54);
-    game.panel(2.6, -2.35, 2.8, .15, 1.46);
-    game.box(0xa5d6da, 2.6, .03, -3.925, 2.7, .055, 3.05);
-    for (let j = 0; j < 5; j++) game.box(game.white, 2.6, .062, -5 + j * .54, 2.7, .01, .018);
-    game.item('爸妈房 · 洗手间', 3.29, 1.59, -4.62, () => game.effect('洗干净爪子啦！'), () => {
-      game.box(game.teal, 3.36, .57, -4.62, 1, 1.12, 1.18, .06);
-      game.egg(game.white, 3.31, 1.13, -4.62, 1, .29, 1.19);
-      game.egg(0x87cbd9, 3.25, 1.24, -4.62, .71, .11, .91);
-      game.cyl(game.dark, 3.7, 1.29, -4.62, .07, .55);
-      game.box(game.white, 3.74, .72, -3.17, .27, 1.04, .81, .1);
-      game.egg(game.white, 3.25, .46, -3.17, 1.07, .77, .88);
-      game.egg(game.teal, 3.16, .78, -3.17, .65, .13, .55);
-    }, 2, -4.36, 3.7);
-    game.item('爸妈房 · 衣帽间', 3.31, 2.38, -.79, () => game.effect('新洗的衣服，闻起来香香的。'), () => {
-      for (let z of [-2.1, .55]) game.box(game.wood, 3.4, 1.07, z, .93, 2.13, .13);
-      for (let y of [.21, 2.16]) game.box(game.pale, 3.4, y, -.77, 1, .16, 2.86);
-      game.box(game.dark, 3.4, 1.86, -.77, .05, .08, 2.68);
+      game.cyl(game.wood, -7.5, 1.13, -4.48, .097, .69);
+      game.mesh(game.cone, game.wood, -7.5, 1.48, -4.48, .69, .59, .69);
+      bulb = game.mesh(game.cone, 0xffdf69, -7.5, 1.48, -4.48, .71, .61, .71);
+    }, -7.5, -3.3, 3.38);
+    game.split(-2.6, -5.5, .8, [-3.925, -.775], 1.54);
+    game.panel(-1.2, -2.35, 2.8, .15, 1.46);
+    game.panel(.2, -2.35, .15, 6.3, 1.54);
+    game.box(0xa5d6da, -1.2, .03, -3.925, 2.7, .055, 3.05);
+    for (let j = 0; j < 5; j++) game.box(game.white, -1.2, .062, -5 + j * .54, 2.7, .01, .018);
+    game.item('爸妈房 · 洗手间', -.51, 1.59, -4.62, () => game.effect('洗干净爪子啦！'), () => {
+      game.box(game.teal, -.44, .57, -4.62, 1, 1.12, 1.18, .06);
+      game.egg(game.white, -.49, 1.13, -4.62, 1, .29, 1.19);
+      game.egg(0x87cbd9, -.55, 1.24, -4.62, .71, .11, .91);
+      game.cyl(game.dark, -.1, 1.29, -4.62, .07, .55);
+      game.box(game.white, -.06, .72, -3.17, .27, 1.04, .81, .1);
+      game.egg(game.white, -.55, .46, -3.17, 1.07, .77, .88);
+      game.egg(game.teal, -.64, .78, -3.17, .65, .13, .55);
+    }, -1.8, -4.36, 3.7);
+    game.item('爸妈房 · 衣帽间', -.49, 2.38, -.79, () => game.effect('新洗的衣服，闻起来香香的。'), () => {
+      for (let z of [-2.1, .55]) game.box(game.wood, -.4, 1.07, z, .93, 2.13, .13);
+      for (let y of [.21, 2.16]) game.box(game.pale, -.4, y, -.77, 1, .16, 2.86);
+      game.box(game.dark, -.4, 1.86, -.77, .05, .08, 2.68);
       for (let j = 0; j < 8; j++) {
         let z = -1.88 + j * .31;
-        game.box(game.cream, 3.4, 1.77, z, .08, .24, .05);
-        game.box([game.pink, game.cream, game.teal, 0x557292][j % 4], 3.4, 1.13, z, .72, 1.16, .22, .074);
+        game.box(game.cream, -.4, 1.77, z, .08, .24, .05);
+        game.box([game.pink, game.cream, game.teal, 0x557292][j % 4], -.4, 1.13, z, .72, 1.16, .22, .074);
       }
-    }, 2, -.77, 3.7);
-    game.block(3.39, -2.35, 1.08, 6.21);
+    }, -1.8, -.77, 3.7);
+    game.block(-.41, -2.35, 1.08, 6.21);
     game.mark('爸妈房', -9, 2.72, -1.86, () => game.move(-7.3, -1.86), 5.7);
     // South-west room
     game.bedAt(-5.51, 5.89, game.pink, '姐姐房 · 小睡', -1);
-    bathroom(-1.94, 6.55);
+    game.bathroom(-1.94, 6.55);
     game.split(-3.29, 5.19, 7.86, [6.52], 1.16);
     game.panel(-1.91, 5.19, 2.76, .14, 1.24);
     game.table(-8.02, 4.43, 1.324, .751, .78);
@@ -298,18 +232,12 @@ export function registerWorldBedrooms(game) {
       game.egg(game.pink, -8.02, 1.193, 4.43, .357, .426, .331);
     }, -7.09, 5.21, 3.6);
     game.mark('姐姐房', -7.18, 2.68, 3.15, () => game.move(-7.17, 5.39), 5);
-    game.divide(6.54, 11.7, -.4, 10.05, 1.15);
-    game.divide(11.7, 15, -.4, 13.35, 1.15);
-    game.panel(11.7, -2.95, .15, 5.1, 1.31);
-    wardrobe(9.12, -2.95, 5.16, 5.1, '小波的衣帽间', true);
-    wash(13.35, -2.95, 3.3, 5.1, '小波的洗手间', true);
-    game.rug(9.14, -2.47, 2.13, 0xc38370);
-    game.bedAt(8.51, 5.96, 0x699cc6, '小波房间 · 小睡', -1);
-    game.table(10.39, 7.14, .83, .96, .76);
-    game.book(10.14, .76, 7.14, 4);
-    game.rug(10.73, 1.35, 3.42, 0x80b7bb);
-    game.mark('小波房间', 6.54, 2.75, 1.97, () => game.move(10.7, 2), 5.9);
-    eastWindow();
+    // 小波房间 sits in the north-east corner of the main block
+    game.bedAt(1.45, -3.55, 0x699cc6, '小波房间 · 小睡', 1);
+    game.cupboard(3.35, -4.9, 1.1, '小波的衣柜');
+    game.rug(1.05, -.65, 1.5, 0x80b7bb);
+    game.mark('小波房间', 1.4, 2.75, .8, () => game.move(1.0, -.3), 5.9);
+    game.eastWindow();
   }
   Object.assign(game, {
     terraceRail,

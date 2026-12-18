@@ -1,9 +1,9 @@
 export function registerTasksQuick(game) {
-  function quick13(id) {
+  function quick13(id, manual = false) {
     if (game.E13.running) game.stop13();
     game.E13.queue.unshift({
       id,
-      seconds: game.job13(id).seconds
+      manual, seconds: manual ? 60 : game.job13(id).seconds
     });
     game.persist13();
     game.startTasks13();

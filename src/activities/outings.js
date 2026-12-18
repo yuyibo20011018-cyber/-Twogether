@@ -51,19 +51,7 @@ export function registerActivitiesOutings(game) {
         game.cat.position.set(x, .09, z);
       };
     } else if (id === 'pier19') {
-      parts = ['沿花灯走向水边', '看看远处的摩天轮', '等帆船从莲花旁经过'];
-      game.rot = -.91;
-      game.tilt = .28;
-      game.zoom = 2;
-      fn = u => {
-        game.cat.rotation.y = 2;
-        game.cat.position.x = x + 3.4 * Math.sin(u * Math.PI);
-      };
-      p.reset = () => {
-        game.cat.position.x = x;
-        game.rot = .19;
-        game.tilt = .74;
-      };
+      return game.rideWheel(p,x,z);
     } else if (id === 'dad19') {
       let a = p.actor = game.companion14(0, -1.52, 4, Math.PI);
       a.position.y = .25;

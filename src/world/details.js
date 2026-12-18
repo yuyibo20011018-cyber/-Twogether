@@ -101,25 +101,30 @@ export function registerWorldDetails(game) {
     mark('一楼客房', -7, 2.65, -2.49, () => game.move(-8.61, -1.56), 6.6);
   }
   function outside() {
-    game.box([0xa4cb7a, 0x79b777, 0xcdae64, 0xd1e1eb][game.season], 0, game.level === 3 ? -4.16 : -.69, 0, 110, .58, 110);
+    // Upper floors stand on the storeys below: the garden sits one storey (3.3 m) lower per floor.
+    const drop = game.level === 2 ? 3.3 : game.level === 3 ? 6.6 : 0;
+    game.box([0xa4cb7a, 0x79b777, 0xcdae64, 0xd1e1eb][game.season], 0, -.69 - drop, 0, 110, .58, 110);
     if (game.level === 3) {
       for (let i = 0; i < 35; i++) {
-        let x = i < 19 ? -15.6 : -14 + (i - 19) * 1.29,
-          z = i < 19 ? -10 + i * 1.043 : -11.53;
-        game.egg([[0x78ac69, 0x99bb65, 0x56945e, 0xffb09a], [0x388458, 0x499c5e, 0x6eac4c, 0x588e6f], [0xcf6733, 0xd4a243, 0x949444, 0xbb4134], [0xf8fdff, 0x9cbab7, 0xaecbc8, 0xdbe8ef]][game.season][i % 4], x, .39, z, 2.38, 1.61, 2.25);
+        let x = i < 19 ? -13.2 : -12 + (i - 19) * 1.1,
+          z = i < 19 ? -9.6 + i * 1.02 : -10.4;
+        game.egg([[0x78ac69, 0x99bb65, 0x56945e, 0xffb09a], [0x388458, 0x499c5e, 0x6eac4c, 0x588e6f], [0xcf6733, 0xd4a243, 0x949444, 0xbb4134], [0xf8fdff, 0x9cbab7, 0xaecbc8, 0xdbe8ef]][game.season][i % 4], x, .39 - drop, z, 2.38, 1.61, 2.25);
       }
     }
+    const ox = game.level === 3 ? -3 : 0,
+      oz = game.level === 3 ? -.12 : 0;
     for (let k = 0; k < 46; k++) {
       let a = k * 2.4,
         d = 1.08 + game.rand() * .77,
-        x = (game.level <= 1 ? 2 : 0) + (game.level <= 1 ? 18 : 11) * Math.sin(a) * d,
-        z = (game.level === 1 ? 3 : 0) + (game.level === 1 ? 17 : 11) * Math.cos(a) * d,
-        h = (z > 3 ? 1 : 3.5) * game.rand() + .7;
-      if (game.level === 3 && x > -16.3 && x < 18.8 && z > -12.2 && z < 12.3) continue;
-      if (game.level <= 1 ? x > -15 && x < 20 && z > -13 && z < 20 : x > -12 && x < 11 && z > -10 && z < 12) continue;
-      game.cyl(game.wood, x, h * .38 - .5, z, .39, h);
-      for (let i = -1; i < 2; i++) game.egg([0x74ae62, 0xaed071, 0xffb6a6, 0x8cc069, 0x589965][k % 5], x + i, h - .41 - .65 * Math.abs(i), z, 2.65, 2.85, 2.51);
+        x = (game.level <= 1 ? 2 : ox) + (game.level <= 1 ? 18 : 11) * Math.sin(a) * d,
+        z = (game.level === 1 ? 3 : oz) + (game.level === 1 ? 17 : 11) * Math.cos(a) * d,
+        h = (z - oz > 3 ? 1 : 3.5) * game.rand() + .7;
+      if (game.level <= 1 ? x > -15 && x < 20 && z > -13 && z < 20 : x - ox > -12 && x - ox < 11 && z - oz > -10 && z - oz < 12) continue;
+      if (drop) h += drop * .55;
+      game.cyl(game.wood, x, h * .38 - .5 - drop, z, .39, h);
+      for (let i = -1; i < 2; i++) game.egg([0x74ae62, 0xaed071, 0xffb6a6, 0x8cc069, 0x589965][k % 5], x + i, h - .41 - .65 * Math.abs(i) - drop, z, 2.65, 2.85, 2.51);
     }
+    if (drop) game.storeys7(drop);
   }
   Object.assign(game, {
     mark,

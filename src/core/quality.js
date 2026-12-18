@@ -2,6 +2,8 @@ export function registerCoreQuality(game) {
   function resize() {
     let original = Math.min(devicePixelRatio, innerWidth < 820 ? 1.24 : 1.65);
     let ratio = Math.min(original, [.76, 1, original][game.tier], Math.sqrt([680000, 1450000, Infinity][game.tier] / (innerWidth * innerHeight)));
+    if (game.r.isWebGLRenderer && game.tier === 2 && innerWidth >= 820 && devicePixelRatio === 1)
+      ratio = Math.max(1, Math.min(1.6, Math.sqrt(5600000 / (innerWidth * innerHeight))));
     const key = [innerWidth, innerHeight, ratio, game.tier].join('/');
     if (game.lastViewport !== key || game.lastRenderer !== game.r) {
       game.r.setPixelRatio(ratio);

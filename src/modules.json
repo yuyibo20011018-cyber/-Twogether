@@ -1,5 +1,6 @@
 [
   "core/renderer",
+  "world/shared-assets",
   "state/save",
   "ui/hud",
   "activities/studio",
@@ -25,6 +26,7 @@
   "core/performance",
   "core/frame",
   "actors/lion",
+  "actors/peer",
   "core/camera",
   "core/boot",
   "state/journal",
@@ -38,6 +40,7 @@
   "actors/outfits",
   "activities/farm",
   "world/shops",
+  "activities/wheel",
   "activities/outings",
   "actors/town",
   "world/traffic",
@@ -59,5 +62,9 @@
   "world/community",
   "tasks/quick",
   "core/bounds",
-  "core/software"
+  "core/software",
+  "world/storefront",
+  "world/vehicles",
+  "ui/shop-cards",
+  "world/detail-tools"
 ]

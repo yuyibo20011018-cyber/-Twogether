@@ -7,12 +7,7 @@ export function registerWorldNeighborhood(game) {
     g.visible = true;
     g.scale.setScalar(.88 + id % 3 * .06);
     for (let k of ['RLeg', 'LLeg']) g.getObjectByName(k + id % 4).rotation.x = 0;
-    g.traverse(o => {
-      if (o.material?.color && o.isMesh) {
-        o.material = o.material.clone();
-        if (['648ca7', 'f6a455'].includes(o.material.name)) o.material.color.setHex([0x567f89, 0x88995e, 0xbf826e][id % 3]);
-      }
-    });
+    game.vary7(g, id % 4, id * 7 + name.length);
     game.world.add(g);
     let fn = () => game.encounter12(name, kind);
     game.mark(name, x, 2.5, z, () => game.move(x + .8, z + .5, fn), 7);

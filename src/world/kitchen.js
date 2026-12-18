@@ -85,7 +85,7 @@ export function registerWorldKitchen(game) {
       c.position.y = 1.89 + (game.clock + i * .4) % 1.21;
       c.position.x = 5.79 + .17 * Math.sin(game.clock * 3 + i);
     }));
-    bowl(5.81, 1.18, -4.65, game.teal, true);
+    game.bowl(5.81, 1.18, -4.65, game.teal, true);
     game.plant(5.84, 1.17, -.15, .64, true);
     let X = -3.29,
       Z = -1.73;
@@ -164,7 +164,10 @@ export function registerWorldKitchen(game) {
       lit.visible = !!game.data.cabinet;
     }, -1, 5.89);
     game.block(-1, 7.13, 2.91, 1.2);
-    game.stairAt(5.36, 6.4, 5.33, 4.47, true);
+    game.item('楼梯', 4.75, 2.4, 6.45, game.stairs, () => game.coreStair(2.5, 7, 4.9, 8, 0, 2.3), 5.21, 4.32);
+    game.block(4.75, 6.45, 4.5, 3.1);
+    game.panel(4.75, 8, 4.66, .16, 1.23);
+    game.panel(2.5, 6.45, .16, 3.1, 1.3);
     game.box(game.wood, 1.96, -.125, 9.019, 3.41, .24, 2.12);
     for (let i = 0; i < 9; i++) game.box(game.cream, .39 + i * .393, .51, 9.98, .072, 1.03, .081);
     game.box(game.wood, 1.96, 1.07, 9.98, 3.42, .132, .125);

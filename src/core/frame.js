@@ -16,16 +16,18 @@ export function registerCoreFrame(game) {
       step = Math.min(.27, dt) * (game.level === 4 ? game.clock < game.rideUntil12 ? 13 : 8 : 5);
     game.walk = false;
     if (dt && !game.E13.running && (dx || dz)) {
-      step = Math.min(step, .32);
-      game.wake();
-      let a = Math.atan2(dx, dz) + game.rot,
-        x = p.x + step * Math.sin(a),
-        z = p.z + step * Math.cos(a);
-      if (game.free(x, p.z)) p.x = x;
-      if (game.free(p.x, z)) p.z = z;
-      game.cat.rotation.y = a;
-      game.walk = true;
-    } else if (dt && game.moving.length) {
+    step = Math.min(step, .32);
+    game.wake();
+    let a = Math.atan2(dx, dz) + game.rot,
+      sx = Math.sin(a),
+      sz = Math.cos(a),
+      x = p.x + step * sx,
+      z = p.z + step * sz;
+    if (game.free(x, p.z) && game.free(x + sx * .34, p.z)) p.x = x;
+    if (game.free(p.x, z) && game.free(p.x, z + sz * .34)) p.z = z;
+    game.cat.rotation.y = a;
+    game.walk = true;
+  } else if (dt && game.moving.length) {
       while (game.moving.length > 1 && Math.hypot(game.moving[0][0] - p.x, game.moving[0][1] - p.z) < step) {
         let [a, b] = game.moving.shift();
         step -= Math.hypot(a - p.x, b - p.z);
@@ -69,6 +71,7 @@ export function registerCoreFrame(game) {
     game.familyTick(p);
     game.companions14(dt);
     game.activityTick13(dt);
+    if (game.E13.paused && game.E13.props?.id === 'pier19') game.E13.props.play(game.E13.elapsed);
     game.poseTick13();
     if (game.petObj10) {
       game.petObj10.position.copy(p);
@@ -86,6 +89,7 @@ export function registerCoreFrame(game) {
       [...game.$('#floors').children].forEach((b, i) => b.className = i === (active === 4 ? 4 : 3 - active) ? 'on' : '');
     }
     game.locate();
+    game.pairFrame(dt);
     const ratio = game.updateCamera(p, dt);
     let stage = game.E13.props;
     if (stage?.room) {
@@ -114,7 +118,7 @@ export function registerCoreFrame(game) {
     game.drawMap16();
     game.sample(time);
     game.map15();
-    if (game.level < 5 && !game.mini10 && !game.hideLabels && !game.E13.running) game.labels();
+    if ((game.level < 5 || game.level === 7) && !game.mini10 && !game.hideLabels && !game.E13.running) game.labels();
     let b = game.$('#say');
     if (b.hidden !== game.clock > game.until) b.hidden = game.clock > game.until;
     if (!b.hidden) {

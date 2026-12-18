@@ -19,9 +19,9 @@ export function registerWorldGeometry(game) {
     return o;
   }
   function box(c, x, y, z, w, h, d, a = 0, rz = 0, ry = 0) {
-    if (!a) return mesh(game.cube, c, x, y, z, w, h, d, rz, ry);
+    if (!a) return game.mesh(game.cube, c, x, y, z, w, h, d, rz, ry);
     let k = [w, h, d, a];
-    return mesh(game.geo[k] ??= new game.RoundedBoxGeometry(w, h, d, 2, a), c, x, y, z, 1, 1, 1, rz, ry);
+    return game.mesh(game.geo[k] ??= new game.RoundedBoxGeometry(w, h, d, game.HQ7 ? 3 : 2, a), c, x, y, z, 1, 1, 1, rz, ry);
   }
   function egg(c, ...q) {
     return mesh(game.orb, c, ...q);
@@ -31,7 +31,7 @@ export function registerWorldGeometry(game) {
   }
   function hoop(c, x, y, z, rad, t) {
     let k = 't' + rad + ',' + t;
-    let o = mesh(game.geo[k] ??= new game.T.TorusGeometry(rad, t, 10, 56), c, x, y, z, 1, 1, 1);
+    let o = game.mesh(game.geo[k] ??= new game.T.TorusGeometry(rad, t, game.HQ7 ? 12 : 10, game.HQ7 ? 64 : 56), c, x, y, z, 1, 1, 1);
     o.rotation.x = Math.PI / 2;
     return o;
   }
@@ -224,9 +224,9 @@ export function registerWorldGeometry(game) {
   });
   return function initialize() {
     game.cube = new game.T.BoxGeometry();
-    game.orb = new game.T.SphereGeometry(.5, 12, 8);
+    game.orb = new game.T.SphereGeometry(.5,game.HQ7?20:12,game.HQ7?13:8);
     game.tube = new game.T.CylinderGeometry(.5, .5, 1, 32);
-    game.cone = new game.T.CylinderGeometry(.33, .5, 1, 16);
+    game.cone = new game.T.CylinderGeometry(.33,.5,1,game.HQ7?32:16);
     game.neutral = new game.T.MeshStandardMaterial({
       roughness: .88
     });

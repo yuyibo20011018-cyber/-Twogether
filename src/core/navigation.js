@@ -9,6 +9,7 @@ export function registerCoreNavigation(game) {
     game.lin17 = null;
     for (let n of Object.values(game.signs17)) n.hidden = true;
     if (game.world) {
+      if(game.level===4) game.world19.wheel=null;
       game.dog.removeFromParent();
       for (let o of game.people) {
         o.userData.companion = false;
@@ -39,7 +40,7 @@ export function registerCoreNavigation(game) {
     game.lamps = [];
     game.weather();
     if (l < 4) game.outside();
-    if (l === 5) game.terrace10();else if (l === 6) game.interior10();else if (l === 4) game.community13();else if (l === 0) {
+    if (l === 5) game.terrace10();else if (l === 6) game.interior10();else if (l === 7) game.shopRoom7();else if (l === 4) game.community13();else if (l === 0) {
       game.yard();
       game.beds19();
       game.mark("出门去小区", 9.95, 1, 15.84, () => move(9.95, 15.84, () => go(4, -22, 14.6)), 12);
@@ -74,33 +75,24 @@ export function registerCoreNavigation(game) {
   }
   function route(X, Z, a = game.cat.position.x, b = game.cat.position.z) {
     if (game.level === 4) return game.route16(X, Z, a, b);
-    let q = [[Math.round(a * 4), Math.round(b * 4), null]],
-      seen = new Set(),
-      best = q[0],
-      min = 1e5;
-    for (let i = 0; i < q.length; i++) {
-      let n = q[i],
-        [x, z] = n,
-        d = Math.hypot(x / 4 - X, z / 4 - Z);
-      if (d < min) {
-        min = d;
-        best = n;
-      }
-      if (d < .18) break;
-      for (let [u, v] of [[0, 1], [1, 0], [-1, 0], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-        let k = (x + u) * 512 + z + v;
-        if (!seen.has(k) && game.free((x + u) / 4, (z + v) / 4) && (!u || !v || game.free(x / 4, (z + v) / 4) && game.free((x + u) / 4, z / 4))) {
-          seen.add(k);
-          q.push([x + u, z + v, n]);
+    // Prefer paths that keep Lion's whole body (not just its centre) clear of furniture and walls;
+    // fall back to the tight path only when the roomy one cannot get close to the target.
+    let memo = new Map(),
+      roomy = (x, z) => {
+        let k = x * 7919 + z,
+          r = memo.get(k);
+        if (r == null) {
+          r = game.free(x, z) && game.free(x + .2, z) && game.free(x - .2, z) && game.free(x, z + .2) && game.free(x, z - .2);
+          memo.set(k, r);
         }
-      }
+        return r;
+      };
+    let r = game.grid7(X, Z, a, b, roomy);
+    if (r.d > .3) {
+      let f = game.grid7(X, Z, a, b, game.free);
+      if (f.d < r.d - .2) r = f;
     }
-    let arr = [];
-    while (best[2]) {
-      arr.unshift([best[0] / 4, best[1] / 4]);
-      best = best[2];
-    }
-    return arr;
+    return r.path;
   }
   function wake() {
     if (game.returnSpot) {

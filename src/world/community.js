@@ -231,12 +231,14 @@ export function registerWorldCommunity(game) {
     game.residents14();
     game.life17();
     game.build19();
+    game.doors7();
     game.avenues20();
     game.visitorBuild20();
+    game.city7();
     game.outdoorPerson12('散步的林奶奶', 'aunt', -68, -25, 1);
     game.outdoorPerson12('晨跑的小晴', 'runner', -57, -6, 3);
     game.stray12('小麦', 0xedb77c, -61.6, -24.8, 5);
-
+  
     // Activity targets are hidden labels by default. The task director handles navigation.
     game.mark('湖边钓鱼', 3.75, .9, -9, () => game.quick13('fish'), 5);
     game.mark('网球场', -22, 1.2, -14.8, () => game.quick13('tennis'), 6);

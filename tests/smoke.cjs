@@ -71,6 +71,7 @@ Object.assign(global, {
   document: {
     createElement: el,
     body: el(),
+    head: el(),
     documentElement: el(),
     querySelector: get,
     querySelectorAll: () => [],
@@ -123,6 +124,7 @@ Object.assign(global, {
     runtime.go(i);
     step();
     assert.equal(runtime.level, i);
+    if(process.env.CAPTURE && [2,3].includes(i))fs.writeFileSync("/tmp/floor"+i+".raw",frame);
     if (i === 4) {
       const {total,active} = runtime.regionStats;
       assert(active > 0 && active < total);
@@ -150,7 +152,7 @@ Object.assign(global, {
     assert(Number.isFinite(runtime.cam.position.x));
   }
   runtime.go(4);
-  if (process.env.CHECK_SHOP_DOORS === '1') {
+  {
     const blocked = [];
     for (const x of [-99,-90,-81,-72,-63,-54]) {
       const path = runtime.route16(x,30.2,-22,14.6);
@@ -161,6 +163,7 @@ Object.assign(global, {
     }
     assert.deepEqual(blocked,[], 'Unreachable storefronts at X = '+blocked.join(', '));
   }
+  require("./scenes.cjs")(runtime,step,name=>{if(process.env.CAPTURE)fs.writeFileSync("/tmp/"+name+".raw",frame)});
   runtime.startFish13();
   assert.equal(runtime.E13.props.type, 'fish');
   runtime.E13.running = true;
@@ -184,6 +187,8 @@ Object.assign(global, {
   }
   console.log('Scene changes, fishing, tennis, save and mobile layout sizes passed');
   require("./town.cjs")(runtime);
+  Object.defineProperty(performance,"now",{value:()=>t,configurable:true});
+  require("./routes.cjs")(runtime,()=>runtime.tick(t+=160));
   process.exit(0);
 })().catch(e => {
   console.error(e.stack.slice(-900));

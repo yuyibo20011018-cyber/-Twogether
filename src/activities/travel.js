@@ -55,30 +55,42 @@ export function registerActivitiesTravel(game) {
         collect();
       }));
     }
+    if (game.level === 7) {
+      if (game.shops7[id] && game.shop7 === id) return game.act7(id);
+      return game.leave7(() => game.travel17(id));
+    }
     if (game.level !== 4) {
       if (game.level === 0) return game.move13(9.95, 15.84, () => {
         game.go(4, ...game.gate13);
-        travel17(id);
+        game.travel17(id);
       });
-      if (game.level !== 1) return game.toHome13(() => travel17(id));
+      if (game.level !== 1) return game.toHome13(() => game.travel17(id));
       return game.move13(...game.arrival13, () => {
         game.go(0, ...game.front13);
-        travel17(id);
+        game.travel17(id);
       });
     }
     let [x, z] = id === 'guest20' ? game.places20[game.m20.guest] : id === 'tale20' ? game.tales20[game.m20.item].slice(8, 10) : id === 'lin' ? [game.cast17.lin.x, game.cast17.lin.z] : info.slice(3, 5);
     game.E13.summary = id === 'lin' ? '去地图上紫色的标记找霖霖' : info[6] != null ? '穿过南门，去找' + info[5] : id === 'school' ? '从西门去幼儿园' : '去找' + info[5];
     if (id === 'guest20') game.E13.summary = '在' + game.places20[game.m20.guest][2] + '寻找阿遥';
     if (id === 'tale20') game.E13.summary = game.tales20[game.m20.item][1];
+    if (game.shops7[id]) {
+      let s = game.shops7[id];
+      game.E13.summary = '走到' + s.name + '门口，推门进去';
+      return game.move13(s.x, 30.2, () => {
+        game.enter7(id);
+        game.act7(id);
+      });
+    }
     if (id === 'school') {
-      let book = gift17(id);
+      let book = game.gift17(id);
       game.E13.props = {
         type: 'carry',
         gift: book,
         remove: [book]
       };
     }
-    game.move13(x, z, () => game.special19[id] ? game.play19(id, x, z) : start17(id, x, z));
+    game.move13(x, z, () => game.special19[id] ? game.play19(id, x, z) : game.start17(id, x, z));
   }
   function start17(id, x, z) {
     let info = game.errands17[id],
@@ -222,7 +234,7 @@ export function registerActivitiesTravel(game) {
       id,
       name,
       icon,
-      seconds: 15
+      seconds: id === "pier19" ? 36 : 15
     })), {
       id: 'dad',
       name: '陪爸爸玩',

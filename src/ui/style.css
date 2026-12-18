@@ -263,3 +263,12 @@ body:not(.mini10) #nav10 .d11:after{content:attr(aria-label);font:600 14px syste
 #pcKeys kbd{font:600 15px system-ui}
 body>canvas{cursor:grab}body>canvas:active{cursor:grabbing}
 }
+
+#wheelControls:not([hidden]){display:flex;position:fixed;z-index:100;top:26%;right:12px;gap:6px;flex-direction:column}#wheelControls button{color:white;background:#235a58;border:1px solid #ffffff66;padding:10px 14px;border-radius:20px;font-size:14px}
+
+#fishControls:not([hidden]){position:fixed;bottom:24%;left:50%;transform:translateX(-50%);z-index:98;width:min(230px, 60vw);background:#153338ed;color:white;border-radius:18px;padding:12px 16px;text-align:center;box-shadow:0 6px 25px #0002;font-size:14px}
+#castTrack{position:relative;background:#ffffff25;height:9px;border-radius:5px;margin:12px 0}
+#castTrack i{position:absolute;left:28%;width:44%;height:100%;background:#68d7ab}
+#castPin{position:absolute;height:17px;top:-4px;width:4px;background:#fff;border-radius:4px}
+#hookNow{background:#fff0bf;border:0;color:#1f4543;border-radius:19px;width:100%;padding:9px;font-weight:bold}
+#hookNow:disabled{opacity:.6}

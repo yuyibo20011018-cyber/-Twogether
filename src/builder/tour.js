@@ -50,7 +50,7 @@ export function registerBuilderTour(game) {
     hud10();
   }
   function pet11() {
-    let custom = game.level >= 5 && game.model10;
+    let custom = (game.level === 5 || game.level === 6) && game.model10;
     if (custom) return game.show(game.model10.pet, game.animals10[game.model10.animal] + ' · ' + (game.status10 || '在等你'), [['摸摸', () => {
       halt11();
       game.action = 'hop';
@@ -79,7 +79,7 @@ export function registerBuilderTour(game) {
       halt11();
       f();
     };
-    if (game.model10 && game.level >= 5) return game.show(game.model10.name, game.level === 6 ? game.floor10 + 1 + 'F' : '住宅外景', [['看外观', game.front10], ['跟随进门', () => {
+    if (game.model10 && (game.level === 5 || game.level === 6)) return game.show(game.model10.name, game.level === 6 ? game.floor10 + 1 + 'F' : '住宅外景', [['看外观', game.front10], ['跟随进门', () => {
       game.front10();
       game.walkin10();
     }], ...game.model10.plans.map((list, j) => [j + 1 + 'F', change(() => {
@@ -128,21 +128,21 @@ export function registerBuilderTour(game) {
     game.show('更多', '', options);
   }
   function hud10() {
-    document.body.classList.toggle('ex10', game.level >= 5);
+    document.body.classList.toggle('ex10', game.level === 5 || game.level === 6);
     let ui = game.$('#nav10');
     ui.replaceChildren();
     if (game.mini10) {
       game.btn('#nav10', '还原', () => game.miniMode10(0));
       game.btn('#nav10', '活动', game.panel13);
     } else {
-      dock11('小猫状态', 'paw', () => {
-        if (!game.E13.running) pet11();else game.show('Lion', game.E13.summary, [['关闭', () => {}]]);
+      game.dock11('小猫状态', 'paw', () => {
+        if (!game.E13.running) game.pet11();else game.show('Lion', game.E13.summary, [['关闭', () => {}]]);
       });
       let b = game.btn('#nav10', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>', game.panel13, 'd11 task13');
       b.title = '安排活动';
       b.setAttribute('aria-label', '安排活动');
-      dock11(game.wide11 ? '跟随宠物' : '全景', game.wide11 ? 'near' : 'wide', overview11);
-      dock11('更多', 'more', game.more13);
+      game.dock11(game.wide11 ? '跟随宠物' : '全景', game.wide11 ? 'near' : 'wide', game.overview11);
+      game.dock11('更多', 'more', game.more13);
     }
     let t = document.createElement('span');
     t.id = 'tiny10';
@@ -152,7 +152,7 @@ export function registerBuilderTour(game) {
   function prepare10() {
     game.petObj10 = null;
     game.cat.visible = true;
-    let k = game.level >= 5 && game.model10 ? game.model10.animal : game.data.skin;
+    let k = (game.level === 5 || game.level === 6) && game.model10 ? game.model10.animal : game.data.skin;
     if (k === 3) {
       game.petObj10 = game.dog.clone();
       game.petObj10.scale.setScalar(.72);
@@ -189,7 +189,7 @@ export function registerBuilderTour(game) {
         game.index10 = 0;
       }
       let list = game.model10.plans[game.floor10];
-      visit10(list[game.index10++ % list.length]);
+      game.visit10(list[game.index10++ % list.length]);
       return;
     }
     let tasks = game.plans9.items.filter(q => q.date === game.day() && !q.done);
@@ -197,7 +197,7 @@ export function registerBuilderTour(game) {
       game.run9(tasks);
       return;
     }
-    let [l, x, z, X, Z, msg2, k] = [[1, -1.53, 1, -4.83, -.77, '去饮水机喝水', 'water'], [0, 9.92, -6.59, 3.33, -7.26, '去花园赏花', 'mood'], [3, 11.23, 5.23, 12.38, 4.97, '陪小波写代码', 'mood'], [1, -1.53, 1, -4.83, .66, '去吃猫粮', 'food'], [4, 2.17, .47, 1.23, -1.03, '湖边散步', 'mood']][game.index10++ % 5];
+    let [l, x, z, X, Z, msg2, k] = [[1, -1.53, 1, -4.83, -.77, '去饮水机喝水', 'water'], [0, 9.92, -6.59, 3.33, -7.26, '去花园赏花', 'mood'], [3, 1.1, -.4, 2.3, -.65, '陪小波写代码', 'mood'], [1, -1.53, 1, -4.83, .66, '去吃猫粮', 'food'], [4, 2.17, .47, 1.23, -1.03, '湖边散步', 'mood']][game.index10++ % 5];
     if (game.level !== l) game.go(l, x, z);
     game.zoom = .75;
     game.status10 = msg2;

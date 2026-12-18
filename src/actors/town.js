@@ -72,7 +72,7 @@ export function registerActorsTown(game) {
           x,
           z
         };
-        game.targets.push([o, ...game.errands17[id].slice(3, 5), () => invite17(id)]);
+        game.targets.push([o, ...game.errands17[id].slice(3, 5), () => game.invite17(id)]);
         game.motions.push(() => {
           if (game.E13.props?.npc === g) return;
           arm.rotation.x = -.42 + .21 * Math.sin(game.clock * 2 + x);
@@ -94,36 +94,30 @@ export function registerActorsTown(game) {
       for (let j = -3; j <= 3; j++) game.box(0xede4d1, x + j * 1.13, 1.56, 30.65, .076, 2.44, .11);
       game.box(0x534d43, x, 3.97, 33, 8.78, .21, 4.78);
       game.box(c, x, 3.37, 30.61, 8.56, 1.04, .33);
-      label17(name, x, 3.39, 30.37, 5.94);
+      game.label17(name + ' · 进店', x, 3.39, 30.37, 5.94);
       for (let j = 0; j < 14; j++) game.box(j % 2 ? 0xfff3d7 : c, x - 3.91 + j * .6, 2.67, 30.1, .6, .14, 1.33);
-      game.box(0x8c603c, x, .49, 29.34, 2.65, .86, .61);
-      game.box(0xe7bf83, x, .97, 29.34, 2.8, .1, .73);
-      game.block(x, 29.34, 2.65, .7);
-      person(id, id === 'parcel' || id === 'bread' ? 0 : 1, x, 30.03, c);
+      // Shopfront: the stall moved indoors (walk-in), the street side keeps window displays.
       for (let k of [-1, 1]) {
-        let X = x + k * 2.57;
-        game.box(0x896449, X, .85, 30.03, 1.7, 1.62, .77);
-        game.block(X, 30, 1.7, .8);
-        for (let a = 0; a < 3; a++) {
-          game.box(0xe7ba86, X, .51 + a * .57, 29.95, 1.77, .084, 1.01);
-          for (let j = 0; j < 4; j++) {
-            let u = X - .6 + j * .4,
-              y = .76 + a * .57;
-            if (id === 'fruit' || id === 'bread') game.egg(id === 'fruit' ? [0xec9b34, 0xbdd36c, 0xd95238][a] : 0xe6ac5a, u, y - .03, 29.68, .38, .34, .48);else {
-              game.box(id === 'aid' ? a % 2 ? 0x99d6c3 : 0xfff6df : 0xbe8c57, u, y, 29.65, .36, .4, .38);
-              game.box(id === 'aid' ? c : 0xf1dfbb, u, y, 29.45, .13, .32, .02);
-            }
+        let X = x + k * 2.55;
+        game.box(0x8c603c, X, .32, 30.32, 2.7, .64, .5, .04);
+        game.box(0xf3e2c4, X, .66, 30.32, 2.8, .06, .56);
+        for (let j = 0; j < 5; j++) {
+          let u = X - 1.04 + j * .52;
+          if (id === 'fruit') game.egg([0xec9b34, 0xbdd36c, 0xd95238, 0xffd84a][j % 4], u, .86, 30.3, .36, .32, .4);else if (id === 'bread') game.egg([0xe6ac5a, 0xc5823d][j % 2], u, .84, 30.3, .42, .24, .3);else if (id === 'aid') {
+            game.box(j % 2 ? 0x99d6c3 : 0xfff6df, u, .9, 30.3, .34, .42, .3, .03);
+            game.box(c, u, .9, 30.14, .12, .3, .02);
+          } else {
+            game.box([0xd7a464, 0xc99556, 0xe3b77c][j % 3], u, .84 + .06 * (j % 2), 30.3, .4, .3 + .12 * (j % 2), .34, .02);
+            game.box(game.white, u, .9, 30.12, .14, .1, .01);
           }
         }
+        game.cyl(0x6f7b72, X + k * 1.1, .35, 29.7, .5, .7);
+        for (let j = 0; j < 5; j++) game.egg(j % 2 ? 0x5f9a5a : 0x7fb36e, X + k * 1.1 + .15 * Math.sin(j * 1.3), .82 + .06 * j, 29.7 + .15 * Math.cos(j * 1.3), .36, .34, .36);
+        game.block(X, 30.32, 2.7, .5);
       }
-      if (id === 'fruit') {
-        game.box(0x4c625d, x, 1.09, 29.34, .86, .14, .58);
-        game.box(0xb5edab, x, 1.11, 29.04, .41, .093, .025);
-      }
-      if (id === 'parcel') {
-        game.box(0x394450, x - .64, 1.2, 29.37, .35, .37, .18);
-        game.box(0xa1e7db, x - .64, 1.21, 29.264, .26, .24, .04);
-      }
+      game.box(0x2e3b36, x + 1.55, .55, 29.6, .6, .9, .06, 0, .0, .2);
+      game.box(0xf6f1df, x + 1.55, .7, 29.57, .4, .06, .01, 0, 0, .2);
+      game.box(0xf6f1df, x + 1.55, .52, 29.57, .32, .05, .01, 0, 0, .2);
       if (id === 'aid') {
         game.box(game.white, x + 3.48, 3.39, 30.39, .76, .21, .08);
         game.box(game.white, x + 3.48, 3.39, 30.39, .21, .76, .08);
@@ -153,7 +147,7 @@ export function registerActorsTown(game) {
       });
     }
     game.box(0xd38643, -142, 3.18, -36, .46, .96, 5.8);
-    label17('向日葵幼儿园', -141.68, 3.24, -36, 5.1);
+    game.label17('向日葵幼儿园', -141.68, 3.24, -36, 5.1);
     person('school', 1, -142.25, -36, 0xe19162, 1.57);
     for (let j = -3; j <= 3; j++) game.box(game.white, -136, .088, -36 + j * .6, 6.1, .015, .36);
     // Garden, sanitation and walking neighbors
@@ -200,13 +194,37 @@ export function registerActorsTown(game) {
     }
     for (let [n, x, z, d, vertical] of [['春', -72, -20, 19, false], ['禾', -72, -15.55, 16, false], ['枫', -120, -43.4, 36, false], ['秋', -119, -38.6, 32, false], ['雪', -106, 13.64, 28, false], ['山', -70, 18.42, 20, false], ['海', -78.44, -61, 18, true], ['橙', -73.63, -61, 19, true], ['杉', -56, -85, 22, false], ['夏', -86, 27.8, 18, false], ['冬', -105, 3.45, 25, false], ['云', -120, -66.35, 33, false]]) {
       let i = n.charCodeAt(0) % 4,
-        o = person(null, i, x, z, [0x357d8a, 0xbc745a, 0x8c97b3, 0xd3924d][i], 0, .84 + i * .034),
+        o = game.vary7(person(null, i, x, z, null, 0, .88), i, n.charCodeAt(0)),
         start = game.rand() * 2 * Math.PI;
       let target = [o, x, z, () => game.show('散步的邻居', '今天去哪里逛逛？', [['去南门取快递', () => game.quick13('parcel')], ['找霖霖', () => game.quick13('lin')], ['打招呼', () => game.effect('邻居笑着挥了挥手。', 'mood', 3)]])];
       game.targets.push(target);
+      // The stroll lane is trimmed (once everything is built) to its longest stretch clear of walls, hedges and parked cars.
+      let lo = 0,
+        span = 0,
+        clear = k => {
+          let px = x + (vertical ? 0 : k),
+            pz = z + (vertical ? k : 0);
+          return !game.blocks.some(([a, b, w, h]) => Math.abs(px - a) < w + .14 && Math.abs(pz - b) < h + .14);
+        };
       game.motions.push(() => {
-        let a = game.clock * 1.65 / d + start,
-          t = (.5 + .49 * Math.sin(a)) * d,
+        if (span === 0) {
+          span = -1;
+          let from = null;
+          for (let k = 0; k <= d + 1e-6; k += .25) {
+            if (!clear(k)) {
+              from = null;
+              continue;
+            }
+            from ??= k;
+            if (k - from > span) {
+              span = k - from;
+              lo = from;
+            }
+          }
+          span = Math.max(span, .01);
+        }
+        let a = game.clock * 1.65 / Math.max(span, 6) + start,
+          t = lo + (.5 + .49 * Math.sin(a)) * span,
           s = Math.tanh(Math.cos(a) * 7);
         o.position.set(x + (vertical ? 0 : t), .09, z + (vertical ? t : 0));
         o.rotation.y = vertical ? (1 - s) * 1.57 : s * 1.57;
@@ -221,8 +239,7 @@ export function registerActorsTown(game) {
       });
     }
     for (let [id, x, z, isDog] of [['kitten', -57, -11.27, false], ['puppy', -88, -22, true], ['cat2', -115, -40, false], ['cat3', -69, 12, false], ['dog2', -53, -48, true], ['dog3', -101, -11, true]]) {
-      let o = (isDog ? game.dog : game.cat).clone();
-      o.getObjectByName("outfit19")?.removeFromParent();
+      let o = game.strip19((isDog ? game.dog : game.cat).clone());
       game.world.add(o);
       o.rotation.set(0, 0, 0);
       o.scale.setScalar(isDog ? .62 : .48);
@@ -238,7 +255,7 @@ export function registerActorsTown(game) {
         x,
         z
       };
-      game.targets.push([o, x, z + 1.3, () => game.errands17[id] ? invite17(id) : game.effect(isDog ? '小狗摇着尾巴绕了一圈。' : '小猫朝 Lion 眨了眨眼。', 'mood', 4)]);
+      game.targets.push([o, x, z + 1.3, () => game.errands17[id] ? game.invite17(id) : game.effect(isDog ? '小狗摇着尾巴绕了一圈。' : '小猫朝 Lion 眨了眨眼。', 'mood', 4)]);
       game.motions.push(() => {
         o.visible = game.wide11 || o.position.distanceToSquared(game.cat.position) < 550;
         if (game.E13.props?.id === id) return;
@@ -290,8 +307,8 @@ export function registerActorsTown(game) {
       let sc = game.world19.scoot;
       if (sc) {
         sc.visible = true;
-        sc.position.set(-103.5, .08, 12.16);
-        sc.rotation.y = 1.12;
+        sc.position.set(-94.2, .08, 13.05);
+        sc.rotation.y = 1.57;
         if (autoRide) {
           game.motor19(-94, 16.4, game.clock % 85 / 20);
           t[1] = t2[1] = game.lin17.position.x;
@@ -331,7 +348,7 @@ export function registerActorsTown(game) {
         p = game.E13.props,
         u = p?.id === 'lin' ? p.u : 0;
       let [dx, dz] = u ? p.lane : [0, 0],
-        a = stroll17(u),
+        a = game.stroll17(u),
         d = u ? a * dx : .25 * Math.sin(game.clock);
       z += a * dz;
       let heading = Math.atan2(dx, dz) + (u > .5 ? Math.PI : 0);

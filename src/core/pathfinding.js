@@ -23,15 +23,22 @@ export function registerCorePathfinding(game) {
       let pass = new Uint8Array(W * H);
       for (let j = -369; j <= 152; j++) for (let i = -619; i <= 32; i++) pass[K(i, j)] = +game.allowed13(i / 4, j / 4);
       for (let [x, z, w, d] of game.blocks) for (let i = Math.floor((x - w) * 4) + 1; i < (x + w) * 4; i++) for (let j = Math.floor((z - d) * 4) + 1; j < (z + d) * 4; j++) pass[K(i, j)] = 0;
+      // A second grid keeps one extra cell (.25) of clearance around solid objects so Lion's head
+      // does not sink into walls, counters or tree trunks while walking past them.
+      let wide = new Uint8Array(pass);
+      for (let [x, z, w, d] of game.blocks) for (let i = Math.floor((x - w) * 4); i <= (x + w) * 4 + 1; i++) for (let j = Math.floor((z - d) * 4); j <= (z + d) * 4 + 1; j++) {
+        let k = K(i, j);
+        if (k >= 0 && k < W * H) wide[k] = 0;
+      }
       game.grid16 = {
         pass,
+        wide,
         count: game.blocks.length,
         prev: new Int32Array(W * H),
         q: new Int32Array(W * H)
       };
     }
     let {
-        pass,
         prev,
         q
       } = game.grid16,
@@ -39,6 +46,9 @@ export function registerCorePathfinding(game) {
       best = src,
       min = Infinity,
       end = 1;
+    let pass = game.grid16.wide,
+      dst = K(Math.round(X * 4), Math.round(Z * 4));
+    if (!pass[src] || !game.grid16.wide[dst] && game.grid16.pass[dst]) pass = game.grid16.pass;
     prev.fill(-1);
     q[0] = src;
     prev[src] = src;

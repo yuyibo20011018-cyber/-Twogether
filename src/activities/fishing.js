@@ -45,6 +45,19 @@ export function registerActivitiesFishing(game) {
       caught: 0,
       attempts: 0
     };
+    p.manual = !!game.E13.queue[0]?.manual;
+    if (p.manual) {
+      const panel=game.$('#fishControls'),button=game.$('#hookNow');
+      panel.hidden=false;
+      p.reset=()=>{panel.hidden=true;button.onclick=null};
+      button.onclick=()=>{
+        if (p.stage!=='bite' || game.E13.paused || p.hooked!=null || game.dialog.open) return;
+        const u=(game.clock-p.t)/(p.next-p.t);
+        p.hooked=u>=.28 && u<=.72;
+        p.next=game.clock;
+        button.disabled=true;
+      };
+    }
     let x = game.cat.position.x,
       z = game.cat.position.z;
     let rod = makeObj13(g => {
@@ -149,6 +162,12 @@ export function registerActivitiesFishing(game) {
       o.position.copy(h).sub(game.v(p.mouth, 0, 0).applyQuaternion(o.quaternion));
       if (stage === 'release') o.position.lerp(game.v(p.x - .46, .31, z), u);
     }
+    if(p.manual){
+      const bite=stage==='bite',u=bite?Math.max(0,Math.min(1,(game.clock-p.t)/Math.max(.01,p.next-p.t))):0;
+      game.$('#castPin').style.left=(100*u)+'%';
+      game.$('#hookNow').disabled=!bite||p.hooked!=null;
+      game.$('#floatNote').textContent=bite?(u<.28?'先别急…':u<=.72?'现在提竿！':'鱼要跑了！'):stage==='wait'?'看漂，进入绿色时提竿':stage==='miss'?'脱钩了，下次再试':stage==='lift'?'钓到了！':'已钓 '+p.caught+' 尾';
+    }
     if (game.clock < p.next) return;
     function next(k, d, msg) {
       p.stage = k;
@@ -156,11 +175,11 @@ export function registerActivitiesFishing(game) {
       p.next = game.clock + d * (p.fast ? .57 : 1);
       game.E13.summary = msg;
     }
-    if (stage === 'cast') next('wait', p.fast ? 1.8 : 5 + Math.random() * 14, '看漂，等鱼儿靠近');else if (stage === 'wait') {
+    if (stage === 'cast') next('wait', p.manual ? 1.4 + Math.random()*2.5 : p.fast ? 1.8 : 5 + Math.random() * 14, '看漂，等鱼儿靠近');else if (stage === 'wait') {
       p.attempts++;
-      next('bite', 1.3, '浮漂下沉，准备提竿');
+      p.hooked=null; next('bite', p.manual ? 2.1 : 1.3, '浮漂下沉，准备提竿');
     } else if (stage === 'bite') {
-      if (Math.random() < .30) {
+      if (p.manual ? !p.hooked : Math.random() < .30) {
         p.exposed = Math.random() < .66;
         p.bait.visible = !p.exposed;
         next('miss', 1.45, '脱钩了，收线看看鱼饵');

@@ -3,14 +3,40 @@ export function registerUiMinimap(game) {
     let area = game.$('#district'),
       map = game.$('#localMap'),
       bg = '';
+    // Round minimap: a disc that follows Lion (north up), with magnifier +/− and a 回家 button underneath.
+    let st = document.createElement('style');
+    st.textContent = game.MAP7_CSS;
+    document.head.append(st);
+    let disc = document.createElement('div');
+    disc.id = 'disc7';
+    map.before(disc);
+    disc.append(map);
+    let north = document.createElement('b');
+    north.id = 'north7';
+    north.textContent = '北';
+    disc.append(north);
+    disc.append(game.$('#where16'));
+    let foot = game.$('#district footer');
+    foot.innerHTML = '';
     let fold = document.createElement('button');
-    fold.textContent = '收起';
-    game.$('#district footer').append(fold);
+    fold.id = 'zoomout7';
+    fold.innerHTML = game.ICON7.minus;
+    fold.title = fold.ariaLabel = '收起地图';
+    let home = document.createElement('button');
+    home.id = 'home16';
+    home.innerHTML = game.ICON7.home + '<span>回家</span>';
+    home.title = '回庭院换拖鞋的地方';
+    let grow = document.createElement('button');
+    grow.id = 'resize16';
+    grow.innerHTML = game.ICON7.plus;
+    grow.title = grow.ariaLabel = '放大地图';
+    foot.append(fold, home, grow);
     fold.onclick = () => {
       area.classList.remove('large');
       area.classList.add('folded');
-      game.$('#resize16').textContent = '放大';
+      grow.innerHTML = game.ICON7.plus;
     };
+    game.$('#fold18').innerHTML = game.ICON7.map;
     game.$('#fold18').onclick = () => area.classList.remove('folded');
     if (innerHeight < 510) area.classList.add('folded');
     let rect = (x, z, w, d, c, r = .6) => '<rect x="' + (x - w / 2) + '" y="' + (z - d / 2) + '" width="' + w + '" height="' + d + '" fill="' + c + '" rx="' + r + '"/>';
@@ -37,42 +63,42 @@ export function registerUiMinimap(game) {
     for (let [a, b, label] of [[-85, -90, '宠物医院'], [-66, -90, '美容院'], [-100, 33, '宠物店'], [-53, 33, '鱼铺'], [-101, 5, '霖霖家'], [6, -18, '摩天轮'], [-55, -25, '秋千']]) bg += txt(a, b, label, '#863f21', 3.06);
     bg += '<g id="star20" style="display:none"><circle r="4.1" fill="#663d6c" stroke="white" stroke-width=".55"/><path fill="#ffd767" d="M0 -3.7 L1 -1.2 L3.6 -1.1 L1.52 .64 L2.23 3.1 L0 1.74 L-2.23 3.1 L-1.52 .64 L-3.6 -1.1 L-1 -1.2Z"/></g>';
     bg += '<g id="lin17"><circle r="2.8" fill="#834bb5" stroke="white" stroke-width=".8"/>' + txt(0, -4, '霖霖', '#613591') + '</g>';
-    map.innerHTML = bg + '<polyline id="walk16" fill="none" stroke="#aa532c" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="2 2"/><g id="marker16"><circle r="5" fill="#f2763d" opacity=".27"/><circle r="2.65" fill="#e75b2c" stroke="white" stroke-width="1"/></g>';
-    game.$('#resize16').onclick = () => {
-      area.classList.toggle('large');
-      game.$('#resize16').textContent = area.classList.contains('large') ? '缩小' : '放大';
+    map.innerHTML = bg + '<polyline id="walk16" fill="none" stroke="#aa532c" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="2 2"/><g id="marker16"><circle r="5.4" fill="#f2763d" opacity=".25"/><path d="M0 5.6 L-2.6 1.2 L2.6 1.2Z" fill="#e75b2c" stroke="white" stroke-width=".7" stroke-linejoin="round"/><circle r="2.65" fill="#e75b2c" stroke="white" stroke-width="1"/></g>';
+    grow.onclick = () => {
+      let big = area.classList.toggle('large');
+      grow.innerHTML = big ? game.ICON7.minus : game.ICON7.plus;
+      grow.title = grow.ariaLabel = big ? '缩小地图' : '放大地图';
+      game.lastMap16 = -1;
+      game.drawMap16();
     };
-    game.$('#home16').onclick = () => {
-      if (game.level > 0 && game.level < 4 && !game.E13.running && !game.playing9) {
-        area.classList.remove('large');
-        game.$('#resize16').textContent = '放大';
-        game.coast11();
-        return;
-      }
-      if (game.E13.running) return game.speak('活动进行中，结束后可自由走动');
+    home.onclick = () => {
+      if (game.E13.running || game.playing9) return game.speak('活动进行中，结束后可自由走动');
       area.classList.remove('large');
-      game.$('#resize16').textContent = '放大';
-      game.through15(false, false);
+      grow.innerHTML = game.ICON7.plus;
+      game.goHome7();
     };
     map.onclick = e => {
       if (game.E13.running || game.playing9) return game.speak('活动进行中，结束后可自由走动');
-      let b = map.getBoundingClientRect(),
-        x = -155 + 170 * (e.clientX - b.left) / b.width,
-        z = -94 + 136 * (e.clientY - b.top) / b.height;
+      let pt = map.createSVGPoint();
+      pt.x = e.clientX;
+      pt.y = e.clientY;
+      pt = pt.matrixTransform(map.getScreenCTM().inverse());
+      let x = pt.x,
+        z = pt.y;
       if (game.level !== 4) {
         if (game.level === 0) return game.speak('从庭院出门后可在小区走动');
         return game.speak('先出门，再点击地图散步');
       }
       area.classList.remove('large');
-      game.$('#resize16').textContent = '放大';
+      grow.innerHTML = game.ICON7.plus;
       if (game.m20.guest != null && Math.hypot(x - game.places20[game.m20.guest][0], z - game.places20[game.m20.guest][1]) < 4.2) return game.guest20();
       if (z < -86 && x > -96 && x < -58) return game.care19();
       if (Math.hypot(x + 101, z - 7) < 5) return game.villaMenu19();
-      if (z > 26 && x < -94 && x > -106) return game.quick13('store19');
-      if (z > 26 && x > -58 && x < -48) return game.quick13('sell19');
+      if (z > 26 && x < -94 && x > -106) return game.goShop7('store19');
+      if (z > 26 && x > -58 && x < -48) return game.goShop7('sell19');
       if (Math.hypot(x + 55, z + 25) < 3.9) return game.quick13('swing19');
       if (x > 0 && Math.abs(z + 18) < 4) return game.quick13('pier19');
-      if (z > 26) for (let [id] of game.shops17) if (Math.abs(x - game.errands17[id][3]) < 4.5) return game.invite17(id);
+      if (z > 26) for (let [id] of game.shops17) if (Math.abs(x - game.errands17[id][3]) < 4.5) return game.goShop7(id);
       if (x < -138 && Math.abs(z + 36) < 11) return game.invite17('school');
       if (game.lin17 && Math.hypot(game.lin17.position.x - x, game.lin17.position.z - z) < 4.3) return game.invite17('lin');
       if (x > -41 && x < -17 && z > -5 && z < 14) return game.through15(false, false);
@@ -91,10 +117,7 @@ export function registerUiMinimap(game) {
   }
   function drawMap16() {
     let area = game.$('#district');
-    const label = game.level > 0 && game.level < 4 && !game.playing9 ? '去小区' : '回庭院';
-    if (game.$('#home16').textContent !== label) game.$('#home16').textContent = label;
-    const closedHD = !!(game.mini10 || game.level >= 5 || game.E13.props?.room);
-    if (area.hidden !== closedHD) area.hidden = closedHD;
+    area.hidden = game.mini10 || game.level >= 5 || !!game.E13.props?.room;
     if (area.hidden || game.clock - game.lastMap16 < .09) return;
     game.lastMap16 = game.clock;
     let x = game.cat.position.x,
@@ -107,13 +130,16 @@ export function registerUiMinimap(game) {
       z = -6;
     }
     let g20 = game.m20.guest;
-    if (game.level >= 1 && game.level <= 3 && !game.lin17 && area._fixedHD === game.level + ':' + g20) return;
-    area._fixedHD = game.level >= 1 && game.level <= 3 && !game.lin17 ? game.level + ':' + g20 : null;
     game.$('#star20').style.display = g20 == null ? 'none' : '';
     if (g20 != null) game.$('#star20').setAttribute('transform', 'translate(' + game.places20[g20].slice(0, 2).join(' ') + ')');
     game.$('#lin17').style.display = game.lin17 ? '' : 'none';
     if (game.lin17) game.$('#lin17').setAttribute('transform', 'translate(' + game.lin17.position.x + ' ' + game.lin17.position.z + ')');
-    game.$('#marker16').setAttribute('transform', 'translate(' + x + ' ' + z + ')');
+    game.$('#marker16').setAttribute('transform', 'translate(' + x + ' ' + z + ') rotate(' + (game.level === 4 || game.level === 0 ? -game.cat.rotation.y * 57.3 : 180) + ')');
+    // The small disc is a moving window centred on Lion; the enlarged map shows the whole compound.
+    let R = 26,
+      vb = area.classList.contains('large') ? '-155 -94 170 136' : x - R + ' ' + (z - R) + ' ' + 2 * R + ' ' + 2 * R;
+    let map = game.$("#localMap");
+    if (map.getAttribute("viewBox") !== vb) map.setAttribute("viewBox", vb);
     game.$('#walk16').setAttribute('points', game.level === 4 && game.moving.length ? [[x, z], ...game.moving.filter((p, i) => i % 5 === 0), game.moving.at(-1)].map(a => a.join(',')).join(' ') : '');
     game.$('#where16').textContent = game.level === 0 ? '庭院' : game.level !== 4 ? game.level + ' 楼' : z > 20 ? '南门街' : x < -132 ? '幼儿园' : x < -106 ? '西区' : z < -41 ? '北区' : x < -49 ? z < -18 ? '儿童乐园' : '中心花园' : x > 0 ? '湖畔' : z < -6 ? '运动区' : '南区';
   }

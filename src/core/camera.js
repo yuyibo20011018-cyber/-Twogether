@@ -2,9 +2,9 @@ export function registerCoreCamera(game) {
   function updateCamera(p, dt) {
     let fishing13 = game.E13.running && game.E13.props?.type === "fish",
       ratio = innerWidth / innerHeight,
-      H = game.E13.props?.id === 'pier19' ? Math.max(33, 27 / ratio) : game.E13.props?.type === 'tennis' && !game.wide11 ? Math.max(10.6, 10 / ratio) : fishing13 ? Math.max(5.3, 5.8 / ratio) : game.level === 4 && !game.playing9 ? (game.wide11 ? Math.max(152, 183 / ratio) : Math.max(9.8, 8.5 / ratio)) * game.zoom : game.level >= 5 ? (game.look10 ? Math.max(game.mini10 ? 5 : 8, 5 / ratio) : game.level === 5 ? Math.max(game.model10 ? 34 + Math.max(0, game.model10.levels - 3) * 4 : 28, 36 / ratio) : Math.max(game.model10.d * 1.39 + 3, (game.model10.w + game.model10.d * .28 + 2) / ratio)) * game.zoom : game.zoom >= 1.7 ? Math.max((game.layouts[game.level][3] + 2) * 1.37, (game.layouts[game.level][2] + 2) * 1.22 / ratio) : Math.max([13.4, 11.9, 10.65, 14.38, 10.8][game.level], 8.2 / ratio) * game.zoom,
+      H = game.E13.props?.id === 'pier19' ? (game.E13.props.wide ? Math.max(32, 32 / ratio) : Math.max(5.4, 6.8 / ratio)) : game.E13.props?.type === 'tennis' && !game.wide11 ? Math.max(10.6, 10 / ratio) : fishing13 ? Math.max(5.3, 5.8 / ratio) : game.level === 4 && !game.playing9 ? (game.wide11 ? Math.max(152, 183 / ratio) : Math.max(9.8, 8.5 / ratio)) * game.zoom : game.level === 7 ? Math.max(10.6, 15.6 / ratio) * game.zoom : game.level >= 5 ? (game.look10 ? Math.max(game.mini10 ? 5 : 8, 5 / ratio) : game.level === 5 ? Math.max(game.model10 ? 34 + Math.max(0, game.model10.levels - 3) * 4 : 28, 36 / ratio) : Math.max(game.model10.d * 1.39 + 3, (game.model10.w + game.model10.d * .28 + 2) / ratio)) * game.zoom : game.zoom >= 1.7 ? Math.max((game.layouts[game.level][3] + 2) * 1.37, (game.layouts[game.level][2] + 2) * 1.22 / ratio) : Math.max([13.4, 11.9, 10.65, 14.38, 10.8][game.level], 8.2 / ratio) * game.zoom,
       W = ratio * H;
-    game.focus.lerp(game.E13.props?.id === 'pier19' ? game.v(14, 10, -23) : game.E13.props?.type === 'garden' && !game.wide11 ? game.v(13, .35, -2.1) : game.E13.props?.type === 'tennis' && !game.wide11 ? game.v(-22, .64, -11.5) : fishing13 ? game.v(5.06, 1.12, game.E13.props.z) : game.level === 4 && !game.playing9 ? game.wide11 ? game.v(-72, 1, -27) : game.v(p.x, .57, p.z) : game.level >= 5 ? game.look10 ? game.v(p.x, .78, p.z - .48) : game.level === 5 ? game.v(0, game.model10 ? 3 + Math.max(0, game.model10.levels - 3) * 1.6 : 1.55, -.6) : game.v(0, .35, 0) : game.playing9 ? game.people[game.playing9.actor].position.clone().add(game.v(0, innerHeight > 570 ? .86 : 1.1, 0)) : game.zoom >= 1.7 ? game.v(game.layouts[game.level][0] + game.layouts[game.level][2] / 2, 0, game.layouts[game.level][1] + game.layouts[game.level][3] / 2) : game.v(p.x, .74, p.z - .34), 1 - Math.exp(-dt * 6));
+    game.focus.lerp(game.E13.props?.id === 'pier19' ? (game.E13.props.wide ? game.v(20, 13, -26) : game.v(p.x,p.y+.6,p.z)) : game.E13.props?.type === 'garden' && !game.wide11 ? game.v(13, .35, -2.1) : game.E13.props?.type === 'tennis' && !game.wide11 ? game.v(-22, .64, -11.5) : fishing13 ? game.v(5.06, 1.12, game.E13.props.z) : game.level === 4 && !game.playing9 ? game.wide11 ? game.v(-72, 1, -27) : game.v(p.x, .57, p.z) : game.level === 7 ? game.v(p.x * .3, .85, p.z * .25 - .5) : game.level >= 5 ? game.look10 ? game.v(p.x, .78, p.z - .48) : game.level === 5 ? game.v(0, game.model10 ? 3 + Math.max(0, game.model10.levels - 3) * 1.6 : 1.55, -.6) : game.v(0, .35, 0) : game.playing9 ? game.people[game.playing9.actor].position.clone().add(game.v(0, innerHeight > 570 ? .86 : 1.1, 0)) : game.zoom >= 1.7 ? game.v(game.layouts[game.level][0] + game.layouts[game.level][2] / 2, 0, game.layouts[game.level][1] + game.layouts[game.level][3] / 2) : game.v(p.x, .74, p.z - .34), 1 - Math.exp(-dt * 6));
     Object.assign(game.cam, {
       left: -W / 2,
       right: W / 2,
@@ -16,8 +16,8 @@ export function registerCoreCamera(game) {
       if (p.z > 21) game.rot = Math.PI + .16;else if (p.x < -131) game.rot = 1.24;else if (game.rot > 3) game.rot = .15;
     }
     if (game.E13.props?.id === 'pier19') {
-      game.rot = -.83;
-      game.tilt = .28;
+      game.rot = game.E13.props.wide ? -.5 : -.22;
+      game.tilt = game.E13.props.riding ? .16 : .56;
       game.zoom = 3.3;
     }
     if (fishing13) {
@@ -27,9 +27,28 @@ export function registerCoreCamera(game) {
     game.cam.position.copy(game.focus).add(game.v(Math.sin(game.rot) * Math.cos(game.tilt), Math.sin(game.tilt), Math.cos(game.rot) * Math.cos(game.tilt)).multiplyScalar(game.level === 4 && game.wide11 ? 110 : 34));
     game.cam.far = 180;
     game.cam.lookAt(game.focus);
+    // Shadow camera follows the view and is sized to it: crisp shadows everywhere in the district,
+    // snapped to the shadow-map texel grid so edges don't shimmer while the camera moves.
+    if (game.r.isWebGLRenderer && game.sun.castShadow) {
+      let half = Math.min(95, Math.max(11, Math.max(W, H) * .68 + 5)),
+        sc = game.sun.shadow.camera,
+        texel = 2 * half / game.sun.shadow.mapSize.x;
+      if (Math.abs(sc.right - half) > .01) {
+        Object.assign(sc, {
+          left: -half,
+          right: half,
+          top: half,
+          bottom: -half,
+          far: half * 2.4 + 70
+        });
+        sc.updateProjectionMatrix();
+      }
+      game.snap7.set(Math.round(game.focus.x / texel) * texel, 0, Math.round(game.focus.z / texel) * texel);
+      game.sun.target.position.copy(game.snap7);
+      game.sun.position.copy(game.snap7).add(game.sunOff7.clone().normalize().multiplyScalar(half + 35));
+      game.sun.target.updateMatrixWorld();
+    }
     return ratio;
   }
-  Object.assign(game, {
-    updateCamera
-  });
+  game.updateCamera = updateCamera;
 }

@@ -236,6 +236,7 @@ export function registerTasksPlanner(game) {
   }
   function toHome13(cb) {
     if (game.level === 1) return cb();
+    if (game.level === 7) return game.leave7(() => game.toHome13(cb));
     if (game.level === 4) return game.through15(true, true, cb);
     if (game.level === 0) return game.through15(true, true, cb);
     // Stairs in the original house remain accessible through the existing interior.
@@ -244,30 +245,31 @@ export function registerTasksPlanner(game) {
       game.go(1, -5.69, 4.53);
       cb();
     };
-    if (game.level === 2) return move13(5.21, 4.32, down);
-    if (game.level === 3) return move13(.45, 3.76, down);
+    if (game.level === 2) return game.move13(5.21, 4.32, down);
+    if (game.level === 3) return game.move13(.45, 3.76, down);
     down();
   }
   function toOutside13(x, z, cb) {
+    if (game.level === 7) return game.leave7(() => game.toOutside13(x, z, cb));
     if (game.level === 4) {
       game.E13.summary = '沿小区道路前往' + (z === -14.8 ? '网球场' : z === 8.15 ? '菜店' : z === 14.6 ? '庭院' : '湖畔');
-      move13(x, z, cb);
+      game.move13(x, z, cb);
       return;
     }
     if (game.level === 0) {
-      let leave = () => move13(9.95, 15.84, () => {
+      let leave = () => game.move13(9.95, 15.84, () => {
         game.go(4, ...game.gate13);
-        move13(x, z, cb);
+        game.move13(x, z, cb);
       });
-      if (game.cat.position.x < 8.4 && game.cat.position.z < -4.6) return move13(9.92, -6.56, leave);
+      if (game.cat.position.x < 8.4 && game.cat.position.z < -4.6) return game.move13(9.92, -6.56, leave);
       return leave();
     }
-    if (game.level !== 1) return toHome13(() => toOutside13(x, z, cb));
+    if (game.level !== 1) return game.toHome13(() => game.toOutside13(x, z, cb));
     game.E13.summary = '从客厅推门出去';
-    move13(...game.arrival13, () => {
+    game.move13(...game.arrival13, () => {
       game.go(0, ...game.front13);
       game.E13.summary = '沿花径穿过连廊出门';
-      move13(9.92, -6.56, () => toOutside13(x, z, cb));
+      game.move13(9.92, -6.56, () => game.toOutside13(x, z, cb));
     });
   }
   function nextTask13() {

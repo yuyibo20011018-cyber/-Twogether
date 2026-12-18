@@ -7,7 +7,7 @@ export function registerWorldWeather(game) {
     game.night = game.phase === 3;
   }
   function weather() {
-    calendar();
+    game.calendar();
     let button = game.$('#weather');
     button.dataset.key = game.season + ' ' + game.phase;
     button.innerHTML = '<span>' + ['❀', '☀', '✤', '❄'][game.season] + '</span> ' + game.seasons[game.season] + '季 · ' + game.phases[game.phase] + '　' + game.blooms[game.season][game.phase] + '  ▾';
@@ -15,6 +15,7 @@ export function registerWorldWeather(game) {
     game.sun.color.setHex([0xffddba, 0xffefd6, 0xff9952, 0x9fbbff][game.phase]);
     game.sun.intensity = [1.72, 2.1, 1.53, .71][game.phase];
     game.sun.position.set([23, -14, -25, -12][game.phase], [17, 28, 12, 25][game.phase], 12);
+    game.sunOff7.copy(game.sun.position);
     let sky = game.scene.children.find(o => o.isHemisphereLight);
     sky.intensity = [1.63, 1.85, 1.21, game.level === 0 ? .63 : 1.04][game.phase];
     sky.color.setHex([0xffebef, 0xfff9f4, 0xffcca8, 0xa1bfff][game.phase]);
