@@ -26,7 +26,7 @@ module.exports=g=>{
  S=enter(2,3)
  assert(S.lit&&!S.full,'dusk state')
  run(.2);assert(!g.parkLife12.crowd.float(),'park-life daytime float stops at dusk')
- assert(S.counts.bulbs>=60&&S.counts.poles>=15&&S.counts.strings>=8,'string lights '+JSON.stringify(S.counts))
+ assert(S.counts.bulbs>=45&&S.counts.poles>=15&&S.counts.strings>=6,'string lights '+JSON.stringify(S.counts))
  assert(S.counts.ring>=10&&S.counts.uplights>=12&&S.counts.streaks>=10,'ring, uplights and lake streaks')
  assert.equal(S.counts.floats,5);assert(S.counts.dancers>=4)
  assert.equal(g.parkShow12.fireworks(),null,'no fireworks at dusk')

@@ -195,7 +195,7 @@ export function registerParkNight(game){
       const poles=[]
       const dry=(x,z,r)=>{for(let k=0;k<6;k++)if(P.onWater(x+r*Math.cos(k*tau/6),z+r*Math.sin(k*tau/6)))return false;return !P.onWater(x,z)}
       const trunk=(x,z)=>trees.some(([tx,tz,r])=>Math.hypot(x-tx,z-tz)<r*.4+.25)
-      const okPole=(x,z)=>inPoly(x,z,P.OUTLINE)&&!walkNear(x,z,.3)&&!inPlot(x,z,.3)&&!solid(x,z,.12)&&!trunk(x,z)&&dry(x,z,.45)&&!poles.some(p=>Math.hypot(p[0]-x,p[1]-z)<2.8)
+      const okPole=(x,z)=>inPoly(x,z,P.OUTLINE)&&!walkNear(x,z,.3)&&!inPlot(x,z,.3)&&!solid(x,z,.12)&&!trunk(x,z)&&dry(x,z,.45)&&!(game.parkFixtures12||[]).some(([u,q])=>Math.hypot(u-x,q-z)<.9)&&!poles.some(p=>Math.hypot(p[0]-x,p[1]-z)<2.8)
       const freeLine=(a,q)=>{for(const t of [.2,.4,.6,.8]){const x=a[0]+(q[0]-a[0])*t,z=a[1]+(q[1]-a[1])*t;if(P.onWalk(x,z)||P.onWater(x,z)||inPlot(x,z)||solid(x,z)||trunk(x,z))return false}return true}
       // posts along one kerb of each loop path (whichever side carries more of the string); the string hangs
       // above 3 m so it passes over Lion's head even on the camera side

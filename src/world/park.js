@@ -61,7 +61,7 @@ export function registerPark(game){
     {id:'icecream',kind:'shop',name:'铃铛冰淇淋',short:'冰淇淋',zone:'风铃街',queue:[1.9,-1.5],at:[2.6,-1.5],c:'#f28fb0'},
     {id:'souvenir',kind:'shop',name:'风铃纪念品店',short:'纪念品',zone:'风铃街',queue:[-1.9,-1.5],at:[-2.6,-1.5],c:'#3f8a7c'},
     {id:'restaurant',kind:'shop',name:'湖畔猫爪餐厅',short:'餐厅',zone:'月牙湖',queue:[16.4,-13.8],at:[13.2,-14],plot:[10.6,15.6,-18,-10.4],c:'#c9774f'},
-    {id:'balloons',kind:'shop',name:'气球车',short:'气球车',zone:'钟塔花园',queue:[3.6,-7.3],at:[4.6,-8.1],c:'#ff8a5c'}
+    {id:'balloons',kind:'shop',name:'气球车',short:'气球车',zone:'钟塔花园',queue:[3.5,-8.2],at:[4.6,-8.1],c:'#ff8a5c'}
   ]
   // Parade route (polyline on the walk): street, around the hub ring, up to the market and back down.
   const PARADE=[[0,-.5],[0,-7],[-5.6,-11],[-5.6,-17],[0,-20.6],[0,-28.9],[-6,-28.9],[6,-28.9],[0,-28.9],[0,-20.6],[5.6,-17],[5.6,-11],[0,-7],[0,-.5]]
@@ -156,8 +156,8 @@ export function registerPark(game){
     <g stroke-width="3">${L.SPOTS.filter(s=>s.plot&&s.kind==='ride').map(s=>{const [a,c,f,g]=s.plot;return '<rect x="'+px(a)+'" y="'+pz(f)+'" width="'+(c-a)*MAP.k+'" height="'+(g-f)*MAP.k+'" rx="28" fill="'+s.c+'" fill-opacity=".16" stroke="'+s.c+'" stroke-opacity=".5" stroke-dasharray="8 6"/>'}).join('')}</g>
     <g stroke="#fffbe9" stroke-width="3">${L.SPOTS.filter(s=>s.kind!=='ride').map(s=>'<circle cx="'+px(s.at[0])+'" cy="'+pz(s.at[1])+'" r="9" fill="'+s.c+'"/>').join('')}</g>
     <g fill="#295b50" font-size="15" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fffbe9" stroke-width="4">
-    <text x="${px(-15.5)}" y="${pz(1.9)}">游戏长廊</text><text x="${px(-31.5)}" y="${pz(-37)}">猫爪峡谷</text><text x="${px(33)}" y="${pz(-40)}">星轨林</text><text x="${px(33.5)}" y="${pz(-.6)}">风帆海湾</text>
-    <text x="${px(0)}" y="${pz(5.2)}">入口 · 风铃街</text><text x="${px(0)}" y="${pz(-26)}">夜市街</text><text x="${px(21.8)}" y="${pz(-20)}">月牙湖</text><text x="${px(-21)}" y="${pz(-28.6)}">纸鸢草坡</text><text x="${px(-10)}" y="${pz(-3.4)}">暖阳花园</text><text x="${px(14)}" y="${pz(-1.6)}">风帆观景台</text><text x="${px(0)}" y="${pz(-9.6)}">钟塔花园</text></g>
+    <text x="${px(-15.5)}" y="${pz(1.9)}">游戏长廊</text><text class="minor" x="${px(-31.5)}" y="${pz(-37)}">猫爪峡谷</text><text x="${px(33)}" y="${pz(-40)}">星轨林</text><text class="minor" x="${px(33.5)}" y="${pz(-.6)}">风帆海湾</text>
+    <text class="minor" x="${px(0)}" y="${pz(5.2)}">入口 · 风铃街</text><text x="${px(0)}" y="${pz(-26)}">夜市街</text><text x="${px(21.8)}" y="${pz(-20)}">月牙湖</text><text class="minor" x="${px(-21)}" y="${pz(-28.6)}">纸鸢草坡</text><text class="minor" x="${px(-10)}" y="${pz(-3.4)}">暖阳花园</text><text class="minor" x="${px(14)}" y="${pz(-1.6)}">风帆观景台</text><text x="${px(0)}" y="${pz(-9.6)}">钟塔花园</text></g>
     <circle cx="${px(cat.x)}" cy="${pz(cat.z)}" r="10" fill="#ec5739" stroke="white" stroke-width="4"/>
     </svg>`
   }
@@ -183,7 +183,7 @@ export function registerPark(game){
     #windMap11 .list.small{grid-template-columns:repeat(4,1fr)}
     #windMap11 .list.small button{padding:6px 2px;font-size:clamp(11px,2.9vw,13px)}
     #windMap11 .map button.spot b{border-radius:8px}
-    @media(max-width:480px){#windMap11 .map button span{display:none}#windMap11 .map button{padding:3px}#windMap11 .map button b{width:26px;height:26px;font-size:14px}#windMap11 .list{grid-template-columns:repeat(2,1fr)}#windMap11 .list.small{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:480px),(max-height:500px){#windMap11 .map button span{display:none}#windMap11 .map button{padding:3px}#windMap11 .map button b{width:26px;height:26px;font-size:14px}#windMap11 .list{grid-template-columns:repeat(2,1fr)}#windMap11 .list.small{grid-template-columns:repeat(3,1fr)}#windMap11 svg text{font-size:32px}#windMap11 svg text.minor{display:none}}
     </style><div class="map">${mapSvg()}</div><h3>经典项目</h3><div class="list"></div><h3>新游乐设施</h3><div class="list rides"></div><h3>游戏长廊</h3><div class="list small games"></div><h3>美食与商店</h3><div class="list small shops"></div>`
     game.$('section').append(map)
     STATIONS.forEach((s,i)=>{
@@ -271,8 +271,9 @@ export function registerPark(game){
   game.buildPark9=()=>{
     const {box:b,block,twig,v}=game
     // park-local primitives with fewer segments than the global smooth ones (the park has thousands)
-    const e=(c,...q)=>game.mesh(game.geo.orb12??=new game.T.SphereGeometry(.5,12,7),c,...q)
-    const d=(c,x,y,z,w,h,dd=w)=>game.mesh(game.geo.tube12??=new game.T.CylinderGeometry(.5,.5,1,14),c,x,y,z,w,h,dd)
+    // tiny beads and rods get coarser shapes: nobody sees facets on a 10 cm bead
+    const e=(c,x,y,z,w,h,dd,...q)=>game.mesh(Math.max(w,h,dd)<.2?game.geo.orb12s??=new game.T.SphereGeometry(.5,6,4):game.geo.orb12??=new game.T.SphereGeometry(.5,12,7),c,x,y,z,w,h,dd,...q)
+    const d=(c,x,y,z,w,h,dd=w)=>game.mesh(Math.max(w,dd)<.3?game.geo.tube12s??=new game.T.CylinderGeometry(.5,.5,1,8):game.geo.tube12??=new game.T.CylinderGeometry(.5,.5,1,14),c,x,y,z,w,h,dd)
     const hoop=(c,x,y,z,rad,t)=>{const o=game.mesh(game.geo['hp'+rad+','+t]??=new game.T.TorusGeometry(rad,t,6,40),c,x,y,z,1,1,1);o.rotation.x=Math.PI/2;return o}
     const P=game.parkLayout12,night=game.night,dusk=game.phase===2
     const sky=game.scene.children.find(o=>o.isHemisphereLight)
@@ -719,7 +720,7 @@ export function registerPark(game){
       game.motions.push(()=>{
         const p=game.cat.position
         for(const s of [-1,1]){
-          const behind=Math.cos(game.rot)>.7&&p.z<-6.3&&p.z>-13.5&&p.x*s>1.9&&p.x*s<7.2,close=behind&&p.z>-9.6
+          const behind=Math.cos(game.rot)>.7&&p.z<-6.3&&p.z>-13.5&&p.x*s>1.9&&p.x*s<7.2,close=behind&&p.z>-12.6
           upper[s].visible=!behind;back[s].visible=!close;caps[s].visible=behind;capBack[s].visible=behind&&!close
         }
       })
@@ -1119,8 +1120,10 @@ export function registerPark(game){
       // rugged rock wall: stacked strata slabs, moss caps, ferns and fallen boulders
       const rocks=[[18.6,-33.2,3.4,4.2],[20.6,-30,2.6,5.4],[21.4,-26.2,2.4,3.8],[17,-34.6,3,3.2],[13.2,-34,2.6,2.6],[15.2,-35.2,2.2,2.4],[19.9,-32,2,3.4],[21.3,-28.1,1.8,4.4]]
       const tone=[0x9b8a76,0xab9a83,0x8a7a68,0xa69279],gem=G.crag12n??=new T.CylinderGeometry(.3,.5,1,5,1)
-      for(const [x,z,w,h] of rocks){
-        const r=hash(x,z)
+      for(let [x,z,w,h] of rocks){
+        const r=hash(x,z),clear=(x,z)=>{for(let a=0;a<12;a++){const R=w*.78+.35;if(P.onWalk(x+R*Math.cos(a*tau/12),z+R*Math.sin(a*tau/12)))return false}return !P.onWalk(x,z)}
+        // the coaster trail runs past the rock wall: crags slide back north until they clear the walk
+        for(let k=0;k<14&&!clear(x,z);k++)z-=.4
         // a tall faceted crag with two shoulders and a cap, each turned differently so the faces catch the light
         game.mesh(gem,tone[0],x,h*.42,z,w,h*.95,w*.86,(r-.5)*.2,r*2.6)
         game.mesh(gem,tone[1],x-w*.32,h*.24,z+w*.22,w*.72,h*.5,w*.6,.3,r*4.1)
@@ -1132,8 +1135,8 @@ export function registerPark(game){
         game.mesh(gem,tone[2],x+w*.6,.2,z+w*.45,.62,.42,.52,0,r*9)
       }
       // a thin cascade slips down the eastern rock into the lake
-      const fall=b(0xbfe8f0,21.15,1.62,-24.6,.5,3.3,.05);fall.rotation.x=-.31
-      b(0xe9f8fb,21.15,1.62,-24.56,.18,3.3,.05).rotation.x=-.31
+      const fall=b(0xbfe8f0,21.15,.62,-24.75,.5,1.25,.05);fall.rotation.x=-.31
+      b(0xe9f8fb,21.15,.62,-24.71,.18,1.25,.05).rotation.x=-.31
       for(let q=0;q<4;q++)ball(0xf6fcff,20.85+q*.2,.1,-24.05-(q%2)*.12,.26,.14,.22)
       // pines close around the tower so it reads as a hidden clearing
       const pine=G.pine12??=new T.ConeGeometry(1,1,9,1)
@@ -1167,7 +1170,9 @@ export function registerPark(game){
     const pavilion=(i,w,h,make)=>{
       const [x,z]=STATIONS[i].at,[a,c]=STATIONS[i].queue,run=()=>visit(i)
       block(x,z,w,h)
-      game.batch(game.tag(a,c,run,make))
+      const g=game.tag(a,c,run,make);game.batch(g)
+      // Lion walking behind a stall (north of it, close) sees through it
+      game.motions.push(()=>{const p=game.cat.position,n=z-h/2-p.z;g.visible=!(Math.cos(game.rot)>.7&&n>-.2&&n<3.2&&Math.abs(p.x-x)<w/2+.6)})
       game.mark(names[i],a,1.5,c-.4,run,13)
       hoop(gold,a,.058,c,.64,.043)
     }
@@ -1589,6 +1594,8 @@ export function registerPark(game){
       }
     }
     // ── Lamps: along every path, on the outer edge, plus a few warm point lights after dusk ──
+    // lamp posts and benches, shared with add-ons (string-light poles keep clear of them)
+    const fixtures=game.parkFixtures12=[]
     const inPlot=(x,z,m=0)=>P.SPOTS.some(({plot:p})=>p&&x>p[0]-m&&x<p[1]+m&&z>p[2]-m&&z<p[3]+m)
     // ── Street furniture between the lamps, and the landmarks that give each zone its own look ──
     function zoneDetails(){
@@ -1623,6 +1630,7 @@ export function registerPark(game){
               const off=w/2+.62,u=a+(x-a)*t/len+side*nx*off,q=c+(z-c)*t/len+side*nz*off
               if([[0,0],[.75*nz,-.75*nx],[-.75*nz,.75*nx]].some(([du,dq])=>P.onWalk(u+du,q+dq)||P.onWater(u+du,q+dq)||P.onBridge(u+du,q+dq))||inPlot(u,q,.8))continue
               const ry=Math.atan2(-side*nx,-side*nz),kind=k++%3
+              fixtures.push([u,q])
               if(kind===1)bed(u,q,ry,k);else{bench(u,q,ry);if(kind===2)bin(u+Math.cos(ry)*1.05,q-Math.sin(ry)*1.05)}
               game.parkFurniture12=k
               break
@@ -1647,9 +1655,13 @@ export function registerPark(game){
       const hoop=(c,x,y,z,r,t)=>{const o=game.mesh(game.geo['hl'+r+','+t]??=new game.T.TorusGeometry(r,t,5,36),c,x,y,z,1,1,1);o.rotation.x=Math.PI/2;return o}
       let n=0
       const pyr=game.geo.pyr12??=new game.T.ConeGeometry(1,1,4,1)
+      const nearFix=(x,z,r)=>fixtures.some(([u,q])=>Math.hypot(u-x,q-z)<r)
+      const queues=[...P.STATIONS,...P.SPOTS].map(s=>s.queue)
+      const hidesQueue=(x,z)=>queues.some(([u,q])=>Math.abs(u-x)<.8&&z-q>.8&&z-q<4.5)
       const near=(x,z,r)=>{for(let a=0;a<8;a++){const u=x+r*Math.cos(a*tau/8),w=z+r*Math.sin(a*tau/8);if(P.onWalk(u,w)||P.onBridge(u,w))return true}return false}
       // wind-chime lamp post: plinth, fluted post, gold collar, lantern with a little roof and two chime tails
       const lamp=(u,q)=>{
+        fixtures.push([u,q])
         d(0x37504f,u,.08,q,.32,.16);b(0x2f4544,u,.22,q,.2,.14,.2)
         d(0x37504f,u,1.3,q,.09,2.4);b(gold,u,.95,q,.14,.06,.14);b(0x2f4544,u,2.42,q,.26,.06,.26)
         const h=e(night||dusk?0xfff1c4:cream,u,2.64,q,.38,.4,.38);if(night||dusk)h.material=game.glow20
@@ -1666,9 +1678,9 @@ export function registerPark(game){
         for(let i=1;i<pts.length;i++){
           const [a,c]=pts[i-1],[x,z]=pts[i],len=Math.hypot(x-a,z-c),nx=(z-c)/len,nz=-(x-a)/len
           for(let t=2.4;t<len-1;t+=6.2){
-            for(const side of [1,-1]){
+            for(const side of nz>0?[-1,1]:[1,-1]){
               const u=a+(x-a)*t/len+side*nx*(w/2+.4),q=c+(z-c)*t/len+side*nz*(w/2+.4)
-              if(P.onWalk(u,q)||P.onWater(u,q)||P.onBridge(u,q)||inPlot(u,q,.5))continue
+              if(P.onWalk(u,q)||P.onWater(u,q)||P.onBridge(u,q)||inPlot(u,q,.5)||nearFix(u,q,1.1)||hidesQueue(u,q))continue
               lamp(u,q)
               break
             }
@@ -1719,5 +1731,12 @@ export function registerPark(game){
       }
     }
     game.parkCells12=Object.keys(cells).length
+    // small loose meshes (chimes, lanterns, trims, add-on details) skip the shadow pass too
+    W.updateMatrixWorld(true)
+    W.traverse(o=>{
+      if(!o.isMesh||o.isInstancedMesh||!o.castShadow)return
+      o.geometry.boundingSphere||o.geometry.computeBoundingSphere()
+      if(o.geometry.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()<.22)o.castShadow=false
+    })
   }
 }

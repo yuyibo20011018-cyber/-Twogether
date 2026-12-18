@@ -49,6 +49,20 @@ module.exports=g=>{
     seen[m[1]]??=[ctor,f]
    }
   }}
+ // Lion stays visible from the park camera at every queue point and on the plaza/ring arcs:
+ // a ray from his back toward the camera must not hit any visible scene mesh (after the cut-aways run)
+ {const T=g.T,rc=new T.Raycaster(),dir=new T.Vector3(Math.sin(g.rot)*Math.cos(g.tilt),Math.sin(g.tilt),Math.cos(g.rot)*Math.cos(g.tilt)).normalize()
+  const shown=o=>{for(;o;o=o.parent){if(!o.visible)return false;if(o===g.world)return true}return false}
+  const pts=[...L.STATIONS.map(s=>s.queue),...L.SPOTS.map(s=>s.queue),[4.5,-11],[-4.5,-11],[5.6,-11],[-5.6,-11],[0,-7],[3.5,-7.2],[-3.5,-7.2],[0,-3.5],[0,-18],[20,-27.4],[23,-27.8]]
+  const hidden=[]
+  for(const [x,z] of pts){
+   g.cat.position.set(x,.08,z);for(const m of [...g.motions])try{m()}catch(e){}
+   g.world.updateMatrixWorld(true);rc.set(new T.Vector3(x,.55,z),dir);rc.far=30
+   const hit=rc.intersectObject(g.world,true).find(h=>shown(h.object)&&h.object.material!==g.mist20&&!h.object.material?.transparent&&!h.object.userData.noOcclude12)
+   if(hit)hidden.push([x,z,hit.object.name||hit.object.geometry?.type,hit.point.toArray().map(v=>+v.toFixed(2))])
+  }
+  console.log('Park sightlines checked',pts.length,'hidden',JSON.stringify(hidden))
+  assert(hidden.length<=2,'Lion hidden from the camera at '+JSON.stringify(hidden))}
  g.parkGuide9()
  g.dialog.close?.()
  console.log('West park routes passed',routes,'spots',L.SPOTS.length,'longest',longest)
