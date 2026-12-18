@@ -18,7 +18,7 @@ export function registerParkLife(game){
     game.save()
   }
   // ── things Lion carries for a while: a cone, a hat, a charm or a balloon on a string ──
-  let carry=null,meal=null,life=null
+  let carry=null,meal=null,life=null,kept=null
   function drop(){if(carry){carry.o.removeFromParent();carry=null}}
   function hold(kind,color,secs=40){
     drop()
@@ -67,14 +67,8 @@ export function registerParkLife(game){
         line.quaternion.setFromUnitVectors(game.v(0,1,0),b2.sub(a).normalize())
       }
     }
-    carry={o,kind,until:game.clock+secs,anim}
+    carry={o,kind,color,until:game.clock+secs,anim}
     anim?.(game.clock)
-  }
-  // Lion keeps the item only inside the park; any scene change elsewhere drops it.
-  function guardGo(){
-    if(game.go.life12)return
-    const go=game.go
-    game.go=Object.assign(function(...a){const r=go.apply(this,a);if(game.shop7!=='park')drop();return r},{life12:true})
   }
   const done=id=>SHOPS.includes(id)?!!bag().today[id]:undefined
   for(const id of SHOPS)(game.parkDoneBy12??={})[id]=()=>done(id)
@@ -114,9 +108,15 @@ export function registerParkLife(game){
     // café tables [x,z,umbrella colour or 0,chair axis]; diners sit at each
     const CAFES=[[11.25,-14.05,0xe98c74,Math.PI/2],[12.75,-14.05,0x3f8a7c,Math.PI/2],[14.4,-12.55,0,.6]]
     const broke=shopping()
-    guardGo();meal=null
-    if(game.shop7!=='park')drop()
-    else if(carry)(carry.kind==='hat'||carry.kind==='icecream'?game.head:game.cat)?.add(carry.o)
+    meal=null
+    // Lion keeps the item only inside the park. Any teardown of the park world drops it (see 'removed' below);
+    // a same-tick rebuild of the park (time-of-day refresh) hands it straight back for the time it had left.
+    if(kept&&kept.clock===game.clock&&kept.left>0)hold(kept.kind,kept.color,kept.left);else drop()
+    kept=null
+    game.world.addEventListener('removed',()=>{
+      if(meal)endMeal(false)
+      if(carry){kept=game.shop7==='park'?{kind:carry.kind,color:carry.color,left:carry.until-game.clock,clock:game.clock}:null;drop()}
+    })
     const ball=game.geo.ball12l??=new T.SphereGeometry(.5,7,5),cone=game.geo.cone12l??=new T.ConeGeometry(.5,1,6)
     const tube=game.geo.cyl12l??=new T.CylinderGeometry(.5,.5,1,8),pyr=game.geo.pyr12l??=new T.ConeGeometry(.5,1,4).rotateY(Math.PI/4)
     // size-graded low-poly shapes: beads for trims, mid spheres for flowers, the 7x5 ball only for big forms
@@ -739,7 +739,6 @@ export function registerParkLife(game){
     function eat(i,name,line){
       if(meal)return
       if(!game.cash19(-PRICE.meal,'湖畔猫爪餐厅 · '+name))return broke()
-      note('restaurant',name)
       const p=game.cat.position
       game.returnSpot=[p.x,p.z];game.action='ride9';game.end=game.clock+16
       const seats=[[13.83,-16.75,Math.PI/2],[13.83,-16.05,Math.PI/2],[14.97,-16.75,-Math.PI/2],[14.97,-16.05,-Math.PI/2]]
@@ -763,9 +762,8 @@ export function registerParkLife(game){
         D(0xbfe6ee,14.4,.72,-16.4,.08,.12);E(0xffd56a,14.4,.66,-16.4,.18,.04,.18)
       })
       game.batch(plates)
-      meal={diners,plates,start:game.clock,until:game.clock+11,name,line,first:!bag().owned.meal12}
-      bag().owned.meal12=true;game.save()
-      game.speak(name+'端上来啦，'+line+'。',3)
+      meal={diners,plates,start:game.clock,until:game.clock+11,name,line}
+      game.speak(name+'端上来啦，'+line+'。　点地面可离席',3)
       game.ding(880)
     }
     function mealFrame(t){
@@ -779,10 +777,14 @@ export function registerParkLife(game){
       const m=meal;meal=null
       for(const [c] of m.diners)c.removeFromParent()
       m.plates.removeFromParent()
-      if(!full)return
+      // left the table early (a tap, a key, a scene change or a time refresh): nothing was eaten, so refund the meal
+      if(!full){game.cash19(PRICE.meal,'湖畔猫爪餐厅 · 退单');game.speak('还没吃完就离席了，'+m.name+'的 '+PRICE.meal+' 金币退回来啦。',2.8);return}
+      note('restaurant',m.name)
+      const b=bag(),first=!b.owned.meal12
+      b.owned.meal12=true;game.save()
       game.data.food=Math.min(100,(game.data.food||0)+20);game.stats?.()
       game.speak('吃得饱饱的。'+game.names[2]+'说下次还要坐湖边这一桌。',3)
-      if(m.first)game.memory12(game.names[1],'湖畔猫爪餐厅的'+m.name+'，'+m.line+'。一家人在露台上吹着湖风吃完了。',1)
+      if(first)game.memory12(game.names[1],'湖畔猫爪餐厅的'+m.name+'，'+m.line+'。一家人在露台上吹着湖风吃完了。',1)
     }
   }
   function SPOT(id){return game.parkLayout12.SPOTS.find(s=>s.id===id)}

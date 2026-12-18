@@ -73,18 +73,48 @@ module.exports=g=>{
  assert(Math.hypot(g.cat.position.x-16.4,g.cat.position.z+13.8)<.05,'Lion back at the terrace gate')
  assert(!m.diners.some(([c])=>c.parent),'diners cleared')
  g.cat.position.set(16.4,.08,-13.8)
+ const food0=g.data.food,cash0=g.purse.cash,log0=g.data.park9.bag12.log.length
  R.eat(1,'湖鲜小馄饨','汤里漂着一圈葱花');const m2=R.meal()
+ assert.equal(g.purse.cash,cash0-12)
  g.wake();run(.3)
  assert(!R.meal()&&!m2.diners.some(([c])=>c.parent),'moving away ends the meal')
+ assert.equal(g.purse.cash,cash0,'meal refunded when Lion leaves the table early')
+ assert.equal(g.data.food,food0,'no food from an unfinished meal')
+ assert.equal(g.data.park9.bag12.log.length,log0,'unfinished meal is not logged')
+ // a scene change mid-meal refunds too; a first meal left early keeps its memory for later
+ delete g.data.park9.bag12.owned.meal12
+ g.cat.position.set(16.4,.08,-13.8)
+ R.eat(2,'风铃松饼塔','三层松饼顶着一颗草莓');run(.3)
+ g.shop7=null;g.go(1,0,0)
+ assert.equal(g.purse.cash,cash0,'meal refunded on a scene change')
+ assert(!g.data.park9.bag12.owned.meal12,'first-meal memory still pending')
+ g.arrive9('park')
+ const R2=g.parkLife12
+ g.cat.position.set(16.4,.08,-13.8)
+ R2.eat(0,'猫爪蛋包饭','番茄酱画了一只猫爪');run(13,.25)
+ assert(g.data.park9.bag12.owned.meal12&&g.parkDone12('restaurant'),'finished meal is remembered')
+ g.purse.cash=cash0
+ // carried items drop on any teardown of the park world, even a go() that keeps a stale shop7
+ assert(R2.buy('balloons','猫耳红气球',0xe85d5d))
+ const bo=R2.carry().o
+ g.refreshTime(true)
+ assert.equal(g.parkLife12.carry()?.kind,'balloons','a time-of-day rebuild keeps the balloon')
+ const bo2=g.parkLife12.carry().o
+ assert(!bo.parent&&bo2.parent===g.cat,'balloon re-made on the rebuilt park')
+ g.go(1,0,0)
+ assert(!bo2.parent&&!g.parkLife12.carry(),'balloon gone after leaving, shop7 left stale')
+ run(.1)
+ g.shop7=null;g.arrive9('park')
+ assert(!g.parkLife12.carry(),'not handed back on a later visit')
  // the daytime float rolls along the parade route
- const f=R.crowd.float()
+ const f=g.parkLife12.crowd.float()
  if(g.phase<2){
   assert(f,'daytime float')
   const s0=f.s;run(6,.2)
   assert(f.s>s0||f.wait>0,'float moves')
   assert(L.onWalk(f.base.position.x,f.base.position.z),'float on the parade route')
  }else assert(!f,'no daytime float after dusk')
- g.purse.cash=cash;R.drop()
+ g.purse.cash=cash;g.parkLife12.drop()
  // every time of day keeps 20-30 walking guests and the same standing rules
  const phase=g.data.phase
  for(const ph of [0,1,2,3]){
