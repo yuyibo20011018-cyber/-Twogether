@@ -7,30 +7,39 @@ export function registerParkPostcard(game){
   // Hand-off: game.shareParkCard18?.({scene,text}) is optional and owned by the home/letters side.
   // Only the scene id and the cleaned text are passed; never the art, location, account, family or save.
   const PRICE=2,MAX=60
-  const SCENES=['tower','lake','fireworks']
-  const NAMES={tower:'昼间钟塔',lake:'月牙湖晚霞',fireworks:'夜场烟花'}
+  const SCENES=Object.freeze(['tower','lake','fireworks'])
+  const NAMES=Object.freeze({tower:'昼间钟塔',lake:'月牙湖晚霞',fireworks:'夜场烟花'})
   const BLURB={
     tower:'晴天的风铃钟塔，风一吹，拱洞下的风铃一起响。',
     lake:'太阳落进月牙湖，栈桥尽头的小灯塔先亮了。',
     fireworks:'夜场最后一轮烟花，湖面也跟着开了花。'
   }
-  const valid=s=>SCENES.includes(s)
-  function store(){
-    const p=game.data.park9??={stamps:[],best:0}
-    const b=p.bag12??={log:[],owned:{},day:'',today:{}}
-    const c=b.cards12
-    if(!c||typeof c!=='object'||Array.isArray(c))b.cards12={}
-    return b.cards12
+  const valid=s=>typeof s==='string'&&SCENES.includes(s)
+  const plain=o=>!!o&&typeof o==='object'&&!Array.isArray(o)
+  // read without touching the save; a damaged park9/bag12/cards12 reads as "no cards".
+  // Only a confirmed purchase (fix=true) repairs the containers it needs, keeping every valid field.
+  function store(fix){
+    const d=game.data
+    if(!fix){const c=d.park9?.bag12?.cards12;return plain(d.park9)&&plain(d.park9.bag12)&&plain(c)?c:{}}
+    if(!plain(d.park9))d.park9={stamps:[],best:0}
+    const p=d.park9
+    if(!plain(p.bag12))p.bag12={log:[],owned:{},day:'',today:{}}
+    if(!plain(p.bag12.cards12))p.bag12.cards12={}
+    return p.bag12.cards12
   }
   function card(s){
     if(!valid(s))return null
-    const c=store()[s]
-    return c&&typeof c==='object'&&!Array.isArray(c)?c:null
+    const c=store()
+    if(!Object.prototype.hasOwnProperty.call(c,s))return null
+    return plain(c[s])?c[s]:null
   }
   // one line of plain text: no control/format/bidi characters, whitespace collapsed, at most 60 characters
   // (counted by code point so an emoji is never cut in half)
   function clean(t){
-    const s=String(t??'').replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u180e\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff\ufff9-\ufffb]/g,' ')
+    let s=''
+    if(typeof t==='string')s=t
+    else if(t!=null)try{s=String(t)}catch{s=''}
+    s=s.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu,' ')
     return Array.from(s.replace(/\s+/g,' ').trim()).slice(0,MAX).join('').trim()
   }
   let paying=false
@@ -42,9 +51,13 @@ export function registerParkPostcard(game){
     paying=true
     try{
       if(!game.cash19(-PRICE,'风铃纪念品店 · 明信片「'+NAMES[s]+'」'))return 'broke'
-      store()[s]={day:game.day(),stamp:false,text:'',kept:false}
+      const day=game.day()
+      store(true)[s]={day,stamp:false,text:'',kept:false}
+      // same bookkeeping as the shop's other souvenirs: purchase log and today's count (ticks the guide)
       const b=game.data.park9.bag12
-      if(Array.isArray(b.log)){b.log.unshift({id:'souvenir',item:'明信片 · '+NAMES[s],day:game.day()});b.log.length=Math.min(b.log.length,40)}
+      if(Array.isArray(b.log)){b.log.unshift({id:'souvenir',item:'明信片 · '+NAMES[s],day});b.log.length=Math.min(b.log.length,40)}
+      if(b.day!==day||!plain(b.today)){b.day=day;b.today={}}
+      b.today.souvenir=(b.today.souvenir|0)+1
       game.save()
       return 'ok'
     }finally{paying=false}
@@ -82,6 +95,7 @@ export function registerParkPostcard(game){
 
   // ── dialog UI: gallery → confirm (unowned) → card view with stamp, message and keep ──
   let ui={step:null,scene:null}
+  const inPark=()=>game.shop7==='park'&&game.level===7
   const CSS='.pc12-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 4px}'
     +'.pc12-pick{margin:0;padding:5px;background:#fffbed;border-radius:10px;display:flex;flex-direction:column;gap:4px;align-items:stretch;min-width:0}'
     +'.pc12-pick span{font-size:clamp(11px,2.9vw,13px);line-height:1.25;color:#244c42}'
@@ -117,7 +131,7 @@ export function registerParkPostcard(game){
   }
   function close(){ui={step:null,scene:null};if(game.dialog.open)game.dialog.close()}
   function open(){
-    if(game.shop7!=='park')return false
+    if(!inPark())return false
     ui={step:'gallery',scene:null}
     const own=list().length
     const el=frame('寄自风铃乐园','三款原创明信片，每张 '+PRICE+' 金币。买下后盖风铃章、写一句话，以后随时免费重看。'+(own?'已收藏 '+own+' 张。':'')+'余额 '+game.purse.cash+' 金币。')
@@ -148,7 +162,8 @@ export function registerParkPostcard(game){
     return true
   }
   function confirm(s){
-    if(ui.scene!==s&&!card(s))return 'stale'
+    // a confirm button from a dialog that is gone (another card, left the park, Esc) never charges
+    if(!card(s)&&(ui.step!=='confirm'||ui.scene!==s||!inPark()))return 'stale'
     const r=buy(s)
     if(r==='broke'){
       ui={step:'broke',scene:s}
