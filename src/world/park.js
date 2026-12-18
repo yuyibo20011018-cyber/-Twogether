@@ -517,9 +517,9 @@ export function registerPark(game){
       const shade=c=>((c>>16&255)*.78<<16)+((c>>8&255)*.78<<8)+((c&255)*.78|0)
       const bead=game.geo.bead12??=new game.T.SphereGeometry(.5,6,4),pb=(c,...r)=>M(bead,c,...r)
       const cone=game.geo.cone12??=new game.T.ConeGeometry(.5,1,12)
-      const pyr=game.geo.pyr12??=new game.T.ConeGeometry(.5,1,4).rotateY(Math.PI/4)
+      const pyr=game.geo.pyr12e??=new game.T.ConeGeometry(.5,1,4).rotateY(Math.PI/4)
       const oct=game.geo.oct12??=new game.T.CylinderGeometry(.5,.5,1,10)
-      const arc=game.geo.arc12??=new game.T.TorusGeometry(.5,.14,4,10,Math.PI)
+      const arc=game.geo.arc12e??=new game.T.TorusGeometry(.5,.14,4,10,Math.PI)
       const gateArc=game.geo.gateArc12??=new game.T.TorusGeometry(2.95,.13,8,40,Math.PI)
       // sign icons drawn flat on a south-facing board face at depth z
       const icon=(k,x,y,z,c)=>{
@@ -794,7 +794,7 @@ export function registerPark(game){
       // the lintels fade with the upper tower too, so the cat stays visible in the north passage
       const tower=game.group(),top=game.group(tower),mid=game.group(tower)
       const T0=game.holder;game.holder=mid
-      const arc=game.geo.arc12??=new game.T.TorusGeometry(.88,.1,6,18,Math.PI)
+      const arc=game.geo.arc12h??=new game.T.TorusGeometry(.88,.1,6,18,Math.PI)
       for(let q=0;q<4;q++){
         const ry=q*tau/4,ox=Math.sin(ry)*1.4,oz=Math.cos(ry)*1.4,along=Math.abs(Math.sin(ry))>.5
         b(stone,hx+ox,3.5,hz+oz,along?.56:3.55,.6,along?3.55:.56)
@@ -1598,7 +1598,7 @@ export function registerPark(game){
       const bed=(x,z,ry,k)=>{
         const g=game.makeObj13(()=>{
           b(0xc9a77f,0,.13,0,1.7,.26,.8);b(0x5d9a4e,0,.27,0,1.56,.05,.66)
-          for(let q=0;q<7;q++)pb(flowers[(q+k)%6],-.62+q*.21,.38+(q%2)*.05,(q%2?.16:-.14),.2,.18,.2)
+          for(let q=0;q<7;q++)pb(flowers[((q+k)%6+6)%6],-.62+q*.21,.38+(q%2)*.05,(q%2?.16:-.14),.2,.18,.2)
           game.mesh(game.geo.tuft12d??=new game.T.ConeGeometry(.5,1,5,1),0x4f8a46,0,.5,0,.3,.5,.3)
         })
         g.position.set(x,0,z);g.rotation.y=ry;game.batch(g)

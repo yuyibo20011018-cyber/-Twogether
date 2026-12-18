@@ -37,6 +37,18 @@ module.exports=g=>{
   }
  }
  for(const [x,z] of L.PARADE)assert(L.onWalk(x,z),'parade point on the walk '+[x,z])
+ // every material colour is a real number (a negative palette index once produced undefined)
+ for(const k of ['undefined','NaN','null'])assert(!(k in g.cache),'material cached for colour '+k)
+ // one constructor per geometry cache key across the park modules (shared keys once shrank the hub arches)
+ {const fs=require('fs'),seen={}
+  for(const f of fs.readdirSync('src/world').filter(f=>/^park.*\.js$/.test(f))){
+   const src=fs.readFileSync('src/world/'+f,'utf8')
+   for(const m of src.matchAll(/(?:game\.geo|\bG)\.(\w+)\s*\?\?=\s*(new\s+(?:game\.)?T\.\w+\([^)]*\)(?:\.\w+\([^)]*\))*)/g)){
+    const ctor=m[2].replace(/\s|game\./g,'')
+    assert(!seen[m[1]]||seen[m[1]][0]===ctor,'geometry key '+m[1]+' built two ways: '+seen[m[1]]?.[1]+' and '+f)
+    seen[m[1]]??=[ctor,f]
+   }
+  }}
  g.parkGuide9()
  g.dialog.close?.()
  console.log('West park routes passed',routes,'spots',L.SPOTS.length,'longest',longest)
