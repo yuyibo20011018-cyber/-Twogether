@@ -135,18 +135,7 @@ export function registerTasksActions(game) {
     game.cat.rotation.x = up && game.action !== 'nap' && game.action !== 'eat' ? -.67 : 0;
   }
   function more13() {
-    game.show('更多', '', [['口袋小镇', game.town19], ['家人', () => game.show('和谁一起玩？', '', game.names.slice(0, 4).map((n, i) => [n, () => game.family14(i)]))], ['去庭院', () => {
-      if (game.E13.running) game.stop13();
-      game.through15(false, false);
-    }], ['回客厅', () => {
-      if (game.E13.running) game.stop13();
-      if (game.level === 4 || game.level === 0) game.toDoor14();else game.go(1, ...game.arrival13);
-    }], ['楼层与庭院', () => game.show('去哪里？', '', ['庭院', '一楼客厅', '二楼厨房', '三楼卧室', '小区'].map((n, i) => [n, () => {
-      if (game.E13.running) game.stop13();
-      if (i === 0) {
-        game.through15(false, false);
-      } else if (i === 4) game.coast11();else if (i === 1 && (game.level === 0 || game.level === 4)) game.toDoor14();else game.go(i);
-    }]))], [game.hideLabels ? '显示互动提示' : '收起互动提示', () => {
+    game.show('更多', '', [['口袋小镇', game.town19], ['家人', () => game.show('和谁一起玩？', '', game.names.slice(0, 4).map((n, i) => [n, () => game.family14(i)]))], ['邻居簿',()=>game.directory()], [game.hideLabels ? '显示互动提示' : '收起互动提示', () => {
       game.hideLabels = !game.hideLabels;
       game.labels();
     }], ['湖畔手记', game.journal12], ['成就墙', game.wall9], ['鱼获记录', () => {

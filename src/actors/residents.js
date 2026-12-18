@@ -6,24 +6,21 @@ export function registerActorsResidents(game) {
     for (let a of [['周叔', 'angler', 3.38, -33, 0], ['晨跑的小夏', 'runner', 1.1, 5, 3], ['陈阿姨', 'aunt', -6, 2.9, 1], ['散步的邻居', 'runner', -17, 17, 5]]) game.outdoorPerson12(...a);
     for (let a of [['橘子', 0xefaa52, -5.8, 9.9, 2], ['团团', 0x899aaa, 1.25, -4, 3], ['雪糕', 0xfff4da, -19, 15, 4]]) game.stray12(...a);
     for (let [x, z, n] of [[2, 13, '豆包'], [-14, -6, '煤球']]) {
-      let g = game.dog.clone();
-      game.world.add(g);
-      g.visible = true;
-      g.scale.setScalar(.68);
-      g.rotation.set(0, 0, 0);
-      let happy = 0;
-      game.motions.push(()=>g.visible=!game.raining())
+      const num=n==='豆包'?17:25,g=game.pet8(num)
+      g.position.set(x,.08,z)
+      let happy=0
       game.targets.push([g, x + .92, z, () => {
         happy = game.clock + 4;
         game.memory12(n, '和 Lion 碰了碰鼻子');
         game.show(n,'它摇着尾巴，领你去找它的主人。',[['看看它的家',()=>game.neighborMenu(n==='豆包'?17:25)],['摸摸脑袋',()=>game.effect(n+' 摇摇尾巴。','mood',6)]])
       }]);
       game.motions.push(() => {
+        if(game.homeward8(g,-1,num))return
         let t = game.clock * .85,
           h = game.clock < happy;
         g.position.set(x + (h ? .24 : 0), .08 + (h ? .13 * Math.abs(Math.sin(7 * t)) : 0), z + (h ? 0 : .95 * Math.sin(t)));
         g.rotation.y = h ? 1.57 : Math.PI * .5 * (1 - Math.tanh(5 * Math.cos(t)));
-        g.getObjectByName('Curl').rotation.y = Math.sin(game.clock * 8) * (h ? 1.2 : .5);
+        g.getObjectByName('Tail').rotation.y = Math.sin(game.clock * 8) * (h ? 1.2 : .5);
         for (let j = 0; j < 4; j++) g.getObjectByName('Shin' + j).rotation.x = .34 * Math.sin(8 * t + j * 3);
       });
     }

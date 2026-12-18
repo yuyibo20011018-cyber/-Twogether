@@ -198,7 +198,7 @@ export function registerVehicles(game) {
       game.batch(g);
     }
     // neighbourhood flowerbeds and lawn trim around the shop street and the gate
-    for (let x of [-104, -94.5, -85.5, -76.5, -67.5, -58.5, -49.5]) planter(x + 2.9, 26.2, 1.4);
+    for (let x of [-104, -94.5, -85.5, -76.5, -67.5, -58.5, -46.5]) planter(x + 2.9, 26.2, 1.4);
     for (let [x, z] of [[-36, 13], [-30, 13], [-46, -12], [-58, 4], [-88, -4], [-118, -12], [-96, -46], [-60, -58]]) if (ok(x, z, 1)) planter(x, z, 2);
   }
   function unpack7(m, Ctor) {

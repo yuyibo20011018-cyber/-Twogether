@@ -20,7 +20,7 @@ export function registerNeighbors(game){
     ['烘焙人家',0xaf5635,0xefbb58,'帮忙压饼干','面团上多了一排梅花印。这一盘要送给楼下的邻居。'],
     ['湖景画室',0x666293,0xe8997f,'一起画明信片','我画了湖面的风，你在角落里签了一枚爪印。']
   ]
-  const families=()=>households.concat(game.homes16.filter(([n])=>!households.some(h=>h[0]===n)).map(([n],i)=>[n,['阿岚','何老师','方叔','小雨','阿青','苏姨','佳宁','文文','阿良','夏老师','安安','青禾'][i],'',i%4,['书架上空了一格，等你来挑一本。','窗台上的新芽是上个月从小区花园带回来的。','邻居送的南瓜，刚好够做一盘小饼。','今天的云很低，画纸上要多留一点白。'][i%4]]))
+  const families=()=>households.concat(game.homes16.filter(([n])=>!households.some(h=>h[0]===n)).map(([n],i)=>[n,['阿岚','何老师','方叔','小雨','阿青','苏姨','佳宁','文文','阿良','夏老师','安安','青禾'][i],['布丁','阿梨','拿铁','圆圆','花卷','豆花','糖糕','元宝','阿呆','初一','满月','泡芙'][i],i%4,['书架上空了一格，等你来挑一本。','窗台上的新芽是上个月从小区花园带回来的。','邻居送的南瓜，刚好够做一盘小饼。','今天的云很低，画纸上要多留一点白。'][i%4]]))
   const resident=n=>families().find(h=>h[0]===n)
   game.raining=()=>['雨','雷雨'].includes(game.weatherKind())
   game.atLin=()=>game.level===4&&Math.abs(game.cat.position.x+101)<4.22&&Math.abs(game.cat.position.z-8)<3.5
@@ -37,6 +37,7 @@ export function registerNeighbors(game){
       talk(n,2)
     }
     const rows=stage===2?[]:[[stage?'再聊聊':pet?'聊聊'+pet:'聊聊你的家',()=>talk(n,stage?0:1)],[today?'重温今天的手记':action,finish]]
+    rows.unshift(['听你的故事 · 好感 '+(game.social12().ties[name]||0),()=>game.story8(n,name)])
     if(pet&&stage!==2)rows.push(['和'+pet+'打招呼',()=>petTalk(n)])
     rows.push(['先逛逛',()=>{}])
     game.show(name+'  ·  '+n+' 幢',pages[stage],rows)
@@ -48,7 +49,7 @@ export function registerNeighbors(game){
   }
   game.neighborMenu=(n)=>{
     const [,name,pet,k]=resident(n)
-    game.show(n+' 幢 · '+name+'家',themes[k][0]+(pet?'　和'+pet+'一起住':'')+'　·　手记 '+(memory()[n]?.count||0)+' 篇',[['敲门拜访',()=>game.enterHouse(n)],...(n===24?[['喂食与兜风',game.villaMenu19]]:[]),['返回',()=>{}]])
+    game.show(n+' 幢 · '+name+'家',themes[k][0]+(pet?'　'+game.breed8(n)+' · '+pet+(game.extra8(n)?' 和'+game.extra8(n):''):'')+'　·　手记 '+(memory()[n]?.count||0)+' 篇',[['敲门拜访',()=>game.enterHouse(n)],['一起散步',()=>game.join8(name,name.charCodeAt(1)%4,n)],...(n===24?[['喂食与兜风',game.villaMenu19]]:[]),['返回',()=>{}]])
   }
   game.directory=(page=0)=>{
     const list=families()
@@ -82,8 +83,8 @@ export function registerNeighbors(game){
   }
   game.visiting=()=>game.level===7&&game.shop7?.startsWith('home')
   game.buildApartment=()=>{
-    const n=game.homeNumber,[,name,pet,k]=resident(n),[,c,a]=themes[k]
-    const {box:b,egg:e,cyl:d,block}=game,w=0x784638,f=0xffefcf,side=k===2||k===3?-1:1
+    const n=game.homeNumber,[,name,pet,k]=resident(n),[,primary,a]=themes[k],idx=families().findIndex(row=>row[0]===n),plan=idx%5,c=[primary,0x416e85,0xc56151,0x668359,0x876790][Math.floor(idx/5)]
+    const {box:b,egg:e,cyl:d,block}=game,w=0x784638,f=0xffefcf,side=(idx+Math.floor(idx/5))%2?-1:1
     const sky=game.scene.children.find(o=>o.isHemisphereLight)
     sky.intensity=2.04;sky.color.setHex(0xfff5de);sky.groundColor.setHex(0xffdfbf)
     game.sun.color.setHex(0xffe2b5);game.sun.intensity=1.65
@@ -101,11 +102,38 @@ export function registerNeighbors(game){
       b(w,x,1,-5.62,4.29,.15,.63)
       b(w,x,2.6,-5.7,3.57,.07,.07)
     }
+    // Layered hills and tree silhouettes in the two windows.
+    for(const s of [-1,1]){
+      for(let j=-3;j<=3;j++){
+        const x=s*3.64+j*.43
+        e(game.raining()?0x668084:0x739d84,x,1.51,-5.697,.69,.56+.44*Math.sin(n+j),.051)
+        e(0x486f60,x,1.26,-5.66,.58,.48+.16*Math.cos(j+n),.05)
+      }
+      b(w,s*3.64,2.25,-5.6,.075,2.31,.09)
+      if(!game.raining())e(0xffdc83,s*3.64+.75,2.93,-5.68,.48,.48,.043)
+    }
     b(c,0,.024,.53,5.7,.04,4.56,.02)
     b(f,0,.05,.53,5.47,.024,4.33)
     b(a,0,.071,.53,5.23,.023,4.08)
     for(let j=-7;j<=7;j++)for(let i of [-1,1])b(f,j*.341,.091,.53+i*1.83,.17,.014,.17,0,0,.78)
-    const X=side*-4.54
+    game.rug8(n,c,a,plan)
+    const X=side*(-4.54-.08*plan)
+    if(plan===1||plan===3){
+      // Sliding bedroom screen with an open aisle.
+      b(w,-side*5.47,.74,-1.55,2.65,1.48,.16)
+      block(-side*5.47,-1.55,2.65,.16)
+      for(let j=0;j<6;j++)b(j%2?a:f,-side*(4.39+j*.43),.79,-1.55,.39,1.24,.18)
+    }
+    if(plan===2||plan===4){
+      const xx=side*(plan===2?5.99:4.1)
+      b(c,xx,.54,-2.28,1.36,1.08,2.18,.08);block(xx,-2.28,1.36,2.18)
+      b(f,xx,1.13,-2.28,1.44,.14,2.22)
+      for(const s of [-1,1]){d(a,xx,1.28,-2.28+s*.49,.62,.17);e(0xab4d32,xx,1.49,-2.28+s*.49,.38,.38,.38)}
+    }
+    if(plan===0){
+      b(w,side*6.2,1.26,-1.99,1,2.52,2.61);block(side*6.2,-1.99,1,2.61)
+      for(let j=0;j<3;j++)b(j%2?c:a,side*6.2,.46+j*.78,-1.99,1.04,.69,2.53)
+    }
     // Bedroom and desk nook
     b(w,X,.26,-3.72,3.33,.5,3.83,.09)
     b(f,X,.62,-3.72,3.27,.34,3.78,.14)
@@ -138,6 +166,18 @@ export function registerNeighbors(game){
         e(j%2?c:a,x,1.63,-4.83,.44,.46,.05)
       }
     }
+    if(plan===1||plan===4){
+      const sx=-5.81*side
+      b(c,sx,.46,1.46,1.62,.87,4.08,.2);block(sx,1.46,1.62,4.08)
+      b(c,sx-.67*side,1.1,1.46,.35,1.42,4.05,.1)
+      for(const j of [-1,0,1]){b(f,sx,.91,1.46+j*1.29,1.4,.28,1.23,.13);b(a,sx-.41*side,1.24,1.46+j*1.29,.39,.69,.73,.14)}
+      d(w,-3.86*side,.41,1.47,1.42,.82);block(-3.86*side,1.47,1.42,1.42)
+      d(f,-3.86*side,.85,1.47,1.55,.09)
+    }else if(plan===2){
+      d(w,-4.92*side,.49,1.4,2.4,1);d(f,-4.92*side,1.04,1.4,2.52,.12)
+      block(-4.92*side,1.4,2.54,2.54)
+      for(let j of [-1,1]){d(c,-4.92*side,.36,1.4+j*1.81,1,.72);block(-4.92*side,1.4+j*1.81,1,1);d(a,-4.92*side,1.16,1.4+j*.72,.63,.06)}
+    }else{
     const sofa=-4.86*side
     b(c,sofa,.48,1.16,3.66,.89,1.55,.2)
     b(c,sofa,1.06,.51,3.66,1.4,.38,.16)
@@ -148,20 +188,11 @@ export function registerNeighbors(game){
     }
     d(w,sofa,.37,3,1.44,.65);block(sofa,3,1.42,1.4)
     d(f,sofa,.725,3,1.49,.09);d(c,sofa,.924,3,.32,.34)
+    }
     const tx=side*4.94
     if(pet){
       d(c,tx,.22,1.46,2.17,.43);d(f,tx,.44,1.46,1.94,.11)
-      const dog=[24,17,25,18,19,36].includes(n),animal=game.strip19((dog?game.dog:game.cat).clone())
-      if(!dog)animal.traverse(o=>{
-        if(o.isMesh&&o.material.name==='fffaf5'){
-          o.material=o.material.clone()
-          o.material.color.setHex(({22:0xefaa52,10:0x899aaa,9:0xfff4da,26:0x8f928b})[n]||0xeab56f)
-        }
-      })
-      game.world.add(animal);animal.visible=true;animal.scale.setScalar(dog?.83:.78);animal.rotation.set(0,-side*.88,0)
-      game.motions.push(()=>animal.position.set(tx,.51+(game.clock<game.petPlayUntil?.24*Math.abs(Math.sin(game.clock*5)):0),1.46))
-      game.targets.push([animal,side*3.1,1.45,()=>petTalk(n)])
-      game.mark(pet+' · 玩耍',tx,1.88,1.46,()=>petTalk(n),8)
+      game.roam8(n,pet,side,()=>petTalk(n))
       block(tx,1.46,2.12,2.12)
       for(let i of [-1,1]){d(i===1?a:c,tx+i*.42,.16,3,.67,.31);d(i===1?0x875439:0x89bccf,tx+i*.42,.32,3,.53,.03)}
       block(tx,3,1.52,.65)

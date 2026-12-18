@@ -128,6 +128,13 @@ export function registerCoreBoot(game) {
     if (["#fish","#soft-fish"].includes(location.hash)) {game.jumpTo("lake");game.quick13("fish",true)}
     if(demo==='#market'){game.summerDay=true;game.go(4,-11.85,9.15);game.rot=-.53;game.tilt=.56;game.zoom=.94;game.preferredView()}
     if(demo==='#lin')game.enterHouse(24)
+    if(demo==='#carry')game.go(4,-102.9,28.6)
+    if(demo==='#cars')game.go(4,-51.6,28.6)
+    if(demo==='#gate')game.go(4,-76,21)
+    if(demo==='#walk'){game.previewWeather('晴');game.go(4,-76,14);game.join8('小波',2)}
+    if(demo==='#rainwalk'){game.previewWeather('晴');game.go(4,-96,13.6);setTimeout(()=>game.previewWeather('雨'),3800)}
+    if(demo==='#clinic'||demo==='#spa')game.openCare8(demo.slice(1))
+    if(demo==='#pets')game.enterHouse(10)
     if(demo==='#street'){game.previewWeather('雨');game.go(4,-81,27.8)}
     if(demo==='#neighbors')game.directory()
     requestAnimationFrame(game.tick);

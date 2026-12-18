@@ -152,7 +152,7 @@ export function registerWorldShops(game) {
         game.motions.push(() => {
           o.visible = game.wide11 || o.position.distanceToSquared(game.cat.position) < 600;
         });
-        let fn = id === 'vet19' || id === 'bath19' ? game.care19 : () => game.quick13(id);
+        let fn = id === 'vet19' || id === 'bath19' ? ()=>game.openCare8(id==='vet19'?'clinic':'spa') : () => game.quick13(id);
         game.targets.push([o, a, b, fn]);
       } else P[id] = null;
       if (north) {
@@ -204,7 +204,8 @@ export function registerWorldShops(game) {
           o.visible = true;
           return;
         }
-        o.visible = !game.raining()&&(game.wide11 || o.position.distanceToSquared(game.cat.position) < 650);
+        if(o.position.x!==0&&game.homeward8(o,i,i?9:10,target))return
+        o.visible = (game.wide11 || o.position.distanceToSquared(game.cat.position) < 650);
         let t = game.clock * .24 + i * 3.14,
           d = Math.cos(t);
         o.position.set(-24 + 6 * Math.sin(t), .09, 14.65 + i * 2.68);

@@ -5,7 +5,7 @@ export function registerWorldTraffic(game) {
     }
     let i = 0;
     for (let [x, z] of [[-101, -84], [-96, -84], [-88, -84], [-117, -15], [-112.6, -15], [-95, -15], [-69, -67], [-63, -67], [-69, 13], [-59, 13], [-114.6, 3.6], [-116, 27.8], [-107, 27.8], [-48, 27.8]]) {
-      let g = auto(i++, x, z, 1.57);
+      let g = z===27.8&&(x===-48||x===-107)?game.roadster8(x,z,Math.PI/2,x===-48?'shop':'cat'):auto(i++, x, z, 1.57);
       game.block(x, z, 3.28, 1.63);
     }
     let loops = [
@@ -17,7 +17,7 @@ export function registerWorldTraffic(game) {
       for (let j = 0; j < n; j++) {
         let a = Math.floor(j * path.length / n),
           b = (a + 1) % path.length,
-          g = auto(i++, 0, 0, 0);
+          g = j===0?game.roadster8(0,0,0):auto(i++, 0, 0, 0);
         let pt = idx => game.v(path[idx][0], .06, path[idx][1]);
         convoy.push(g);
         g.position.lerpVectors(pt(a), pt(b), j * path.length / n - a);

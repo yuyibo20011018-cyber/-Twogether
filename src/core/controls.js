@@ -194,7 +194,7 @@ export function registerCoreControls(game) {
       }
       if (map.classList.contains('large') && !map.hidden) return;
       if (k === 'v') {
-        if (!e.repeat) game.overview11();
+        if (!e.repeat) game.shop7==='mall'?game.overview11():game.invite8();
         return;
       }
       if (game.auto10 || game.walk10 || game.E13.running) return;

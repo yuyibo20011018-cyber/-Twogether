@@ -74,7 +74,8 @@ export function registerActorsTown(game) {
         };
         game.targets.push([o, ...game.errands17[id].slice(3, 5), () => game.invite17(id)]);
         game.motions.push(() => {
-          o.visible=!game.raining()||game.E13.props?.npc===g||game.E13.props?.id===id
+          if(!game.E13.running&&game.homeward8(o,i,({school:20,clean:13,flowers:23})[id]))return
+          o.visible=true
           if (game.E13.props?.npc === g) return;
           arm.rotation.x = -.42 + .21 * Math.sin(game.clock * 2 + x);
           other.rotation.x = -.35;
@@ -142,7 +143,8 @@ export function registerActorsTown(game) {
       let child = person(null, k === 1 ? 2 : 3, -143, -36 + k * 1.26, k === 1 ? 0xda735d : 0x77aea0, 1.57, .59);
       game.motions.push(() => {
         let a = game.E13.props?.id === 'school' ? game.T.MathUtils.smoothstep(game.E13.props.u, .46, .8) : 0;
-        child.visible=!game.raining()||game.E13.props?.id==="school"
+        if(!game.E13.running&&game.homeward8(child,k===1?2:3,k===1?20:28))return
+        child.visible=true
         child.position.set(-143 + a * .89, .09 + a * .038 * Math.abs(Math.sin(game.clock * 6)), -36 + k * (1.26 - .45 * a));
         child.rotation.y = 1.57 + .95 * k * a;
       });
@@ -198,7 +200,8 @@ export function registerActorsTown(game) {
         o = game.vary7(person(null, i, x, z, null, 0, .88), i, n.charCodeAt(0)),
         start = game.rand() * 2 * Math.PI;
       const house=[22,17,10,9,25,23,18,26,27,19,36,35]['春禾枫秋雪山海橙杉夏冬云'.indexOf(n)]
-      let target = [o,x,z,()=>game.show('小'+n,(game.raining()?'过来躲躲雨吧，这里淋不到。':'')+'我住在 '+house+' 幢。下雨的时候，可以来我家坐坐。',[['去串门',()=>game.neighborMenu(house)],['下次见',()=>{}]])]
+      o.position.set(x,.09,z)
+      let target = [o,x,z,()=>game.show('小'+n,(game.raining()?'我正往家跑，要一起来吗？':'')+'我住在 '+house+' 幢。下雨的时候，可以来我家坐坐。',[['一起散步',()=>game.join8('小'+n,i,house)],['去串门',()=>game.neighborMenu(house)],['下次见',()=>{}]])]
       game.targets.push(target);
       // The stroll lane is trimmed (once everything is built) to its longest stretch clear of walls, hedges and parked cars.
       let lo = 0,
@@ -209,14 +212,12 @@ export function registerActorsTown(game) {
           return !game.blocks.some(([a, b, w, h]) => Math.abs(px - a) < w + .14 && Math.abs(pz - b) < h + .14);
         };
       game.motions.push(() => {
-        if(game.raining()&&(n==='夏'||n==='冬')){
-          const u=n==='夏'?-83.78:-69.29
-          o.position.set(u,.09,29.46);o.rotation.y=Math.PI+(n==='夏'?.33:-.33)
-          o.visible=game.wide11||o.position.distanceToSquared(game.cat.position)<530
-          target[1]=u;target[2]=28.31
-          game.stride14(o,i,game.clock,0)
-          return
+        if(span>0&&!target.resume)target.resume=()=>{
+          const u=lo+(.5+.49*Math.sin(game.clock*1.65/Math.max(span,6)+start))*span
+          return [x+(vertical?0:u),z+(vertical?u:0)]
         }
+        if(span>0&&game.homeward8(o,i,house,target))return
+        game.greet8(o,'小'+n+' · '+(['早呀，Lion！','去湖边吗？','来我家坐坐？','慢点跑呀！'][house%4]))
         if (span === 0) {
           span = -1;
           let from = null;
@@ -240,7 +241,7 @@ export function registerActorsTown(game) {
         o.rotation.y = vertical ? (1 - s) * 1.57 : s * 1.57;
         target[1] = o.position.x;
         target[2] = o.position.z + .68;
-        o.visible = !game.raining()&&(game.wide11 || o.position.distanceToSquared(game.cat.position) < 530);
+        o.visible = (game.wide11 || o.position.distanceToSquared(game.cat.position) < 530);
         if (o.visible) {
           game.stride14(o, i, game.clock * 6 + start, s * .42);
           o.getObjectByName('Right' + i).rotation.x = -.22 + s * .43 * Math.sin(game.clock * 6 + start);
@@ -267,8 +268,9 @@ export function registerActorsTown(game) {
       };
       game.targets.push([o, x, z + 1.3, () => game.errands17[id] ? game.invite17(id) : game.effect(isDog ? '小狗摇着尾巴绕了一圈。' : '小猫朝 Lion 眨了眨眼。', 'mood', 4)]);
       game.motions.push(() => {
-        o.visible = (!game.raining()||game.E13.running)&&(game.wide11 || o.position.distanceToSquared(game.cat.position) < 550);
+        o.visible = (game.wide11 || o.position.distanceToSquared(game.cat.position) < 550);
         if (game.E13.props?.id === id) return;
+        if(o.position.x!==0&&game.homeward8(o,-1,({kitten:10,puppy:19,cat2:27,cat3:22,dog2:35,dog3:26})[id]))return
         o.position.set(x + .52 * Math.sin(game.clock * .85), .09, z + .27 * Math.cos(game.clock * .85));
         o.rotation.y = Math.cos(game.clock * .85) * 1.55;
         o.getObjectByName(isDog ? 'Curl' : 'Tail').rotation.y = .6 * Math.sin(game.clock * 5);
@@ -310,7 +312,17 @@ export function registerActorsTown(game) {
     game.motions.push(() => {
       let currentId = game.E13.queue[0]?.id,
         here = game.E13.running && ['visit19', 'dry19', 'can19', 'ride19'].includes(currentId);
-      let home = here || game.raining()&&!game.E13.running || (Math.hypot(game.cat.position.x + 101, game.cat.position.z - 8) < 5 || !game.light19()) && !(game.E13.running && currentId === 'lin');
+      if(!game.E13.running&&game.homeward8(game.lin17,4,24,t)){
+        leash.visible=false
+        const q=game.lin17.position,r=game.lin17.rotation.y
+        shiba.visible=game.lin17.visible;shiba.position.set(q.x-.86*Math.sin(r),.09,q.z-.86*Math.cos(r))
+        shiba.rotation.y=r;shiba.getObjectByName('Curl').rotation.y=.74*Math.sin(game.clock*8)
+        for(let j=0;j<4;j++)shiba.getObjectByName('Shin'+j).rotation.x=.42*Math.sin(game.clock*9+j*3)
+        t2[1]=q.x;t2[2]=q.z
+        return
+      }
+      shiba.visible=game.lin17.visible=true
+      let home = here || (Math.hypot(game.cat.position.x + 101, game.cat.position.z - 8) < 5 || !game.light19()) && !(game.E13.running && currentId === 'lin');
       if (game.clock % 85 < 20 && !home && !game.world19.ridePhase && !game.E13.running && game.light19() && game.cat.position.distanceTo(game.lin17.position) > 5) game.world19.ridePhase = true;
       if (game.clock % 85 >= 20 || home || game.E13.running || !game.light19()) game.world19.ridePhase = false;
       let autoRide = game.world19.ridePhase;

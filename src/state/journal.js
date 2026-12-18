@@ -51,8 +51,8 @@ export function registerStateJournal(game) {
       b.insertAdjacentHTML('beforeend', '<span style="position:absolute;z-index:3;pointer-events:none;left:' + u + '%;top:' + w + '%;transform:translate(-50%,-50%);background:#e77d40;color:white;padding:4px;border-radius:50%;font-size:10px">咪</span>');
     }
     game.btn('#studio', '关系与湖畔手记', journal12);
-    game.btn('#studio', '返回全景', () => {
-      if (game.level !== 4) game.coast11();else if (!game.wide11) game.overview11();
+    game.btn('#studio', '放大小区地图', () => {
+      game.dialog.close();if(game.level!==4)game.jumpTo('town');game.$('#district').classList.remove('folded');game.$('#district').classList.add('large')
     });
   }
   function journal12() {
@@ -186,23 +186,13 @@ export function registerStateJournal(game) {
     }], ['看看地图', atlas12]]);
   }
   function stray12(name, coat, x, z, id) {
-    let g = game.strip19(game.cat.clone());
-    g.traverse(o => {
-      if (o.isMesh) {
-        o.material = o.material.clone();
-        if (o.material.name === 'fffaf5') o.material.color.setHex(coat);
-      }
-    });
-    g.position.set(x, .07, z);
-    g.scale.setScalar(.43);
-    game.world.add(g);
-    g.visible = true;
-    game.motions.push(()=>g.visible=!game.raining())
+    const num=({橘子:22,团团:10,雪糕:9,小麦:23,小灰:26,小黑:25,小橘:35,斑斑:20})[name],g=game.pet8(num)
+    g.position.set(x,.07,z)
     g.rotation.set(0, id * 1.8, 0);
     let meet = () => {
       let s = game.social12(),
         known = s.cats.includes(name);
-      game.show(name, known ? game.pick12(['它已经记得你了，在你脚边转了一圈。', '它闭上眼睛，静静晒太阳。', '它从树后走出来，试探着靠近 Lion。']) : '它从邻居家溜达出来，远远看着 Lion。', [['拜访它的家',()=>game.neighborMenu(({橘子:22,团团:10,雪糕:9})[name])],['安静地打招呼', () => {
+      game.show(name, known ? game.pick12(['它已经记得你了，在你脚边转了一圈。', '它闭上眼睛，静静晒太阳。', '它从树后走出来，试探着靠近 Lion。']) : '它从邻居家溜达出来，远远看着 Lion。', [['拜访它的家',()=>game.neighborMenu(({橘子:22,团团:10,雪糕:9,小麦:23,小灰:26,小黑:25,小橘:35,斑斑:20})[name])],['安静地打招呼', () => {
         if (!s.cats.includes(name)) s.cats.push(name);
         game.memory12(name, '在小区花园遇见它。');
         game.effect('猫咪慢慢眨了眨眼。', 'mood', 6);
@@ -218,6 +208,7 @@ export function registerStateJournal(game) {
     game.mark(name, x, .8, z, () => game.move(x + .8, z, meet), 5);
     game.targets.push([g, x + .8, z, meet]);
     game.motions.push(() => {
+      if(game.homeward8(g,-1,num))return
       g.rotation.y = id * 1.8 + .36 * Math.sin(game.clock * .7 + id);
       g.position.y = .07 + .02 * Math.sin(game.clock * 3 + id);
     });

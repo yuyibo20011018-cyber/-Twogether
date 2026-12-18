@@ -10,7 +10,7 @@ export function registerCoreFrame(game) {
     }else game.nextFrame=0
     if (game.bench && game.dialog.open) game.finishBench("请关闭弹窗后重新测试。");
     let dt = Math.min(.33, (time - game.last) / 1000);
-    game.last = time;
+    game.last = time;game.dt8=dt;
     if (game.dialog.open || game.playing9 && game.paused9 || game.E13.paused) dt = 0;
     game.clock += dt;
     if (game.dialog.open) { game.resetTiming(); return requestAnimationFrame(tick); }
@@ -102,6 +102,7 @@ export function registerCoreFrame(game) {
     }
     game.locate();
     game.pairFrame(dt);
+    game.follow8(dt)
     const ratio = game.updateCamera(p, dt);
     let stage = game.E13.props;
     if (stage?.type === "fish" && !stage.near) {

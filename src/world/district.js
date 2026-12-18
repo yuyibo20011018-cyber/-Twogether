@@ -104,6 +104,7 @@ export function registerWorldDistrict(game) {
         g = game.holder = game.group(game.world);
       g.position.set(x, 0, z);
       g.rotation.y = yaw;
+      if(z===19)game.motions.push(()=>g.visible=!(Math.abs(game.cat.position.x+76)<8&&game.cat.position.z>9.5&&game.cat.position.z<29))
       game.box(0x564f46, 0, 4.08, 0, 12, .4, 3.7);
       game.box(0xd1bfa5, 0, 4.29, 0, 12.24, .1, 3.86);
       for (let k of [-1, 1]) {

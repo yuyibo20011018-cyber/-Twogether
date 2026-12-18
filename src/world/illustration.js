@@ -1,4 +1,42 @@
 export function registerIllustration(game){
+  const rugs=new Map()
+  game.rug8=(n,c,a,plan)=>{
+    // A separate flat textile layer keeps all yarn marks in a single draw.
+    if(!game.r.isWebGLRenderer)return
+    if(!rugs.has(n)){
+      const ctx=sheet(512)
+      if(!ctx?.ellipse)return
+      const hex=v=>'#'+v.toString(16).padStart(6,'0')
+      seed=n*781
+      ctx.fillStyle=hex(a);ctx.fillRect(0,0,512,512)
+      ctx.strokeStyle='#fff4ce';ctx.lineWidth=4
+      ctx.strokeRect(10,10,492,492);ctx.strokeRect(19,19,474,474)
+      for(let j=0;j<5;j++)for(let i=0;i<7;i++){
+        const x=64+i*64,y=72+92*j
+        ctx.save();ctx.translate(x,y);ctx.rotate((i+j)%2?.43:-.43)
+        if(plan===0||plan===3){
+          for(let k=0;k<(plan===3?8:5);k++){
+            ctx.rotate(Math.PI*2/(plan===3?8:5));leaf(ctx,0,13,5.7,10.2,0,'#fff2c8')
+          }
+          leaf(ctx,0,0,6,6,0,hex(c))
+        }else if(plan===1){
+          leaf(ctx,-7,0,7,18,-.45,hex(c));leaf(ctx,7,7,6,13,.51,'#fff4dd')
+        }else if(plan===2){
+          leaf(ctx,0,6,14,12,0,hex(c))
+          for(let k=-1;k<2;k++)leaf(ctx,k*12,-12+Math.abs(k)*5,4,6,k*.42,hex(c))
+        }else{ctx.rotate(.78);ctx.strokeRect(-12,-12,24,24)}
+        ctx.restore()
+      }
+      for(let j=0;j<14000;j++){
+        ctx.fillStyle=j%2?'#fff4e22b':'#693c291c';ctx.fillRect(rnd()*512,rnd()*512,1+6*rnd(),1.5)
+      }
+      rugs.set(n,material(ctx))
+    }
+    plane??=new game.T.PlaneGeometry()
+    const rug=new game.T.Mesh(plane,rugs.get(n))
+    rug.rotation.x=-Math.PI/2;rug.scale.set(5.2,4.07,1);rug.position.set(0,.105,.53)
+    rug.userData.dynamic=true;game.world.add(rug)
+  }
   let trees=[],art=[],seed=1,plane,field,visible=[],currentSeason
   const rnd=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
   const palettes=[
