@@ -20,11 +20,24 @@ module.exports=g=>{
  }
  assert.equal(routes,56)
  // water, tower piers, rides, arcade and outside the fence are all solid
- for(const [x,z,what] of [[23.5,-19,'lake'],[20,-9,'south bay'],[19.4,-13.4,'shore beside boardwalk'],[1.4,-12.6,'tower pier'],[-12,-9.4,'carousel'],[11.8,-9.4,'chairs'],[-4,-31.9,'arcade'],[15.6,-29.8,'drum tower'],[22,-14.6,'lantern basin'],[0,-37,'theatre'],[-10,-2,'behind shops'],[-26,-10,'outside fence'],[10,-20,'hub woodland']])assert(!g.free(x,z),what+' should be blocked')
+ for(const [x,z,what] of [[23.5,-19,'lake'],[20,-9,'south bay'],[19.4,-13.4,'shore beside boardwalk'],[1.4,-12.6,'tower pier'],[-12,-9.4,'carousel'],[11.8,-9.4,'chairs'],[-4,-31.9,'arcade'],[15.6,-29.8,'drum tower'],[22,-14.6,'lantern basin'],[0,-37,'theatre'],[-4.5,-3,'street house'],[-40,-10,'outside fence'],[-20,-8,'garden behind the midway'],[24,-26.4,'lake north shore'],[22.5,-4.8,'bay edge'],[10,-20,'hub woodland']])assert(!g.free(x,z),what+' should be blocked')
  // the tower is walk-through under its arches, the lantern platform only by the boardwalk
  assert(g.free(0,-14)&&g.free(0,-15.2)&&g.free(-1.2,-14),'tower passage')
  assert(g.free(21,-14.6)&&g.free(19.2,-14.6),'boardwalk and platform')
+ // Beta 15 spots: every queue point stands on the walk and is reachable from the gate and back
+ assert(L.SPOTS.length>=13&&new Set(L.SPOTS.map(s=>s.id)).size===L.SPOTS.length,'spot table')
+ for(const sp of L.SPOTS){
+  assert(g.free(...sp.queue),'spot stand point '+sp.id)
+  for(const [a,b] of [[L.GATE,sp.queue],[sp.queue,L.GATE]]){
+   const path=g.route(...b,...a),[x,z]=path.at(-1)||a
+   assert(Math.hypot(x-b[0],z-b[1])<.45,sp.id+' route ended at '+[x,z])
+   let prev=a
+   for(const step of path){assert(clear(...prev,...step),sp.id+' route crosses water or a wall near '+step);prev=step}
+   longest=Math.max(longest,path.length)
+  }
+ }
+ for(const [x,z] of L.PARADE)assert(L.onWalk(x,z),'parade point on the walk '+[x,z])
  g.parkGuide9()
  g.dialog.close?.()
- console.log('West park routes passed',routes,'longest',longest)
+ console.log('West park routes passed',routes,'spots',L.SPOTS.length,'longest',longest)
 }

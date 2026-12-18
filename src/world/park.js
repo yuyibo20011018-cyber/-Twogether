@@ -36,8 +36,35 @@ export function registerPark(game){
     {k:'s',v:[[[12.8,-25.4],[16.4,-22.4],[17.2,-19]],2.2],t:'loop'},
     {k:'s',v:[[[17.2,-19],[17.2,-8]],2],t:'shore'},
     {k:'s',v:[[[17.2,-8],[16.8,-4.6],[12,-3.4],[8.2,-4.2],[7,-5.8]],2],t:'loop'},
-    {k:'c',v:[17.8,-4.4,2.2],t:'deck'}
+    {k:'c',v:[17.8,-4.4,2.2],t:'deck'},
+    // Beta 15 expansion: west midway avenue, canyon trail, coaster path north of the lake, pirate bay walk
+    {k:'s',v:[[[-7.2,-6.2],[-8.6,-1.0],[-25,-1.0]],2.4],t:'avenue'},
+    {k:'s',v:[[[-23,-1.6],[-24.4,-6.4],[-26.6,-9.6]],2.2],t:'trail'},
+    {k:'c',v:[-27.2,-11,2],t:'station'},
+    {k:'s',v:[[[15.4,-23.4],[19.2,-27.2],[27,-28.4]],2.2],t:'trail'},
+    {k:'c',v:[28.8,-28.4,2],t:'station'},
+    {k:'s',v:[[[19.4,-3.8],[24,-2.8],[27.6,-3.4]],2.2],t:'trail'},
+    {k:'c',v:[28.4,-3.6,1.7],t:'station'}
   ]
+  // New attractions (not part of the old six-station save). Each spot has a queue point on the walk and a
+  // reserved plot for its buildings; add-on modules register what happens there in game.parkActs12[id].
+  const SPOTS=[
+    {id:'coaster',kind:'ride',name:'星轨过山车',short:'过山车',zone:'星轨林',queue:[27.4,-28.4],at:[32,-28],plot:[27,39,-42,-14],c:'#5b5fc7'},
+    {id:'rapids',kind:'ride',name:'猫爪峡谷漂流',short:'漂流',zone:'猫爪峡谷',queue:[-27.2,-11],at:[-31,-24],plot:[-38,-25,-38,-12.6],c:'#2f8f9d'},
+    {id:'pirate',kind:'ride',name:'风帆海盗船',short:'海盗船',zone:'风帆海湾',queue:[28.4,-3.6],at:[32,-7.5],plot:[29.8,37,-13,-1.4],c:'#a0523a'},
+    {id:'bumper',kind:'ride',name:'碰碰猫车场',short:'碰碰车',zone:'游戏长廊',queue:[-25,-1],at:[-30,-2.4],plot:[-34,-26.6,-5.8,1.2],c:'#e2574c'},
+    {id:'balloon',kind:'game',name:'打气球',short:'气球',zone:'游戏长廊',queue:[-10.6,-1.4],at:[-10.6,-3.1],plot:[-11.7,-9.5,-4.4,-2.3],c:'#e85d75'},
+    {id:'rings',kind:'game',name:'套圈圈',short:'套圈',zone:'游戏长廊',queue:[-13.1,-1.4],at:[-13.1,-3.1],plot:[-14.2,-12,-4.4,-2.3],c:'#f0a23a'},
+    {id:'claw',kind:'game',name:'抓娃娃机',short:'娃娃',zone:'游戏长廊',queue:[-15.6,-1.4],at:[-15.6,-3.1],plot:[-16.7,-14.5,-4.4,-2.3],c:'#b36ad1'},
+    {id:'watergun',kind:'game',name:'水枪射击',short:'水枪',zone:'游戏长廊',queue:[-18.1,-1.4],at:[-18.1,-3.1],plot:[-19.2,-17,-4.4,-2.3],c:'#3b9bd9'},
+    {id:'treasure',kind:'game',name:'寻宝探险',short:'寻宝',zone:'游戏长廊',queue:[-20.6,-1.4],at:[-20.6,-3.1],plot:[-21.7,-19.5,-4.4,-2.3],c:'#8a6a3a'},
+    {id:'icecream',kind:'shop',name:'铃铛冰淇淋',short:'冰淇淋',zone:'风铃街',queue:[1.9,-1.5],at:[2.6,-1.5],c:'#f28fb0'},
+    {id:'souvenir',kind:'shop',name:'风铃纪念品店',short:'纪念品',zone:'风铃街',queue:[-1.9,-1.5],at:[-2.6,-1.5],c:'#3f8a7c'},
+    {id:'restaurant',kind:'shop',name:'湖畔猫爪餐厅',short:'餐厅',zone:'月牙湖',queue:[16.4,-13.8],at:[13.2,-14],plot:[10.6,15.6,-18,-10.4],c:'#c9774f'},
+    {id:'balloons',kind:'shop',name:'气球车',short:'气球车',zone:'钟塔花园',queue:[3.6,-7.3],at:[4.6,-8.1],c:'#ff8a5c'}
+  ]
+  // Parade route (polyline on the walk): street, around the hub ring, up to the market and back down.
+  const PARADE=[[0,-.5],[0,-7],[-5.6,-11],[-5.6,-17],[0,-20.6],[0,-28.9],[-6,-28.9],[6,-28.9],[0,-28.9],[0,-20.6],[5.6,-17],[5.6,-11],[0,-7],[0,-.5]]
   // Over-water walk: boardwalk and the lantern platform. Only reachable from the shore promenade.
   const BRIDGE=[
     {k:'s',v:[[[18,-14.6],[20.4,-14.6]],1.4],t:'boardwalk'},
@@ -46,7 +73,7 @@ export function registerPark(game){
   // Crescent lake (x,z). The west shore bends around the boardwalk.
   const LAKE=[[18.5,-21.4],[19.6,-23.4],[22.2,-24.4],[24.8,-22.8],[26.2,-18.6],[26.4,-13.4],[25.6,-8.6],[23.6,-6.2],[21,-6],[19.2,-7.2],[18.6,-9.4],[19.3,-11.6],[18.6,-13.4],[18.5,-16],[19.2,-18.4]]
   // Park outline used for the fence line, forests and the map silhouette.
-  const OUTLINE=[[-5,6.4],[5,6.4],[9,1.2],[19.5,-.6],[27.5,-4.8],[29,-15],[28,-26],[21.5,-34.5],[10,-37.6],[-2,-38.2],[-14,-36.4],[-23.5,-31.5],[-27.4,-22],[-24,-12.5],[-19,-3.6],[-9.5,1.4]]
+  const OUTLINE=[[-5,6.4],[5,6.4],[9,1.2],[19.5,.2],[30,.6],[37.6,-2.4],[39.4,-14],[39.4,-34],[34,-42.4],[21.5,-38.6],[10,-39],[-2,-39.4],[-14,-39],[-27,-39.6],[-37.6,-36],[-38.6,-22],[-36,-8],[-34.6,1.8],[-24,2.4],[-9.5,2.2]]
   const seg=(x,z,a,b,c,d)=>{
     const dx=c-a,dz=d-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1)))
     return Math.hypot(x-a-dx*t,z-b-dz*t)
@@ -72,7 +99,18 @@ export function registerPark(game){
   const onWalk=(x,z)=>WALK.some(s=>inShape(x,z,s))
   // Park outline, lake shore and bridge decks in one test. Furniture still goes through game.blocks.
   game.parkInside12=(x,z)=>onBridge(x,z)||onWalk(x,z)&&!onWater(x,z)
-  game.parkLayout12={HUB,GATE,EXIT,STATIONS,WALK,BRIDGE,LAKE,OUTLINE,onWater,onBridge,onWalk}
+  game.parkLayout12={HUB,GATE,EXIT,STATIONS,SPOTS,PARADE,WALK,BRIDGE,LAKE,OUTLINE,onWater,onBridge,onWalk}
+  // add-on modules push builders here (called with the park kit) and register spot actions by id
+  game.parkAddons12??=[];game.parkActs12??={}
+  game.parkVisit12=id=>{
+    const sp=SPOTS.find(s=>s.id===id);if(!sp)return
+    const [x,z]=sp.queue
+    game.move(x,z,()=>{
+      if(game.shop7!=='park'||Math.hypot(game.cat.position.x-x,game.cat.position.z-z)>.55)return
+      const act=game.parkActs12[id]
+      if(act)act(sp);else game.show(sp.name,'这里还在搭建，过几天再来看看吧。',[['好的',()=>{}]])
+    })
+  }
   game.fairWin11=id=>{
     const book=card(),tickets=book.tickets11??=[]
     if(!fairIds.includes(id)||tickets.includes(id))return
@@ -84,12 +122,12 @@ export function registerPark(game){
     game.save()
   }
   // ── Guide map: drawn from the same layout table, projected straight from x,z ──
-  const MAP={x0:-28,z0:-39,w:58,h:46,k:10}
+  const MAP={x0:-40,z0:-44,w:80,h:51,k:10}
   const px=x=>((x-MAP.x0)*MAP.k).toFixed(1),pz=z=>((z-MAP.z0)*MAP.k).toFixed(1)
   const pts=list=>list.map(([x,z])=>px(x)+' '+pz(z)).join(' L')
   function mapSvg(){
     const L=game.parkLayout12,trees=[]
-    for(const [x,z,r] of game.parkTrees12||[])if(trees.length<260)trees.push('<circle cx="'+px(x)+'" cy="'+pz(z)+'" r="'+(r*MAP.k*.55).toFixed(1)+'"/>')
+    for(const [x,z,r] of game.parkTrees12||[])if(trees.length<340)trees.push('<circle cx="'+px(x)+'" cy="'+pz(z)+'" r="'+(r*MAP.k*.55).toFixed(1)+'"/>')
     const shape=s=>{
       const {k,v}=s
       if(k==='r')return '<rect x="'+px(v[0])+'" y="'+pz(v[2])+'" width="'+((v[1]-v[0])*MAP.k)+'" height="'+((v[3]-v[2])*MAP.k)+'" rx="6"/>'
@@ -112,7 +150,10 @@ export function registerPark(game){
     <g transform="translate(${px(HUB[0])} ${pz(HUB[1])})"><path d="M-11 9V-14L0 -32L11 -14V9Z" fill="#fff4d6" stroke="#9a5a37" stroke-width="3"/><circle cy="-12" r="6" fill="#ffd772" stroke="#9a5a37" stroke-width="2"/><path d="M0 -32V-41" stroke="#9a5a37" stroke-width="3"/><path d="M1 -41L9 -38.5L1 -36Z" fill="#3f8f86"/><path d="M-4 -14V-4M4 -14V-4" stroke="#c0704a" stroke-width="2"/></g>
     <g fill="#e9b07c" stroke="#9a5a37" stroke-width="2">${[-1,1].map(s=>[0,1,2,3].map(j=>'<rect x="'+px(s>0?2.6:-6.4)+'" y="'+pz(-5.2+j*2.05)+'" width="'+3.8*MAP.k+'" height="'+1.9*MAP.k+'" rx="3"/>').join('')).join('')}</g>
     <g fill="#8b5d47">${[-8,-4,0,4].map((x,i)=>'<rect x="'+px(x-1.6)+'" y="'+pz(-33)+'" width="'+3.2*MAP.k+'" height="'+1.8*MAP.k+'" rx="3" fill="'+['#c35a4a','#e3a13d','#3f8a7c','#7a62a6'][i]+'"/>').join('')}<path d="M${px(-3.4)} ${pz(-34.2)}Q${px(-1)} ${pz(-37.6)} ${px(1.4)} ${pz(-34.2)}Z" fill="#6b4a6e"/></g>
+    <g stroke-width="3">${L.SPOTS.filter(s=>s.plot&&s.kind==='ride').map(s=>{const [a,c,f,g]=s.plot;return '<rect x="'+px(a)+'" y="'+pz(f)+'" width="'+(c-a)*MAP.k+'" height="'+(g-f)*MAP.k+'" rx="28" fill="'+s.c+'" fill-opacity=".16" stroke="'+s.c+'" stroke-opacity=".5" stroke-dasharray="8 6"/>'}).join('')}</g>
+    <g stroke="#fffbe9" stroke-width="3">${L.SPOTS.filter(s=>s.kind!=='ride').map(s=>'<circle cx="'+px(s.at[0])+'" cy="'+pz(s.at[1])+'" r="9" fill="'+s.c+'"/>').join('')}</g>
     <g fill="#295b50" font-size="15" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fffbe9" stroke-width="4">
+    <text x="${px(-15.5)}" y="${pz(1.9)}">游戏长廊</text><text x="${px(-31.5)}" y="${pz(-37)}">猫爪峡谷</text><text x="${px(33)}" y="${pz(-40)}">星轨林</text><text x="${px(33.5)}" y="${pz(-.6)}">风帆海湾</text>
     <text x="${px(0)}" y="${pz(5.2)}">入口 · 风铃街</text><text x="${px(0)}" y="${pz(-26)}">夜市街</text><text x="${px(21.8)}" y="${pz(-20)}">月牙湖</text><text x="${px(-21)}" y="${pz(-28.6)}">纸鸢草坡</text><text x="${px(-10)}" y="${pz(-3.4)}">暖阳花园</text><text x="${px(14)}" y="${pz(-1.6)}">风帆观景台</text><text x="${px(0)}" y="${pz(-9.6)}">钟塔花园</text></g>
     <circle cx="${px(cat.x)}" cy="${pz(cat.z)}" r="10" fill="#ec5739" stroke="white" stroke-width="4"/>
     </svg>`
@@ -135,8 +176,12 @@ export function registerPark(game){
     #windMap11 .list{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
     #windMap11 .list button{margin:0;padding:7px 4px;font-size:clamp(11px,3vw,14px);background:#fffbed;color:#244c42;box-shadow:0 2px 0 #55412d42}
     #windMap11 .list button.won{background:#226458;color:white}
-    @media(max-width:480px){#windMap11 .map button span{display:none}#windMap11 .map button{padding:3px}#windMap11 .map button b{width:26px;height:26px;font-size:14px}#windMap11 .list{grid-template-columns:repeat(2,1fr)}}
-    </style><div class="map">${mapSvg()}</div><div class="list"></div>`
+    #windMap11 h3{margin:10px 4px 2px;font-size:14px;color:#2f6a5e}
+    #windMap11 .list.small{grid-template-columns:repeat(4,1fr)}
+    #windMap11 .list.small button{padding:6px 2px;font-size:clamp(11px,2.9vw,13px)}
+    #windMap11 .map button.spot b{border-radius:8px}
+    @media(max-width:480px){#windMap11 .map button span{display:none}#windMap11 .map button{padding:3px}#windMap11 .map button b{width:26px;height:26px;font-size:14px}#windMap11 .list{grid-template-columns:repeat(2,1fr)}#windMap11 .list.small{grid-template-columns:repeat(3,1fr)}}
+    </style><div class="map">${mapSvg()}</div><h3>经典项目</h3><div class="list"></div><h3>新游乐设施</h3><div class="list rides"></div><h3>游戏长廊</h3><div class="list small games"></div><h3>美食与商店</h3><div class="list small shops"></div>`
     game.$('section').append(map)
     STATIONS.forEach((s,i)=>{
       const won=i<3?book.stamps.includes(i):tickets.includes(fairIds[i-3])
@@ -151,6 +196,19 @@ export function registerPark(game){
       row.className=won?'won':'';row.textContent=(won?'✓ ':(i+1)+' · ')+s.name
       row.onclick=pin.onclick
       map.querySelector('.list').append(row)
+    })
+    SPOTS.forEach((s,n)=>{
+      const go=()=>{game.ding();game.dialog.close();game.parkVisit12(s.id)},done=!!game.parkDone12?.(s.id)
+      if(s.kind==='ride'){
+        const pin=document.createElement('button'),[x,z]=s.queue
+        pin.className='spot'+(done?' won':'');pin.setAttribute('aria-label',s.name)
+        pin.innerHTML='<b style="background:'+s.c+'">'+(done?'✓':7+n)+'</b><span>'+s.short+'</span>'
+        pin.style.left=((x-MAP.x0)/MAP.w*100)+'%';pin.style.top=((z-MAP.z0)/MAP.h*100)+'%'
+        pin.onclick=go;map.querySelector('.map').append(pin)
+      }
+      const row=document.createElement('button')
+      row.className=done?'won':'';row.textContent=(s.kind==='ride'?(done?'✓ ':(7+n)+' · ')+s.name:(done?'✓ ':'')+s.short)
+      row.onclick=go;map.querySelector(s.kind==='ride'?'.rides':s.kind==='game'?'.games':'.shops').append(row)
     })
     game.btn('section','乘车回小区',()=>{game.dialog.close();game.move(...EXIT,()=>game.leave7())})
     game.btn('section','弹珠纪录 '+book.best+' 球 · 再战',()=>{game.dialog.close();visit(2)},'action')
@@ -230,7 +288,7 @@ export function registerPark(game){
     // ── Zone: ground, paths and the park edge ──
     function zoneGround(){
       b(0x86ba6f,0,-.17,-16,96,.29,84)
-      b(0x9ccc7c,0,-.155,-16,58,.27,48)
+      b(0x9ccc7c,0,-.155,-17.5,80,.27,51)
       const pave={exit:0xf3dcb0,gate:0xf6e0b5,street:0xf1d4a2,plaza:0xf5dfb3,ring:0xefcc9a,spoke:0xf7e5c2,loop:0xf0d2a0,meadow:0xa8d47a,market:0xe6bf8e,clearing:0xdcc49f,shore:0xead5ad,deck:0xc9935c}
       P.WALK.forEach((s,n)=>{
         const c=pave[s.t]??0xf0d2a0,y=.006+n*.0012,curb=s.t!=='meadow'&&s.t!=='deck'
@@ -1400,7 +1458,7 @@ export function registerPark(game){
     // ── Zone: woodland belts, garden shrubs and the northern ridge ──
     // Trees never stand within a sightline south of a walkable cell, so Lion stays in view.
     function zoneForest(){
-      const trees=[],reserved=[[-7.6,7.6,-6.4,3.4],[-16.6,-7.4,-14,-1.2],[7.2,16.4,-14,-1.2],[-12,9,-38,-30.2],[13,18.4,-32.4,-27.2],[-22,-17.6,-25,-22]]
+      const trees=[],reserved=[[-7.6,7.6,-6.4,3.4],[-16.6,-7.4,-14,-1.2],[7.2,16.4,-14,-1.2],[-12,9,-38,-30.2],[13,18.4,-32.4,-27.2],[-22,-17.6,-25,-22],...P.SPOTS.filter(s=>s.plot).map(s=>s.plot)]
       const walkNear=(x,z,r)=>{for(let a=0;a<8;a++){const u=x+r*Math.cos(a*tau/8),w=z+r*Math.sin(a*tau/8);if(P.onWalk(u,w)||P.onBridge(u,w))return true}return P.onWalk(x,z)}
       const hidesWalk=(x,z,h)=>{for(let k=.8;k<h*1.35;k+=.7)for(const dx of [-1,0,1])if(P.onWalk(x+dx,z-k)||P.onBridge(x+dx,z-k))return true;return false}
       const nearWater=(x,z,r)=>{for(let a=0;a<6;a++)if(P.onWater(x+r*Math.cos(a*tau/6),z+r*Math.sin(a*tau/6)))return true;return false}
@@ -1551,6 +1609,14 @@ export function registerPark(game){
       return n
     }
     zoneForest();zoneLights()
+    // queue rings and labels for the new spots (games add their own booth labels), then the add-on builders
+    for(const sp of P.SPOTS){
+      const [x,z]=sp.queue
+      hoop(gold,x,.058,z,.6,.04)
+      if(sp.kind!=='game')game.mark(sp.name,x,1.5,z-.4,()=>game.parkVisit12(sp.id),13)
+    }
+    const kit={P,b,e,d,hoop,block,twig,v,lampHead,hash,night,dusk,season,tau,cream,red,teal,gold,wood,colors,inPoly}
+    for(const f of game.parkAddons12)try{f(kit)}catch(err){console.error('park add-on failed',err)}
     // Spatial batching: the global pass would merge every copy of a shape across the whole park into
     // one instanced mesh whose bounds cover everything, so nothing could be frustum-culled. Bucket the
     // heavier static meshes into 16 m cells (ground slabs and cheap shapes in one shared batch) and batch each cell on its own.
