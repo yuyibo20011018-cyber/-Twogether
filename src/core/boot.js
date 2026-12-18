@@ -129,6 +129,11 @@ export function registerCoreBoot(game) {
     if(demo==='#market'){game.summerDay=true;game.go(4,-11.85,9.15);game.rot=-.53;game.tilt=.56;game.zoom=.94;game.preferredView()}
     if(demo==='#quay'||demo==='#album'){game.go(4,23,-46);game.afterStart9=demo==='#album'?game.lakeStory13:game.quayIndex13}
     if(/^#quay[0-5]$/.test(demo))game.openQuayDemo13(+demo.slice(-1))
+    if(demo==='#summer15'){game.summerDay=true;game.summerLane15()}
+    if(demo==='#artist15'){game.summerDay=true;game.lakeLens15(36.34,-43.24,-.19,.45,.63)}
+    if(demo==='#vista15'){game.summerDay=true;game.go(4,50,-46);game.northView12()}
+    if(demo==='#supper15'){game.summerDay=true;game.restaurant15()}
+    if(demo==='#banks15'){game.summerDay=true;game.lakeLens15(54,-46,.37,.42,.84)}
     if(demo==='#lake14'){game.go(4,50,-46);game.aerial14()}
     if(demo==='#north'){game.go(4,50,-46);game.northView12()}
     if(demo==='#overview14'){game.go(4,50,-46);game.afterStart9=()=>game.overview14()}

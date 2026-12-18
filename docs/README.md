@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-[Beta 14 金鸡湖长堤](TEAM14.md) 记录本版分工和试玩入口。运行版本以 [package.json](../package.json) 为准。
+[Beta 15 李公堤的夏天](TEAM15.md) 记录本版分工和试玩入口。运行版本以 [package.json](../package.json) 为准。
 
 ## 设计参考
 

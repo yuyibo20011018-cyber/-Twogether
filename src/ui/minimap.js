@@ -108,7 +108,7 @@ export function registerUiMinimap(game) {
     bg+=rect(13,-46,16,6,'#d9ac75',0)+rect(50,-55,3,12,'#d9ac75',0)+rect(50,-64,10,8,'#f6dfae',0)
     bg+='<path d="M2 -46H79V-17H111 M106 -17V-44H91V-58 M50 -46V-64 M2 -1.5H128 M79 -17V-1.5 M111 -17V-1.5" fill="none" stroke="#fff7da" stroke-linejoin="round" stroke-width="1.9"/>'
     bg+='<path d="M46 -62h8v-3l-4 -2 -4 2Z" fill="#876045"/><path d="M45 -65Q48 -65 50 -68Q52 -65 55 -65Z" fill="#374e56"/>'
-    for(const [x,z,t] of [[50,-70,'湖心亭'],[13,-51,'石拱桥'],[31,-35,'李公堤'],[126,-24,'东街'],[78,-30,'听潮埠'],[106,-43,'望湖角'],[65,-58,'望湖台'],[108,-69,'摩天轮'],[48,5,'南岸步道']])bg+=txt(x,z,t,'#30534b',3.5)
+    for(const [x,z,t] of [[50,-70,'湖心亭'],[13,-51,'石拱桥'],[31,-35,'李公堤'],[125,-24,'枇杷小馆'],[78,-30,'听潮埠'],[106,-43,'望湖角'],[65,-58,'望湖台'],[108,-69,'摩天轮'],[48,5,'南岸步道']])bg+=txt(x,z,t,'#30534b',3.5)
     for(let j=0;j<12;j++){
       const a=j*Math.PI/6,u=108+Math.cos(a)*7.2,v=-58+Math.sin(a)*7.2
       bg+='<path d="M108 -58L'+u+' '+v+'" stroke="#fffae4" stroke-width=".55"/>'+rect(u,v,2,2,['#bc5844','#245e6a','#dc9635'][j%3],.8)
@@ -172,7 +172,7 @@ export function registerUiMinimap(game) {
       if(x>5){
         if(x<17&&Math.abs(z+18)<4)return game.jumpTo('marina')
         if(Math.abs(x-13)<6&&Math.abs(z+51)<3||Math.abs(x-31)<6&&Math.abs(z+35)<3)return game.jumpTo('north')
-        if(Math.abs(x-126)<5&&Math.abs(z+24)<3)return game.move(119,-17)
+        if(Math.abs(x-125)<8&&Math.abs(z+24)<4)return game.jumpTo('supper15')
         if(Math.abs(x-78)<5.5&&Math.abs(z+30)<3)return game.move(78,-29)
         if(Math.abs(x-65)<6&&Math.abs(z+58)<3)return game.move(65,-53)
         if(Math.abs(x-48)<8&&Math.abs(z-5)<3)return game.move(48,-1.5)

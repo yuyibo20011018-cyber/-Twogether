@@ -193,6 +193,8 @@ Object.assign(global, {
   require("./life.cjs")(runtime,()=>runtime.tick(t+=100));
   require("./supper.cjs")(runtime);
   require("./north.cjs")(runtime);
+  require("./supper15.cjs")(runtime)
+  require("./lake15.cjs")(runtime)
   process.exit(0);
 })().catch(e => {
   console.error(e.stack.slice(-900));

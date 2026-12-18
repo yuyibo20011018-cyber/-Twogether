@@ -3,6 +3,11 @@ export function registerPortals(game) {
   const distance=d=>Math.hypot(game.cat.position.x-d.x,game.cat.position.z-d.z)
   function jump(place) {
     if(game.E13.running||game.playing9)return game.speak('请先结束当前活动')
+    if(place==='summer15'||place==='supper15'){
+      if(game.auto10)game.halt11()
+      game.wake();game.resetKeys();game.$('#district').classList.remove('large')
+      return place==='summer15'?game.lakeAlbum15():game.restaurant15()
+    }
     if(place==='quay')return game.quayIndex13()
     if(place==='story13')return game.lakeStory13()
     if(['north','wheel','marina','pavilion'].includes(place)){
@@ -45,7 +50,7 @@ export function registerPortals(game) {
     else game.go(+place)
   }
   function choose(){
-    const rows=[['家门口 · 乘车去乐园','park'],['北岸 · 李公堤','north'],['湖心双檐亭','pavilion'],['逛六间小店','quay'],['相册里少了谁','story13'],['望湖角摩天轮','wheel'],['水上码头','marina'],['松风澡堂','bath'],['邻居簿 · 串门','neighbors'],['北岸宠物医院','clinic'],['泡泡宠物美容','spa'],['夏日花径','summer'],['庭院','yard'],['客厅','home'],['小区','town'],['湖边','lake'],['二楼','2'],['三楼','3'],['南门街','street'],
+    const rows=[['家门口 · 乘车去乐园','park'],['李公堤 · 夏日取景册','summer15'],['枇杷小馆','supper15'],['北岸 · 李公堤','north'],['湖心双檐亭','pavilion'],['逛六间小店','quay'],['相册里少了谁','story13'],['望湖角摩天轮','wheel'],['水上码头','marina'],['松风澡堂','bath'],['邻居簿 · 串门','neighbors'],['北岸宠物医院','clinic'],['泡泡宠物美容','spa'],['夏日花径','summer'],['庭院','yard'],['客厅','home'],['小区','town'],['湖边','lake'],['二楼','2'],['三楼','3'],['南门街','street'],
       ...Object.entries(game.shops7).map(([id,s])=>[s.name,id])]
     game.show('去哪里','点地点直接到达，也可以走上门口的光圈。',rows.map(([name,id])=>[name,()=>jump(id)]))
   }

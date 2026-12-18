@@ -1,6 +1,6 @@
 # Twogether · Lion 的小家
 
-**1.2.0 Beta 14 金鸡湖长堤**　[进入游戏](https://twogether-lion-play.quickactor2.chatgpt.site/) · [本版更新](docs/TEAM14.md) · [开发指南](docs/DEVELOPMENT.md) · [文档目录](docs/README.md)
+**1.2.0 Beta 15 李公堤的夏天**　[进入游戏](https://twogether-lion-play.quickactor2.chatgpt.site/) · [本版更新](docs/TEAM15.md) · [开发指南](docs/DEVELOPMENT.md) · [文档目录](docs/README.md)
 
 在 29 幢照顾 Lion，沿湖走到北岸，或跟家人开车去西郊风铃乐园。在线版沿用原站访问权限。离线试玩可下载根目录的 [index.html](index.html)，用浏览器打开。存档保存在当前浏览器，不同站点之间独立。
 

@@ -90,7 +90,7 @@ export function registerCauseway(game) {
   function guide(){
     const book=album()
     game.show('李公堤 · 北岸漫游','从石拱桥上堤，穿过村口的月门，沿柳堤往东去茶楼。茶楼南面是通往听潮埠的长堤。每处留下一个选择，集满四枚游印得 18 金币。',[
-      ['逛六间小店',game.quayIndex13],['相册里少了谁',game.lakeStory13],
+      ['夏日取景册',game.lakeAlbum15],['逛六间小店',game.quayIndex13],['相册里少了谁',game.lakeStory13],
       ...tour.map(([name],i)=>[(book[i]?'✓ ':'')+name,()=>goTo(i)]),
       ['远眺湖城',game.northView12],['沿街近景',()=>{game.rot=-.36;game.tilt=.71;game.zoom=1.08}],
       ['南堤 · 听潮埠',()=>walkTo(78,-29,mooring)],
@@ -184,7 +184,11 @@ export function registerCauseway(game) {
       const n=Math.ceil(vertical?a-b:r-l),step=(vertical?a-b:r-l)/n
       for(let j=0;j<n;j++){
         const q=step*(j+.5),x=vertical?(l+r)/2:l+q,z=vertical?b+q:(a+b)/2
-        B(j%2?0xe3d9c4:0xe8e0cd,x,.061,z,vertical?r-l:step-.015,.012,vertical?step-.015:a-b)
+        const span=(vertical?r-l:a-b)/3
+        for(let k=-1;k<=1;k++){
+          const color=[0xdacdb5,0xe7dcc6,0xe9dfc9,0xe1d7c4,0xe8dac2][(j*3+k+1)%5]
+          B(color,x+(vertical?span*k:0),.061,z+(vertical?0:span*k),vertical?span-.016:step-.01,.012,vertical?step-.01:span-.016)
+        }
       }
     }
     path(21,82,-48.35,-43.65)
@@ -200,14 +204,33 @@ export function registerCauseway(game) {
     path(128,144,-13.5,-10.5)
     path(124,128,-11,-3.5,true)
     function willow(x,z){
-      C(0x6d5139,x,1.52,z,.36,3)
-      C(0x7b8559,x,.13,z,1.42,.24)
-      game.block(x,z,1.3,1.3)
-      for(let j=0;j<10;j++){
-        const u=x+Math.cos(j*.63)*1.05,v=z+Math.sin(j*.63)*1.05
-        E([0x477554,0x7d9e48,0x64964c][j%3],u,3.19+.28*Math.sin(j*2),v,1.82,1.32,1.72)
-        E(0x83a957,u+.57*Math.cos(j*.63),2.37,v+.57*Math.sin(j*.63),.27,1.48+j%3*.38,.24)
+      const g=game.makeObj13(()=>{
+        C(0x795131,0,1.52,0,.31,3)
+        const leaf=game.willowLeaf15()
+        const dab=game.geo.willowDab15??=new game.T.SphereGeometry(.5,8,5)
+        const palette=[[0x276646,0x59a147,0xa2d447],[0x16583e,0x448c39,0x90c537],[0x9d5535,0xdf8f2a,0xffcd4a],[0x385453,0x62847a,0xabc8b8]][game.season]
+        for(let j=0;j<9;j++){
+          const a=j*.698+x*.6,u=Math.cos(a),v=Math.sin(a),h=3.15+.29*Math.sin(j*2+x)
+          game.mesh(dab,palette[0],u,h,v,1.95,1.39,1.86)
+          game.mesh(dab,palette[1],u-.1,h+.31,v,1.98,1.28,1.83)
+          game.mesh(dab,palette[2],u-.21,h+.59,v,1.57,1.01,1.49)
+          for(let k=0;k<3;k++){
+            const t=a+k*.24,L=1.4+1.2*Math.sin(t*14)**2
+            game.mesh(leaf,palette[1+(j+k)%2],1.64*Math.cos(t),h+.28-L/2,1.64*Math.sin(t),1.52,L,1.5,.12,-t)
+          }
+        }
+        game.mesh(dab,palette[2],-.14,4.04,.03,2.22,.87,2.06)
+      })
+      game.batch(g);g.position.set(x,0,z);game.towers16.push({g,x,z,h:4.6})
+      C(0x958567,x,.109,z,1.38,.19)
+      const petal=game.geo.willowDab15
+      for(let i=0;i<13;i++){
+        const a=i*2.4,u=x+.49*Math.sin(a),v=z+.49*Math.cos(a),h=.23+.05*Math.sin(i*4)
+        game.mesh(petal,i%2?0x459849:0x7fbb42,u,h,v,.52,.39,.5)
+        for(let k=0;k<3;k++)
+          game.mesh(petal,[0xffeba2,0xfffaf2,0xff948a][i%3],u+.11*Math.sin(k*2.1),h+.172,v+.1*Math.cos(k*2.1),.136,.103,.14)
       }
+      game.block(x,z,1.3,1.3)
     }
     for(const [x,z] of [[22,-40.5],[39,-41],[31,-52],[63.5,-40.5],[79.4,-53],[82.6,-25.8],[90,-23.5],[100.5,-23.5],[113,-12],[73,-9],[87,-7],[96,-9],[119,-8],[126,-17],[134,-9],[140,-12]])
       willow(x,z)
@@ -240,11 +263,33 @@ export function registerCauseway(game) {
       ['评弹馆',0,0x9d3029,1.43],
       ['湖光照相馆',0,0x2d5965,.13]
     ]
+    // One folded mesh per roof face, instanced on the reverse slope. Corrugated
+    // upper tiles, fascia and the underside share vertices, including the curled corners.
+    function blackTiles(id,w,d,rise,curl){
+      const key='quayTile15/'+id
+      if(game.geo[key])return game.geo[key]
+      const cols=Math.round(w*3.55)*2,rows=4
+      const roof=new game.T.PlaneGeometry(1,1,cols,2*rows+1)
+      for(let j=0;j<=2*rows+1;j++){
+        const back=j>rows,t=(back?2*rows+1-j:j)/rows
+        for(let i=0;i<=cols;i++){
+          const u=2*i/cols-1
+          const curve=rise*(1-t)**1.55+curl*u**8*t**2
+          roof.attributes.position.setXYZ(j*(cols+1)+i,u*(w/2+.19+.31*t),
+            curve+(back?-.13:i%2?.052:0),t*(d/2+.58))
+        }
+      }
+      roof.computeVertexNormals()
+      return game.geo[key]=roof
+    }
     function hall(id,x,z,width,depth,height){
       game.block(x,z,width+.25,depth+.72)
       const [name,turn,color,upper]=shops[id],w=turn?depth:width,d=turn?width:depth
       const f=d/2,h=height+upper,wood=id===5?0x493e3a:0x60392e,plaster=id%2?0xf6f1e3:0xfff9e9
-      const glass=game.night?0xffc66e:[0x548781,0xbf8a7a,0xb0865e,0x769393,0xa7735a,0x446675][id]
+      const glass=game.night?0xffc66e:[0xb8a879,0xe3b293,0xdfb37f,0xc0ad82,0xd39268,0x759696][id]
+      const rise=[1.58,.98,.84,1.23,1.73,1.01][id],curl=[.49,.26,.15,.32,.56,.12][id]
+      const roof=blackTiles(id,w,d,rise,curl)
+      const reach=[1.33,.87,1.24,1.13,1.36,.81][id],edgeZ=f+reach
       const shop=game.makeObj13(g=>{
         B(plaster,0,h/2,0,w,h,d)
         B(ink,0,.22,0,w+.08,.37,d+.08)
@@ -264,6 +309,22 @@ export function registerCauseway(game) {
           for(const y of [.64,1.63,2.16])B(wood,s*u,y,f+.138,bay,.056,.048)
           B(0xa37350,s*u,.66,f+.14,bay,.09,.21)
           B(wood,s*(w*.5-.09),height/2,f+.12,.13,height,.16)
+          // Overhanging veranda. Only the columns reach the ground, inset
+          // inside the same blocked footprint as before.
+          const post=s*(w/2-.21),honey=0x9c5b36
+          B(wood,post,1.5,f+.27,.18,2.94,.17)
+          B(stone,post,.235,f+.27,.298,.37,.23)
+          B(honey,post,2.77,f+reach*.5,.19,.146,reach)
+          B(wood,post,2.47,f+reach*.51,.104,.106,reach*.91).rotation.x=-.66
+          B(honey,post-s*.232,2.58,f+.25,.62,.105,.134,0,-s*.58)
+          B(honey,post,2.14,f+.274,.212,.078,.202)
+          for(let j=-2;j<=2;j++){
+            const v=s*u+j*bay*.158
+            B(honey,v,1.897,f+.158,.187,.186,.028,0,.785)
+            B(0xffe5a5,v,1.897,f+.175,.116,.116,.017,0,.785)
+          }
+          // Board-and-batten aprons below the wood-framed display cases.
+          for(let j=-2;j<=2;j++)B(j%2?honey:0x88482e,s*u+j*bay*.181,.397,f+.093,bay*.173,.39,.043)
           // Side windows and cut stone plinths are visible from both bridges.
           const edge=s*(w*.5+.035)
           B(wood,edge,1.55,0,.076,1.69,d*.7)
@@ -300,6 +361,31 @@ export function registerCauseway(game) {
             E(ink,s*u,1,f+.232,.26,.26,.062)
             E(rice,s*u-.046,1.06,f+.259,.051,.051,.028)
           }
+          // Individually dressed windows, facing the lane.
+          if(id===1){
+            const bolt=s*(w*.5-.68)
+            B(s<0?0x497b7a:0xcb7670,bolt,1.76,f+.27,.39,1.43,.048)
+            for(let j=-1;j<=1;j++)B(0xffd9a3,bolt,1.76+j*.39,f+.299,.154,.154,.02,0,.785)
+          }
+          if(id===2){
+            for(let j=0;j<7;j++)B(0xd4a05e,s*u,2.44-.073*j,f+.5,bay*.77,.061,.052)
+            for(const q of [-1,1])B(wood,s*u+q*bay*.25,2.22,f+.54,.022,.54,.019)
+          }
+          if(id===3){
+            const pane=s*u
+            for(let j=0;j<8;j++){
+              const a=j*Math.PI/4
+              B(honey,pane+.72*Math.cos(a),1.43+.72*Math.sin(a),f+.245,.085,.602,.072,0,a)
+            }
+          }
+          if(id===5){
+            for(let j=0;j<3;j++){
+              const v=s*(u-.69+j*.58)
+              B(rice,v,1.29,f+.19,.39,.49,.034,0,.08*s)
+              B([0x4e8577,0xdeb074,0x9abbcc][j],v,1.32,f+.211,.328,.353,.019,0,.08*s)
+              B(0x4c6269,v,1.226,f+.224,.204,.175,.013,0,.68)
+            }
+          }
           // Shutters and a continuous balustrade on the taller halls.
           if(upper>1){
             const y=h-.9
@@ -308,31 +394,63 @@ export function registerCauseway(game) {
             for(let j=0;j<6;j++)B(wood,s*w*(.049+.077*j),y,f+.162,.041,1.26,.047)
             B(wood,s*(w*.5-.1),y,f+.24,.14,1.96,.135)
           }
-          const r=f+.41,rise=id===4?1.43:id===2?.75:1.09,pitch=Math.atan2(rise,r)
-          B(tile,0,h+rise/2,s*r/2,w+.33,.19,Math.hypot(r,rise)).rotation.x=s*pitch
-          const n=Math.ceil(w/.225)
-          for(let i=0;i<=n;i++)
-            B(ink,(i/n-.5)*w,h+rise/2+.12,s*r/2,.067,.073,Math.hypot(r,rise)).rotation.x=s*pitch
+          game.mesh(roof,id===5?0x40545a:0x374650,0,h+.14,0,1,1,1,0,s<0?Math.PI:0)
           // Limewashed fire walls step back toward the black-tiled ridge.
-          for(let j=0;j<3;j++){
-            const y=h+.12+j*rise*.35,len=d*(1-j*.32)
-            B(plaster,s*w/2,y,0,.16,.61,len+.25)
+          const steps=[3,4,2,3,3,2][id]
+          for(let j=0;j<steps;j++){
+            const y=h+.13+j*rise/steps,len=d*(1-j/steps)
+            B(plaster,s*w/2,y,0,.16,.66,len+.25)
             B(ink,s*w/2,y+.33,0,.26,.113,len+.36)
           }
           B(ink,s*(w/2+.13),h+rise+.23,0,.78,.14,.19,0,s*.49)
-          if(s<0||w>3)lantern(s*(w*.5-.29),2.11,f+.373)
+          if([0,2,4].includes(id))lantern(s*(w*.5-.56),2.1,edgeZ-.065)
+          else{
+            B(color,s*(w*.5-.56),2.13,edgeZ-.074,.32,.7,.31)
+            for(const y of [1.79,2.47])B(wood,s*(w*.5-.56),y,edgeZ-.074,.352,.066,.346)
+            B(gold,s*(w*.5-.56),2.13,edgeZ+.094,.163,.164,.031,0,.785)
+          }
         }
-        B(ink,0,h+(id===4?1.56:id===2?.88:1.22),0,w+.43,.23,.26)
+        B(ink,0,h+rise+.183,0,w+.43,.23,.26)
+        // A lifted cross gable on the stage, roof lantern on the studio,
+        // and a terracotta flue with a rain cap on the pastry kitchen.
+        if(id===4){
+          for(const s of [-1,1]){
+            B(tile,s*.91,h+.98,f-.18,2.26,.16,2.37,0,-s*.5)
+            B(wood,s*.91,h+.86,f+.98,2.22,.157,.16,0,-s*.5)
+            B(gold,s*.68,h+.56,f+.99,1.54,.07,.068,0,-s*.5)
+          }
+          for(let i=-5;i<=5;i++){
+            const dy=1.35-.127*Math.abs(i)
+            B(plaster,i*.227,h+dy/2,f+.77,.23,dy,.26)
+          }
+          B(wood,0,h+.22,f+.92,3.13,.17,.16)
+          E(red,0,h+.65,f+.939,.54,.54,.084)
+        }else if(id===5){
+          B(wood,-.88,h+.76,.93,2.18,.83,1.03)
+          for(let i=-2;i<=2;i++)B(0x98c5cd,-.88+i*.396,h+.88,1.462,.358,.52,.041)
+          B(ink,-.88,h+1.24,.92,2.42,.103,1.32).rotation.x=.11
+        }else if(id===2){
+          B(0xaa735a,-1.72,h+.77,-.69,.47,1.32,.47)
+          B(ink,-1.72,h+1.49,-.69,.64,.139,.64)
+        }
         if(upper>1){
           B(wood,0,h-1.66,f+.21,w+.23,.13,.49)
           B(wood,0,h-1.16,f+.43,w+.18,.08,.088)
           for(let j=-8;j<=8;j++)B(wood,j*w/16,h-1.41,f+.43,.05,.54,.05)
         }
-        B(ink,0,2.85,f+.25,w+.21,.114,.71).rotation.x=.25
-        for(let j=-4;j<=4;j++)B(color,j*w/9,2.60,f+.34,w/9-.009,.235,.04)
-        const length=Math.min(w*.71,name.length*.406+.19)
-        B(wood,0,2.465,f+.39,length+.076,.497,.11)
-        B(color,0,2.465,f+.453,length,.439,.03)
+        B(tile,0,2.93,f+reach*.5,w+.37,.12,reach+.15).rotation.x=.27
+        B(wood,0,2.72,edgeZ,w+.39,.121,.155)
+        for(let j=-9;j<=9;j++)
+          B(ink,j*w/18,3.009,f+reach*.5,.076,.076,reach+.16).rotation.x=.27
+        for(let j=-5;j<=5;j++){
+          const cloth=id===5&&j%2?rice:color
+          B(cloth,j*w/11,2.547,edgeZ,w/11-.016,.254,.055)
+          B(0xffd793,j*w/11,2.46,edgeZ+.031,w/11-.023,.021,.014)
+        }
+        const length=Math.min(w*.71,name.length*.533+.34)
+        B(wood,0,2.488,edgeZ+.066,length+.128,.67,.116)
+        B(color,0,2.488,edgeZ+.132,length,.59,.032)
+        for(const s of [-1,1])B(gold,0,2.488+.268*s,edgeZ+.151,length-.061,.018,.016)
         if(game.r.isWebGLRenderer){
           if(!plaques.has(name)){
             const sheet=document.createElement('canvas')
@@ -341,6 +459,7 @@ export function registerCauseway(game) {
             if(ctx?.fillText){
               ctx.strokeStyle=ctx.fillStyle='#ffdf98';ctx.lineWidth=4
               ctx.strokeRect(6,6,500,116)
+              ctx.fillStyle='#fff2c9'
               ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 90px "STKaiti","KaiTi",serif'
               ctx.fillText(name,256,68,481)
               const t=new game.T.Texture(sheet);t.colorSpace='srgb';t.needsUpdate=true
@@ -350,7 +469,7 @@ export function registerCauseway(game) {
           if(plaques.has(name)){
             plaquePlane??=new game.T.PlaneGeometry()
             const text=new game.T.Mesh(plaquePlane,plaques.get(name))
-            text.scale.set(length,.431,1);text.position.set(0,2.465,f+.471)
+            text.scale.set(length,.583,1);text.position.set(0,2.488,edgeZ+.168)
             text.userData.dynamic=true;g.add(text)
           }
         }
@@ -371,9 +490,25 @@ export function registerCauseway(game) {
       const x=31+s*2.17
       B(rice,x,1.43,-41.5,1.36,2.86,.31)
       B(tile,x,2.91,-41.5,1.5,.16,.53)
+      B(ink,x,.225,-41.5,1.42,.33,.39)
+      B(beam,x,1.71,-41.5,.98,.98,.375)
+      B(0xb6c898,x,1.71,-41.5,.829,.83,.393)
+      for(let j=-1;j<=1;j++){
+        B(beam,x+j*.218,1.71,-41.5,.046,.812,.44)
+        B(beam,x,1.71+j*.218,-41.5,.812,.046,.44)
+      }
+      for(let j=-3;j<=3;j++)B(ink,x+j*.198,3.01,-41.5,.082,.092,.6)
+      B(tile,x+s*.62,3.123,-41.5,.524,.14,.633,0,s*.38)
       game.block(x,-41.5,1.55,.4)
     }
     game.hoop(ink,31,1.37,-41.5,1.52,.16).rotation.x=0
+    // Radiating voussoirs and a crown tile distinguish the passage from a hoop.
+    for(let j=-8;j<=8;j++){
+      const a=Math.PI*j/16
+      B(j%2?0xb9b8ad:0xd2cbbb,31+1.611*Math.sin(a),1.37+1.611*Math.cos(a),-41.5,.312,.203,.349,0,-a)
+    }
+    B(tile,31,3.107,-41.5,1.42,.164,.59)
+    for(const s of [-1,1])B(ink,31+s*.783,3.183,-41.5,.394,.16,.59,0,.36*s)
     for(let i=0;i<78;i++){
       const x=5.6+(i*7.37)%24,z=-40-(i*5.29)%45
       if(land(x,z))continue

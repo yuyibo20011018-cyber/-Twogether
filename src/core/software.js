@@ -29,7 +29,18 @@ export function registerCoreSoftware(game) {
       buf = new Uint32Array(pixels.data.buffer);
       depth = new Float32Array(w * h);
     }
-    let cam, tier;
+    let cam, tier, lake15=false, offsetX=0, offsetZ=0
+    // In the lake district snap the software shadow pass to a moving tile.
+    // Previously only the first 40 units around the house received shadows.
+    function inkEdges15(){
+      const delta=.54/(cam.far-cam.near)
+      for(let i=w+1;i<buf.length-w-1;i++){
+        const z=depth[i]
+        if(z-Math.min(depth[i-1],depth[i+1],depth[i-w],depth[i+w])<delta)continue
+        const c=buf[i]
+        buf[i]=0xff000000|((c&255)*.66+13)|(((c>>8&255)*.68+15)<<8)|(((c>>16&255)*.68+21)<<16)
+      }
+    }
     function e0(mat, v, i) {
       let a = mat.elements;
       return v[i] * a[12] + v[i + 4] * a[13] + v[i + 8] * a[14] + v[i + 12];
@@ -60,8 +71,8 @@ export function registerCoreSoftware(game) {
         let sx = 0,
           sy = 0;
         if (tier > 0) {
-          sx = (x + .5 * y) * 25 + 466;
-          sy = (z - .5 * y) * 25 + 466;
+          sx = (x-offsetX + .5 * y) * 25 + 466;
+          sy = (z-offsetZ - .5 * y) * 25 + 466;
         }
         if (light) {
           A[j] = sx;
@@ -134,7 +145,7 @@ export function registerCoreSoftware(game) {
                 h0 = p * A[i + 6] + u * A[j + 6] + t * A[k + 6];
               if (sx >= 0 && sx < 1024 && sy >= 0 && sy < 1024 && shadow[sy * 1024 + sx] > h0 + .047) q *= .12;
             }
-            let f = .727 + .406 * q;
+            let f = lake15 ? .713+.24*Math.min(1,q*2.6)+.168*Math.min(1,Math.max(0,(q-.54)*6)) : .727 + .406 * q;
             buf[l] = 0xff000000 | Math.min(255, F * (f - .051)) << 16 | Math.min(255, G * (f - .018)) << 8 | Math.min(255, R * f);
           }
         }
@@ -146,6 +157,9 @@ export function registerCoreSoftware(game) {
     function render(s, camera) {
       tier = game.tier;
       cam = camera;
+      lake15=s===game.scene&&game.level===4&&game.cat.position.x>5&&cam.top<11
+      const tx=lake15?Math.round(game.cat.position.x/10)*10:0,tz=lake15?Math.round(game.cat.position.z/10)*10:0
+      if(tx!==offsetX||tz!==offsetZ){offsetX=tx;offsetZ=tz;lastWorld=null}
       sz = w;
       cam.updateMatrixWorld();
       s.updateMatrixWorld();
@@ -218,6 +232,7 @@ export function registerCoreSoftware(game) {
         s.traverseVisible(pass);
       }
       if(s===game.scene&&game.level===4)game.inkPixels(buf,depth,w,h)
+      if(lake15)inkEdges15()
       ctx.putImageData(pixels, 0, 0);
       if (s === game.scene && w > 120 && game.level !== 7 && game.phase !== 1) {
         ctx.save();

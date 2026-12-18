@@ -58,6 +58,9 @@ export function registerCoreNavigation(game) {
       }
       game.buildCauseway11()
       game.buildPavilion14()
+      game.buildBanks15()
+      game.buildTerrace15()
+      game.buildStrollers15()
       game.buildMarina11()
     }
     if(l===0||l===4)game.parkedCar11()

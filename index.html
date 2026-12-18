@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lion 的小家 · Twogether 1.2.0-beta.14</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lion 的小家 · Twogether 1.2.0-beta.15</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;background:#b6d7bf;color:#573827;font: bold 16px "PingFang SC","Microsoft Yahei",sans-serif;overflow:hidden}canvas{display:block;touch-action:none;cursor:pointer}button,input{font:inherit;color:inherit;border:0}button{cursor:pointer;transition:transform .18s;background:none}button:hover{transform:translateY(-3px)}button:active{transform:scale(.95)}.card,dialog,#say{background:#fff9ea;border:3px solid #fffef7;box-shadow:0 3px 0 #d6aa79,0 7px 20px #63341533;border-radius:26px}body>div,body>button{position:fixed}#pet{left:23px;top:22px;display:flex;align-items:center;gap:11px;padding:6px 18px 6px 6px;text-align:left}#pet img{width:72px;background:#ffda96;border-radius:50%}b{font-size:21px}#meters{display:flex;gap:9px;margin-top:5px}i{display:flex;align-items:center;gap:3px;font:800 14px system-ui}svg{width:23px;height:23px;vertical-align:middle}i svg{width:17px;height:17px}#where{top:23px;left:50%;transform:translateX(-50%);padding:11px 21px;border-radius:35px;white-space:nowrap}#tools{top:23px;right:24px;display:flex;gap:11px}.round{border-radius:50%;width:48px;height:48px}#floors{right:25px;top:49%;transform:translateY(-50%);display:grid;padding:6px;gap:4px;border-radius:32px}#floors button{width:50px;height:51px;border-radius:24px;font-size:17px}.on,.action{background:#ed8647;color:white;box-shadow:inset 0 -3px #d36836}#dock{bottom:25px;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center}#family{display:flex;padding:5px 14px 7px;gap:10px;border-radius:36px}#family button,#bag{font-size:14px}#family img{display:block;width:58px;border-radius:50%;margin:-13px 0 4px;border:3px solid #fffbef;box-shadow:0 2px 3px #683e1726}#bag{width:76px;height:76px;border-radius:30px}#bag svg{width:33px;height:33px;display:block;margin:auto auto 4px;color:#aa5a2f;fill:#ffc879}
 #say{pointer-events:none;transform:translate(-50%,-100%);padding:10px 18px;border:2px solid #efb072;color:#995429;white-space:nowrap;font-size:15px}#say:after{content:'';position:absolute;bottom:-7px;left:calc(50% - 6px);width:11px;height:11px;background:#fff9ea;border:solid #efb072;border-width:0 2px 2px 0;transform:rotate(45deg)}#hint{left:24px;bottom:29px;font-size:14px;color:white;text-shadow:0 1px 4px #65391b;background:#542c1855;padding:9px 14px;border-radius:18px}
@@ -6086,7 +6086,7 @@ function registerCauseway(game) {
   function guide(){
     const book=album()
     game.show('李公堤 · 北岸漫游','从石拱桥上堤，穿过村口的月门，沿柳堤往东去茶楼。茶楼南面是通往听潮埠的长堤。每处留下一个选择，集满四枚游印得 18 金币。',[
-      ['逛六间小店',game.quayIndex13],['相册里少了谁',game.lakeStory13],
+      ['夏日取景册',game.lakeAlbum15],['逛六间小店',game.quayIndex13],['相册里少了谁',game.lakeStory13],
       ...tour.map(([name],i)=>[(book[i]?'✓ ':'')+name,()=>goTo(i)]),
       ['远眺湖城',game.northView12],['沿街近景',()=>{game.rot=-.36;game.tilt=.71;game.zoom=1.08}],
       ['南堤 · 听潮埠',()=>walkTo(78,-29,mooring)],
@@ -6180,7 +6180,11 @@ function registerCauseway(game) {
       const n=Math.ceil(vertical?a-b:r-l),step=(vertical?a-b:r-l)/n
       for(let j=0;j<n;j++){
         const q=step*(j+.5),x=vertical?(l+r)/2:l+q,z=vertical?b+q:(a+b)/2
-        B(j%2?0xe3d9c4:0xe8e0cd,x,.061,z,vertical?r-l:step-.015,.012,vertical?step-.015:a-b)
+        const span=(vertical?r-l:a-b)/3
+        for(let k=-1;k<=1;k++){
+          const color=[0xdacdb5,0xe7dcc6,0xe9dfc9,0xe1d7c4,0xe8dac2][(j*3+k+1)%5]
+          B(color,x+(vertical?span*k:0),.061,z+(vertical?0:span*k),vertical?span-.016:step-.01,.012,vertical?step-.01:span-.016)
+        }
       }
     }
     path(21,82,-48.35,-43.65)
@@ -6196,14 +6200,33 @@ function registerCauseway(game) {
     path(128,144,-13.5,-10.5)
     path(124,128,-11,-3.5,true)
     function willow(x,z){
-      C(0x6d5139,x,1.52,z,.36,3)
-      C(0x7b8559,x,.13,z,1.42,.24)
-      game.block(x,z,1.3,1.3)
-      for(let j=0;j<10;j++){
-        const u=x+Math.cos(j*.63)*1.05,v=z+Math.sin(j*.63)*1.05
-        E([0x477554,0x7d9e48,0x64964c][j%3],u,3.19+.28*Math.sin(j*2),v,1.82,1.32,1.72)
-        E(0x83a957,u+.57*Math.cos(j*.63),2.37,v+.57*Math.sin(j*.63),.27,1.48+j%3*.38,.24)
+      const g=game.makeObj13(()=>{
+        C(0x795131,0,1.52,0,.31,3)
+        const leaf=game.willowLeaf15()
+        const dab=game.geo.willowDab15??=new game.T.SphereGeometry(.5,8,5)
+        const palette=[[0x276646,0x59a147,0xa2d447],[0x16583e,0x448c39,0x90c537],[0x9d5535,0xdf8f2a,0xffcd4a],[0x385453,0x62847a,0xabc8b8]][game.season]
+        for(let j=0;j<9;j++){
+          const a=j*.698+x*.6,u=Math.cos(a),v=Math.sin(a),h=3.15+.29*Math.sin(j*2+x)
+          game.mesh(dab,palette[0],u,h,v,1.95,1.39,1.86)
+          game.mesh(dab,palette[1],u-.1,h+.31,v,1.98,1.28,1.83)
+          game.mesh(dab,palette[2],u-.21,h+.59,v,1.57,1.01,1.49)
+          for(let k=0;k<3;k++){
+            const t=a+k*.24,L=1.4+1.2*Math.sin(t*14)**2
+            game.mesh(leaf,palette[1+(j+k)%2],1.64*Math.cos(t),h+.28-L/2,1.64*Math.sin(t),1.52,L,1.5,.12,-t)
+          }
+        }
+        game.mesh(dab,palette[2],-.14,4.04,.03,2.22,.87,2.06)
+      })
+      game.batch(g);g.position.set(x,0,z);game.towers16.push({g,x,z,h:4.6})
+      C(0x958567,x,.109,z,1.38,.19)
+      const petal=game.geo.willowDab15
+      for(let i=0;i<13;i++){
+        const a=i*2.4,u=x+.49*Math.sin(a),v=z+.49*Math.cos(a),h=.23+.05*Math.sin(i*4)
+        game.mesh(petal,i%2?0x459849:0x7fbb42,u,h,v,.52,.39,.5)
+        for(let k=0;k<3;k++)
+          game.mesh(petal,[0xffeba2,0xfffaf2,0xff948a][i%3],u+.11*Math.sin(k*2.1),h+.172,v+.1*Math.cos(k*2.1),.136,.103,.14)
       }
+      game.block(x,z,1.3,1.3)
     }
     for(const [x,z] of [[22,-40.5],[39,-41],[31,-52],[63.5,-40.5],[79.4,-53],[82.6,-25.8],[90,-23.5],[100.5,-23.5],[113,-12],[73,-9],[87,-7],[96,-9],[119,-8],[126,-17],[134,-9],[140,-12]])
       willow(x,z)
@@ -6236,11 +6259,33 @@ function registerCauseway(game) {
       ['评弹馆',0,0x9d3029,1.43],
       ['湖光照相馆',0,0x2d5965,.13]
     ]
+    // One folded mesh per roof face, instanced on the reverse slope. Corrugated
+    // upper tiles, fascia and the underside share vertices, including the curled corners.
+    function blackTiles(id,w,d,rise,curl){
+      const key='quayTile15/'+id
+      if(game.geo[key])return game.geo[key]
+      const cols=Math.round(w*3.55)*2,rows=4
+      const roof=new game.T.PlaneGeometry(1,1,cols,2*rows+1)
+      for(let j=0;j<=2*rows+1;j++){
+        const back=j>rows,t=(back?2*rows+1-j:j)/rows
+        for(let i=0;i<=cols;i++){
+          const u=2*i/cols-1
+          const curve=rise*(1-t)**1.55+curl*u**8*t**2
+          roof.attributes.position.setXYZ(j*(cols+1)+i,u*(w/2+.19+.31*t),
+            curve+(back?-.13:i%2?.052:0),t*(d/2+.58))
+        }
+      }
+      roof.computeVertexNormals()
+      return game.geo[key]=roof
+    }
     function hall(id,x,z,width,depth,height){
       game.block(x,z,width+.25,depth+.72)
       const [name,turn,color,upper]=shops[id],w=turn?depth:width,d=turn?width:depth
       const f=d/2,h=height+upper,wood=id===5?0x493e3a:0x60392e,plaster=id%2?0xf6f1e3:0xfff9e9
-      const glass=game.night?0xffc66e:[0x548781,0xbf8a7a,0xb0865e,0x769393,0xa7735a,0x446675][id]
+      const glass=game.night?0xffc66e:[0xb8a879,0xe3b293,0xdfb37f,0xc0ad82,0xd39268,0x759696][id]
+      const rise=[1.58,.98,.84,1.23,1.73,1.01][id],curl=[.49,.26,.15,.32,.56,.12][id]
+      const roof=blackTiles(id,w,d,rise,curl)
+      const reach=[1.33,.87,1.24,1.13,1.36,.81][id],edgeZ=f+reach
       const shop=game.makeObj13(g=>{
         B(plaster,0,h/2,0,w,h,d)
         B(ink,0,.22,0,w+.08,.37,d+.08)
@@ -6260,6 +6305,22 @@ function registerCauseway(game) {
           for(const y of [.64,1.63,2.16])B(wood,s*u,y,f+.138,bay,.056,.048)
           B(0xa37350,s*u,.66,f+.14,bay,.09,.21)
           B(wood,s*(w*.5-.09),height/2,f+.12,.13,height,.16)
+          // Overhanging veranda. Only the columns reach the ground, inset
+          // inside the same blocked footprint as before.
+          const post=s*(w/2-.21),honey=0x9c5b36
+          B(wood,post,1.5,f+.27,.18,2.94,.17)
+          B(stone,post,.235,f+.27,.298,.37,.23)
+          B(honey,post,2.77,f+reach*.5,.19,.146,reach)
+          B(wood,post,2.47,f+reach*.51,.104,.106,reach*.91).rotation.x=-.66
+          B(honey,post-s*.232,2.58,f+.25,.62,.105,.134,0,-s*.58)
+          B(honey,post,2.14,f+.274,.212,.078,.202)
+          for(let j=-2;j<=2;j++){
+            const v=s*u+j*bay*.158
+            B(honey,v,1.897,f+.158,.187,.186,.028,0,.785)
+            B(0xffe5a5,v,1.897,f+.175,.116,.116,.017,0,.785)
+          }
+          // Board-and-batten aprons below the wood-framed display cases.
+          for(let j=-2;j<=2;j++)B(j%2?honey:0x88482e,s*u+j*bay*.181,.397,f+.093,bay*.173,.39,.043)
           // Side windows and cut stone plinths are visible from both bridges.
           const edge=s*(w*.5+.035)
           B(wood,edge,1.55,0,.076,1.69,d*.7)
@@ -6296,6 +6357,31 @@ function registerCauseway(game) {
             E(ink,s*u,1,f+.232,.26,.26,.062)
             E(rice,s*u-.046,1.06,f+.259,.051,.051,.028)
           }
+          // Individually dressed windows, facing the lane.
+          if(id===1){
+            const bolt=s*(w*.5-.68)
+            B(s<0?0x497b7a:0xcb7670,bolt,1.76,f+.27,.39,1.43,.048)
+            for(let j=-1;j<=1;j++)B(0xffd9a3,bolt,1.76+j*.39,f+.299,.154,.154,.02,0,.785)
+          }
+          if(id===2){
+            for(let j=0;j<7;j++)B(0xd4a05e,s*u,2.44-.073*j,f+.5,bay*.77,.061,.052)
+            for(const q of [-1,1])B(wood,s*u+q*bay*.25,2.22,f+.54,.022,.54,.019)
+          }
+          if(id===3){
+            const pane=s*u
+            for(let j=0;j<8;j++){
+              const a=j*Math.PI/4
+              B(honey,pane+.72*Math.cos(a),1.43+.72*Math.sin(a),f+.245,.085,.602,.072,0,a)
+            }
+          }
+          if(id===5){
+            for(let j=0;j<3;j++){
+              const v=s*(u-.69+j*.58)
+              B(rice,v,1.29,f+.19,.39,.49,.034,0,.08*s)
+              B([0x4e8577,0xdeb074,0x9abbcc][j],v,1.32,f+.211,.328,.353,.019,0,.08*s)
+              B(0x4c6269,v,1.226,f+.224,.204,.175,.013,0,.68)
+            }
+          }
           // Shutters and a continuous balustrade on the taller halls.
           if(upper>1){
             const y=h-.9
@@ -6304,31 +6390,63 @@ function registerCauseway(game) {
             for(let j=0;j<6;j++)B(wood,s*w*(.049+.077*j),y,f+.162,.041,1.26,.047)
             B(wood,s*(w*.5-.1),y,f+.24,.14,1.96,.135)
           }
-          const r=f+.41,rise=id===4?1.43:id===2?.75:1.09,pitch=Math.atan2(rise,r)
-          B(tile,0,h+rise/2,s*r/2,w+.33,.19,Math.hypot(r,rise)).rotation.x=s*pitch
-          const n=Math.ceil(w/.225)
-          for(let i=0;i<=n;i++)
-            B(ink,(i/n-.5)*w,h+rise/2+.12,s*r/2,.067,.073,Math.hypot(r,rise)).rotation.x=s*pitch
+          game.mesh(roof,id===5?0x40545a:0x374650,0,h+.14,0,1,1,1,0,s<0?Math.PI:0)
           // Limewashed fire walls step back toward the black-tiled ridge.
-          for(let j=0;j<3;j++){
-            const y=h+.12+j*rise*.35,len=d*(1-j*.32)
-            B(plaster,s*w/2,y,0,.16,.61,len+.25)
+          const steps=[3,4,2,3,3,2][id]
+          for(let j=0;j<steps;j++){
+            const y=h+.13+j*rise/steps,len=d*(1-j/steps)
+            B(plaster,s*w/2,y,0,.16,.66,len+.25)
             B(ink,s*w/2,y+.33,0,.26,.113,len+.36)
           }
           B(ink,s*(w/2+.13),h+rise+.23,0,.78,.14,.19,0,s*.49)
-          if(s<0||w>3)lantern(s*(w*.5-.29),2.11,f+.373)
+          if([0,2,4].includes(id))lantern(s*(w*.5-.56),2.1,edgeZ-.065)
+          else{
+            B(color,s*(w*.5-.56),2.13,edgeZ-.074,.32,.7,.31)
+            for(const y of [1.79,2.47])B(wood,s*(w*.5-.56),y,edgeZ-.074,.352,.066,.346)
+            B(gold,s*(w*.5-.56),2.13,edgeZ+.094,.163,.164,.031,0,.785)
+          }
         }
-        B(ink,0,h+(id===4?1.56:id===2?.88:1.22),0,w+.43,.23,.26)
+        B(ink,0,h+rise+.183,0,w+.43,.23,.26)
+        // A lifted cross gable on the stage, roof lantern on the studio,
+        // and a terracotta flue with a rain cap on the pastry kitchen.
+        if(id===4){
+          for(const s of [-1,1]){
+            B(tile,s*.91,h+.98,f-.18,2.26,.16,2.37,0,-s*.5)
+            B(wood,s*.91,h+.86,f+.98,2.22,.157,.16,0,-s*.5)
+            B(gold,s*.68,h+.56,f+.99,1.54,.07,.068,0,-s*.5)
+          }
+          for(let i=-5;i<=5;i++){
+            const dy=1.35-.127*Math.abs(i)
+            B(plaster,i*.227,h+dy/2,f+.77,.23,dy,.26)
+          }
+          B(wood,0,h+.22,f+.92,3.13,.17,.16)
+          E(red,0,h+.65,f+.939,.54,.54,.084)
+        }else if(id===5){
+          B(wood,-.88,h+.76,.93,2.18,.83,1.03)
+          for(let i=-2;i<=2;i++)B(0x98c5cd,-.88+i*.396,h+.88,1.462,.358,.52,.041)
+          B(ink,-.88,h+1.24,.92,2.42,.103,1.32).rotation.x=.11
+        }else if(id===2){
+          B(0xaa735a,-1.72,h+.77,-.69,.47,1.32,.47)
+          B(ink,-1.72,h+1.49,-.69,.64,.139,.64)
+        }
         if(upper>1){
           B(wood,0,h-1.66,f+.21,w+.23,.13,.49)
           B(wood,0,h-1.16,f+.43,w+.18,.08,.088)
           for(let j=-8;j<=8;j++)B(wood,j*w/16,h-1.41,f+.43,.05,.54,.05)
         }
-        B(ink,0,2.85,f+.25,w+.21,.114,.71).rotation.x=.25
-        for(let j=-4;j<=4;j++)B(color,j*w/9,2.60,f+.34,w/9-.009,.235,.04)
-        const length=Math.min(w*.71,name.length*.406+.19)
-        B(wood,0,2.465,f+.39,length+.076,.497,.11)
-        B(color,0,2.465,f+.453,length,.439,.03)
+        B(tile,0,2.93,f+reach*.5,w+.37,.12,reach+.15).rotation.x=.27
+        B(wood,0,2.72,edgeZ,w+.39,.121,.155)
+        for(let j=-9;j<=9;j++)
+          B(ink,j*w/18,3.009,f+reach*.5,.076,.076,reach+.16).rotation.x=.27
+        for(let j=-5;j<=5;j++){
+          const cloth=id===5&&j%2?rice:color
+          B(cloth,j*w/11,2.547,edgeZ,w/11-.016,.254,.055)
+          B(0xffd793,j*w/11,2.46,edgeZ+.031,w/11-.023,.021,.014)
+        }
+        const length=Math.min(w*.71,name.length*.533+.34)
+        B(wood,0,2.488,edgeZ+.066,length+.128,.67,.116)
+        B(color,0,2.488,edgeZ+.132,length,.59,.032)
+        for(const s of [-1,1])B(gold,0,2.488+.268*s,edgeZ+.151,length-.061,.018,.016)
         if(game.r.isWebGLRenderer){
           if(!plaques.has(name)){
             const sheet=document.createElement('canvas')
@@ -6337,6 +6455,7 @@ function registerCauseway(game) {
             if(ctx?.fillText){
               ctx.strokeStyle=ctx.fillStyle='#ffdf98';ctx.lineWidth=4
               ctx.strokeRect(6,6,500,116)
+              ctx.fillStyle='#fff2c9'
               ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 90px "STKaiti","KaiTi",serif'
               ctx.fillText(name,256,68,481)
               const t=new game.T.Texture(sheet);t.colorSpace='srgb';t.needsUpdate=true
@@ -6346,7 +6465,7 @@ function registerCauseway(game) {
           if(plaques.has(name)){
             plaquePlane??=new game.T.PlaneGeometry()
             const text=new game.T.Mesh(plaquePlane,plaques.get(name))
-            text.scale.set(length,.431,1);text.position.set(0,2.465,f+.471)
+            text.scale.set(length,.583,1);text.position.set(0,2.488,edgeZ+.168)
             text.userData.dynamic=true;g.add(text)
           }
         }
@@ -6367,9 +6486,25 @@ function registerCauseway(game) {
       const x=31+s*2.17
       B(rice,x,1.43,-41.5,1.36,2.86,.31)
       B(tile,x,2.91,-41.5,1.5,.16,.53)
+      B(ink,x,.225,-41.5,1.42,.33,.39)
+      B(beam,x,1.71,-41.5,.98,.98,.375)
+      B(0xb6c898,x,1.71,-41.5,.829,.83,.393)
+      for(let j=-1;j<=1;j++){
+        B(beam,x+j*.218,1.71,-41.5,.046,.812,.44)
+        B(beam,x,1.71+j*.218,-41.5,.812,.046,.44)
+      }
+      for(let j=-3;j<=3;j++)B(ink,x+j*.198,3.01,-41.5,.082,.092,.6)
+      B(tile,x+s*.62,3.123,-41.5,.524,.14,.633,0,s*.38)
       game.block(x,-41.5,1.55,.4)
     }
     game.hoop(ink,31,1.37,-41.5,1.52,.16).rotation.x=0
+    // Radiating voussoirs and a crown tile distinguish the passage from a hoop.
+    for(let j=-8;j<=8;j++){
+      const a=Math.PI*j/16
+      B(j%2?0xb9b8ad:0xd2cbbb,31+1.611*Math.sin(a),1.37+1.611*Math.cos(a),-41.5,.312,.203,.349,0,-a)
+    }
+    B(tile,31,3.107,-41.5,1.42,.164,.59)
+    for(const s of [-1,1])B(ink,31+s*.783,3.183,-41.5,.394,.16,.59,0,.36*s)
     for(let i=0;i<78;i++){
       const x=5.6+(i*7.37)%24,z=-40-(i*5.29)%45
       if(land(x,z))continue
@@ -6408,32 +6543,151 @@ function registerCauseway(game) {
 
 // world/jinji
 function registerJinji(game){
+  let plane,painting
+  // Two cached watercolour washes. The lake remains geometry and reflections
+  // move independently, so a moving camera never scrolls a screen overlay.
+  function paint(phase){
+    if(!game.r.isWebGLRenderer)return
+    if(painting?.phase===phase)return painting
+    const {T}=game,night=phase===3,dusk=phase===2
+    let seed=1727
+    const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+    function sheet(width,height){
+      const el=document.createElement('canvas')
+      el.width=width;el.height=height
+      return el.getContext('2d')
+    }
+    const c=sheet(2048,512),w=sheet(1536,512)
+    if(!c?.ellipse||!w?.ellipse)return
+    function gradient(ctx,colors){
+      const {width,height}=ctx.canvas,g=ctx.createLinearGradient(0,0,0,height)
+      colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color))
+      ctx.fillStyle=g;ctx.fillRect(0,0,width,height)
+    }
+    function dab(ctx,x,y,rx,ry,fill){
+      ctx.fillStyle=fill;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()
+    }
+    gradient(c,[
+      ['#528bcb','#91c4ef','#f3c5ba','#ffe2a6'],
+      ['#095baf','#147ad2','#40b6f2','#d7fbff'],
+      ['#354377','#835991','#fa8270','#ffda79'],
+      ['#081430','#132c54','#3b447e','#a97591']
+    ][phase])
+    if(night)for(let i=0;i<350;i++)dab(c,rnd()*2048,120+rnd()*365,.4+rnd()*.7,.75,'#fff9cfd9')
+    // The backing plane spans x=-48..208 and reaches y=64.
+    const sx=(65+48)*8,sy=512-(night?12:dusk?7.8:12.4)*8
+    const halo=c.createRadialGradient(sx,sy,9,sx,sy,85)
+    halo.addColorStop(0,night?'#fff4c796':'#fff9bcce')
+    halo.addColorStop(1,'#ffe2ac00')
+    dab(c,sx,sy,86,86,halo)
+    dab(c,sx,sy,night?12:17,night?12:17,'#fffad6')
+    const cloud=night?['#364178','#515991','#7775a6']:dusk?['#d97885','#ffb78c','#ffe2a4']:['#9bdaf8','#dcf8ff','#fffef5']
+    // Wind-sheared cumulus, shadowed bases and broken sunlit edges.
+    for(let i=0;i<32;i++){
+      const x=i*65+rnd()*24,y=307+rnd()*155
+      if(Math.abs(x-sx)<45&&Math.abs(y-sy)<42)continue
+      const s=.28+rnd()*.79
+      c.save();c.translate(x,y);c.scale(s,s)
+      for(let k=0;k<11;k++){
+        const off=k*10-52,h=(9+rnd()*22)*(1-Math.abs(off)/66)
+        dab(c,off,-h*.54,17,h,cloud[0])
+        dab(c,off,-h*.93,15,h*.8,cloud[1])
+        for(let j=0;j<7;j++)dab(c,off+(rnd()-.5)*17,-h*(1.21+rnd()*.55),4+rnd()*8,2+rnd()*4,cloud[2])
+      }
+      for(let j=0;j<13;j++)dab(c,rnd()*170-85,rnd()*8,2+rnd()*24,.38+rnd()*1.3,cloud[j%2+1])
+      c.restore()
+    }
+    const mountains=night?['#49436d','#28365b']:dusk?['#ba7390','#876983']:['#72bed6','#5ca8a4']
+    for(let i=0;i<2;i++){
+      c.fillStyle=mountains[i];c.beginPath();c.moveTo(0,512)
+      for(let x=0;x<=2048;x+=2){
+        const y=474+i*19+13*Math.sin(x*.027+i)+6*Math.cos(x*.064)+2*rnd()
+        c.lineTo(x,y)
+      }
+      c.lineTo(2048,512);c.fill()
+    }
+    gradient(w,[
+      ['#f7c7aa','#83bbd2','#50aabb','#89c6ce'],
+      ['#85d5ed','#218dcc','#289fbd','#64d7cd'],
+      ['#f4af80','#bb8c95','#788eba','#68a4ac'],
+      ['#685686','#344677','#1a426c','#325882']
+    ][phase])
+    for(let i=0;i<5100;i++){
+      const x=rnd()*1536,y=rnd()*512
+      dab(w,x,y,.8+rnd()*19,.36+rnd()*1.3,i%3?'#07569520':'#e2ffff52')
+    }
+    for(let i=0;i<200;i++){
+      const y=rnd()*375
+      dab(w,(65-5)*9.6+(rnd()-.5)*(19+y*.29),y,.8+rnd()*9,.46+rnd()*1.27,dusk?'#fff6a2b0':'#fffde791')
+    }
+    // Feather the near edge into the shared community water.
+    w.globalCompositeOperation='destination-in'
+    const fade=w.createLinearGradient(0,0,0,512)
+    fade.addColorStop(0,'#fff');fade.addColorStop(.58,'#fff');fade.addColorStop(1,'#fff0')
+    w.fillStyle=fade;w.fillRect(0,0,1536,512)
+    function mat(ctx,transparent){
+      const map=new T.Texture(ctx.canvas)
+      map.colorSpace='srgb';map.needsUpdate=true
+      return new T.MeshBasicMaterial({map,transparent,depthWrite:!transparent,fog:false})
+    }
+    if(painting)for(const old of [painting.sky,painting.water]){old.map.dispose();old.dispose()}
+    plane??=new T.PlaneGeometry()
+    return painting={phase,sky:mat(c,false),water:mat(w,true)}
+  }
   game.buildJinji13=()=>{
     const {box:B,egg:E,cyl:C,T,night,phase}=game
     const {sin,cos,PI}=Math, dusk=phase===2
     const warm=night?0xffc272:dusk?0xffcc90:0xffefd2
-    const skyColors=[[0xffc598,0xf4a4a3,0x9db8e1],[0xffe1ae,0xa5deeb,0x63b6e9],[0xffcc7a,0xff8e70,0x8c7db0],[0x985f82,0x554e81,0x293b69]][phase]
+    const skyColors=[[0xffc598,0xf4a4a3,0x9db8e1],[0xd1fbff,0x4cbafa,0x0d72d7],[0xffcc7a,0xff8e70,0x8c7db0],[0x985f82,0x554e81,0x293b69]][phase]
     const glow=o=>{if(night)o.material=game.glow20;return o}
     // Only the lake vista uses a backdrop. Ordinary cameras see open sky.
+    const art=paint(phase)
     const sky=game.makeObj13(()=>{
+      if(art){
+        const backdrop=new T.Mesh(plane,art.sky)
+        backdrop.position.set(80,31.8,-128)
+        backdrop.scale.set(256,64,1)
+        game.holder.add(backdrop)
+        return
+      }
       for(let i=0;i<45;i++){
-        const u=Math.min(i/22,1.99),j=Math.floor(u)
+        const u=Math.min(i/10,1.99),j=Math.floor(u)
         const color=new T.Color(skyColors[j]).lerp(new T.Color(skyColors[j+1]),u-j).getHex()
-        B(color,68,i*.56-.33,-128,235,.568,.1)
+        B(color,68,i*1.14-.33,-128,235,1.16,.1)
       }
       glow(E(night?0xfff7ce:0xfff2aa,65,night?10.6:8.4,-126,5.08,4.87,.31))
       for(let i=0;i<34;i++){
         const x=-5+i*5.23,y=3+sin(i*8)*1.1
         E(night?0x554c70:dusk?0xec9f8a:0xa9bfcc,x,y-2,-125,13,4+y*.85,2)
-        E(night?0x9599c7:dusk?0xffcd99:0xfff5de,x,6.7+6*sin(i*3.79),-125.2,2+i%7,.14+i%3*.13,.34)
+        const yCloud=11+6*sin(i*3.79)
+        E(night?0x515991:dusk?0xffcd99:0xd8f5fe,x,yCloud,-125.2,3+i%7,.24+i%3*.13,.34)
+        if(i%3===1)for(let j=-2;j<=2;j++){
+          const h=2.24-j*j*.36
+          E(night?0x676696:dusk?0xffd9aa:0xfffefd,x+j*1.04,yCloud+h*.41,-125.3,2.23,h,.46)
+        }
         if(night)glow(E(0xffedc3,x,10+6*cos(i*7),-125,.136,.14,.14))
       }
     })
     game.batch(sky)
     sky.children.forEach(o=>o.castShadow=o.receiveShadow=false)
+    if(art){
+      const surface=new T.Mesh(plane,art.water)
+      surface.rotation.x=-PI/2
+      surface.scale.set(160,65,1)
+      surface.position.set(85,-.26,-82.5)
+      surface.userData.dynamic=true
+      game.world.add(surface)
+    }else{
+      const palette=[0x88bed5,0x399dca,0x9b95b1,0x314b7b]
+      const near=[0x8cbecb,0x39a8bb,0x83aabe,0x3f648c]
+      for(let i=0;i<20;i++){
+        const tint=new T.Color(palette[phase]).lerp(new T.Color(near[phase]),i/19)
+        B(tint.getHex(),85,-.262,-113.375+i*3.25,160,.006,3.26)
+      }
+    }
     sky.visible=false
     game.motions.push(()=>{sky.visible=game.northVista12()})
-    const glass=night?[0x314468,0x384e7c,0x555172]:dusk?[0x786e83,0x847987,0x997785]:[0x59829c,0x728fa1,0x83a4b7]
+    const glass=night?[0x314468,0x384e7c,0x555172]:dusk?[0x786e83,0x847987,0x997785]:[0x42799c,0x6297ad,0x83b4ca]
     const rim=night?0xffb15c:dusk?0xffce97:0xd1e4e5
     // Keep the shoreline in the district's regular spatial batches.
     B(0x658478,84,-.07,-118,158,.5,7)
@@ -6444,6 +6698,8 @@ function registerJinji(game){
       const h=Math.abs(x-65)<4?2:1.9+(i*7%9)*.76
       B(glass[i%3],x,h/2,z,2.67,h,3)
       B(rim,x,h,z,2.72,.16,3)
+      if(i%3!==0)B(i%2?glass[0]:rim,x-.93,h*.5,z+1.55,.14,h,.075)
+      if(i%5===0)C(rim,x+.78,h+.74,z,.065,1.52)
       for(let y=1;y<h;y+=1.07){
         const lit=(night||dusk)&&(i+Math.floor(y))%3
         const window=B(lit?warm:0x8eabb6,x,y,z+1.52,2.26,.112,.055)
@@ -6512,6 +6768,16 @@ function registerJinji(game){
       game.batch(g);g.children.forEach(o=>o.castShadow=false)
       ripples.push(g)
     }
+    const swifts=game.makeObj13(()=>{
+      for(let i=0;i<4;i++){
+        const x=i*1.14,y=.43*Math.sin(i*2),size=.52+.19*cos(i)
+        for(const side of [-1,1]){
+          B(0x344764,x+side*size*.21,y,-i*.41,size*.52,.051,.093,0,.49*side)
+          B(0x344764,x+side*size*.64,y+.073,-i*.41,size*.48,.032,.046,0,-.14*side)
+        }
+      }
+    })
+    game.batch(swifts)
     const sails=[]
     for(let i=0;i<3;i++){
       const paint=[0xe97149,0x2c8484,0xe8ad44][i]
@@ -6562,6 +6828,8 @@ function registerJinji(game){
     game.motions.push(()=>{
       const t=game.clock
       const lake=game.wide11||sky.visible||game.cat.position.z < -35||game.E13.props?.id==='pier19'
+      swifts.visible=lake&&!night
+      if(swifts.visible)swifts.position.set(48+17*sin(t*.108),5.9+1.4*cos(.31*t),-92+4*cos(t*.108))
       gate.visible=lake
       ripples.forEach(g=>g.visible=lake)
       sails.forEach(g=>g.visible=lake)
@@ -6573,6 +6841,674 @@ function registerJinji(game){
         g.rotation.set(.018*sin(t*2),PI/2+.19*sin(u),.021*cos(t*2.2+i))
       })
     })
+  }
+}
+
+// world/lake-art
+function registerLakeArt(game){
+  // Preserve real shadows and lamp colors, add painted pigment variation in
+  // world coordinates. The brush marks stay fixed as the camera moves.
+  let pigment
+  game.lakeMaterial15=()=>{
+    if(!game.r.isWebGLRenderer)return game.neutral
+    if(pigment)return pigment
+    pigment=game.neutral.clone()
+    pigment.onBeforeCompile=shader=>{
+      shader.vertexShader='varying vec3 lakePoint;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+        vec4 lakeLocal=vec4(transformed,1.);
+        #ifdef USE_INSTANCING
+          lakeLocal=instanceMatrix*lakeLocal;
+        #endif
+        lakePoint=(modelMatrix*lakeLocal).xyz;
+        #include <project_vertex>`)
+      shader.fragmentShader=`
+        varying vec3 lakePoint;
+        float paper15(vec2 p){
+          vec3 q=fract(vec3(p.xyx)*vec3(.1031,.11369,.13787));
+          q+=dot(q,q.yzx+19.19);
+          return fract((q.x+q.y)*q.z);
+        }
+        float wash15(vec2 p){
+          vec2 a=floor(p),t=smoothstep(vec2(0.),vec2(1.),fract(p));
+          return mix(mix(paper15(a),paper15(a+vec2(1.,0.)),t.x),
+            mix(paper15(a+vec2(0.,1.)),paper15(a+1.),t.x),t.y);
+        }
+      `+shader.fragmentShader.replace('#include <opaque_fragment>',`
+        vec3 base15=diffuseColor.rgb;
+        vec2 uv15=lakePoint.xz+vec2(.31,1.)*lakePoint.y;
+        float light15=dot(outgoingLight,vec3(.24,.65,.11));
+        float key15=light15/(.04+dot(base15,vec3(.24,.65,.11)));
+        float band15=smoothstep(.57,.73,key15);
+        outgoingLight*=mix(vec3(.86,.94,1.13),vec3(1.06,1.025,.97),band15);
+        float stroke15=wash15(uv15*vec2(2.8,5.3));
+        outgoingLight*=.958+.084*stroke15;
+        if(lakePoint.y>.01&&lakePoint.y<.09&&normal.y>0.){
+          if(base15.g>base15.r*1.1){
+            float leaves15=wash15(vec2(uv15.x+uv15.y*.5,uv15.y)*vec2(14.,29.));
+            outgoingLight*=.86+.24*stroke15+.24*smoothstep(.59,.8,leaves15);
+          }else if(base15.r>.6){
+            vec2 slab=uv15*vec2(1.,1.55);
+            slab.x+=.5*mod(floor(slab.y),2.);
+            vec2 edge=abs(fract(slab)-.5);
+            outgoingLight*=.93+.12*paper15(floor(slab))-.14*smoothstep(.469,.5,max(edge.x,edge.y));
+          }
+        }
+        float rim15=1.-abs(dot(normal,normalize(vViewPosition)));
+        outgoingLight=mix(outgoingLight,vec3(.032,.045,.061),.52*smoothstep(.74,.97,rim15));
+        #include <opaque_fragment>`)
+    }
+    return pigment
+  }
+  game.lakeLens15=(x,z,rot,tilt,zoom)=>{
+    game.shop7=game.keeper7=null
+    game.go(4,x,z)
+    game.manualView=true;game.rot=rot;game.tilt=tilt;game.zoom=zoom
+    game.cat.rotation.y=rot+.32
+    game.updateCamera(game.cat.position,4)
+  }
+  game.lakeAlbum15=()=>{
+    game.show('夏日取景册','选一处落脚，沿着湖岸走一走。点居民可以聊天，点店面可以进店。',[
+      ['船点铺前',game.summerLane15],['陪阿绫写生',()=>game.lakeLens15(36.34,-43.24,-.19,.45,.63)],
+      ['柳荫与荷花',()=>game.lakeLens15(54,-46,.37,.42,.84)],
+      ['望向东方之门',()=>{game.lakeLens15(50,-46,0,.18,2.88);game.northView12()}],
+      ['南堤遛狗',()=>game.lakeLens15(51,-1.63,.12,.41,.78)],
+      ['枇杷小馆',game.restaurant15],['收起来',()=>{}]
+    ])
+  }
+  game.summerLane15=()=>{
+    game.lakeLens15(26,-45.5,-.16,.41,.82)
+  }
+  game.restaurant15=()=>game.lakeLens15(119.4,-17.4,.16,.43,.87)
+}
+
+// world/banks
+function registerBanks(game){
+  // Eight tapered leaves on one continuous stem. The shared mesh is repeated
+  // with different lengths and azimuths instead of animating individual leaves.
+  function sprig(){
+    if(game.geo.sprig15)return game.geo.sprig15
+    const g=new game.T.CylinderGeometry(.5,.5,1,4,24)
+    const p=g.attributes.position
+    for(let j=0;j<p.count;j++){
+      const t=.5-p.getY(j),i=Math.round(t*24)
+      const leaf=i%3!==0,side=i%6<3?-1:1
+      const size=(1-.7*t)*(leaf?1:.16)
+      p.setXYZ(j,p.getX(j)*.13*size+.14*t*t+(leaf?side*size*(i%3===1?.041:.105):0),.5-t,p.getZ(j)*.102*size)
+    }
+    g.computeVertexNormals()
+    return game.geo.sprig15=g
+  }
+  game.willowLeaf15=sprig
+  game.buildBanks15=()=>{
+    const {cos,sin,PI}=Math
+    const {mesh,T}=game
+    const pebble=game.geo.bank15??=new T.SphereGeometry(.5,7,5)
+    const leaf=sprig()
+    const [dark,fern,grass,sun,straw]=[
+      [0x26584e,0x478753,0x80b450,0xb8d860,0xf1e190],
+      [0x205a4a,0x3a844b,0x6eac49,0x9ccb53,0xe6d47c],
+      [0x5c6943,0x9c8e39,0xc5ac52,0xf0bd4b,0xf8df94],
+      [0x40605a,0x75947b,0x9db392,0xd6dfba,0xfcf9e1]
+    ][game.season]
+    // Stable positions across weather changes, independent of the town RNG.
+    let seed=3407
+    const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+    const pick=ar=>ar[Math.floor(rand()*ar.length)]
+    const dab=(...args)=>mesh(pebble,...args)
+    function willow(x,z,scale,yaw){
+      const g=game.makeObj13(()=>{
+        const branch=(a,b,w)=>{
+          const delta=b.clone().sub(a)
+          const stem=dab(0x644638,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2,w,delta.length()*1.39,w)
+          stem.quaternion.setFromUnitVectors(game.v(0,1,0),delta.normalize())
+        }
+        const shoulder=game.v(.36,1.64,.14)
+        branch(game.v(-.16,-.21,0),shoulder,.49)
+        branch(shoulder,game.v(.13,3.48,.61),.32)
+        for(let j=0;j<7;j++){
+          const a=2*PI*j/7,u=1.2*cos(a),v=.49+sin(a)
+          const y=2.76+rand()*.78
+          if(j%2===0)branch(shoulder,game.v(u,y,v),.196)
+          dab(j%2?dark:fern,u,y,v,2.13,1.2,1.88)
+          dab(j%3?grass:sun,u-.21,y+.41,v,1.84,.91,1.54)
+          for(let k=0;k<4;k++){
+            const angle=a+k*.25-.375
+            const h=1.21+rand()*1.46
+            const o=mesh(leaf,pick([grass,fern,sun]),u+.8*cos(angle),y+.28-h*.5,v+.73*sin(angle),1.29,h,1.21,0,-angle)
+            o.rotation.order='YXZ'
+            o.rotation.z=.082+.17*rand()
+          }
+        }
+        dab(grass,0,3.69,.47,2.97,1.04,2.76)
+        dab(sun,-.21,3.99,.29,2.34,.71,2.17)
+      })
+      game.batch(g)
+      g.position.set(x,0,z)
+      g.rotation.y=yaw
+      g.scale.setScalar(scale)
+      game.towers16.push({g,x,z,h:4.56*scale})
+    }
+    function reeds(x,z){
+      for(let k=-2;k<=2;k++){
+        const h=.49+rand()*.69
+        dab(k%2?fern:grass,x+k*.14,h*.45-.16,z+.11*cos(k*3),.122,h,.096,-.2*k)
+        if(!k)dab(straw,x,h-.15,z+.11,.127,.35,.12,.08)
+      }
+    }
+    function lotus(x,z){
+      for(let j=0;j<11;j++){
+        const a=j*2.4,r=.53*Math.sqrt(j)
+        const u=x+r*cos(a),v=z+r*.78*sin(a)
+        const w=.66+rand()*.61
+        dab(pick([dark,fern,0x539451]),u,-.209+.022*sin(j),v,w,.095,w*.8,.071,a)
+        if(j===0||j===7){
+          for(let k=0;k<6;k++){
+            const q=PI*k/3
+            dab(k%2?0xffb5bf:0xffecdc,u+.134*cos(q),-.022,v+.134*sin(q),.17,.355,.15,-.84,-q)
+          }
+          dab(0xf2be4f,u,.067,v,.166,.152,.166)
+        }
+      }
+    }
+    // Follow the exposed edges only. The central path and boat basin retain
+    // their original bounds. All low plants use the district's spatial batches.
+    function margin(ax,az,bx,bz,width,phase){
+      const length=Math.hypot(bx-ax,bz-az),dx=(bx-ax)/length,dz=(bz-az)/length
+      const angle=-Math.atan2(dz,dx)
+      for(let i=0;i<=Math.ceil(length/1.78);i++){
+        const q=i*length/Math.ceil(length/1.78)
+        const reach=width*(.67+.19*sin(q*.44+phase)+.16*cos(q*.87)+.13*rand())
+        const x=ax+q*dx,z=az+q*dz
+        const spot=(out,along=0)=>[x+dx*along-dz*out,z+dz*along+dx*out]
+        const [u,v]=spot(reach*.42)
+        dab(i%3?grass:fern,u,-.195,v,3.95,.68,reach*1.48+.43,0,angle)
+        const [a,b]=spot(reach*.82)
+        dab(pick([0x84877b,0x9d988a,0xb9b39f]),a,-.11,b,1.15+rand(),.46+rand()*.27,.74+rand()*.48,0,angle+.35*rand())
+        const [m,n]=spot(reach+.54)
+        dab(i%2?0x75bcb2:0x8cc8bc,m,-.235,n,1.65,.024,.178,0,angle)
+        if(i%4===1)reeds(m,n)
+        if(i%3!==1){
+          const [p,t]=spot(reach*.46,.59)
+          dab(fern,p,.111,t,1.34,.62,.96,0,angle)
+          dab(i%2?sun:grass,p-.11,.29,t,.96,.43,.72,0,angle)
+          if(i%3===0)for(let k=0;k<5;k++){
+            dab(k%2?0xffefd0:game.season===2?0xffba39:0xf5958f,p+cos(k*2.4)*.34,.49+.09*sin(k),t+sin(k*2.4)*.24,.193,.161,.175)
+          }
+        }
+        for(let k=0;k<3;k++){
+          const [p,t]=spot(rand()*.79-.65,rand()*1.4-.7)
+          dab(k%2?sun:fern,p,.091,t,.18+.42*rand(),.039,.09,.014,angle+rand())
+        }
+      }
+    }
+    margin(7,2,130,2,1.61,.45)
+    margin(70,-5,7,-5,1.85,2)
+    margin(71,-28,71,-6,1.45,1)
+    margin(130,2,130,-7,2.15,.72)
+    margin(130,-7,138,-7,2.62,.4)
+    margin(138,-9,145,-9,2.35,.7)
+    margin(145,-9,145,-14,2.72,2)
+    margin(145,-14,138,-14,2.76,1)
+    margin(138,-17,130,-17,2.76,.6)
+    margin(130,-20,123,-20,2.8,1)
+    margin(123,-24,115,-24,2.46,0)
+    margin(115,-28,110,-28,1.53,2)
+    margin(102,-28,83,-28,1.58,.3)
+    margin(21,-39,41,-39,1.62,1)
+    margin(41,-43,61,-43,1.72,1)
+    // Round the stair steps between the peninsula terraces with mossy outcrops.
+    for(const [a,b,c] of [[130,2.61,1],[132,-6,1],[138,-7.8,1],[145.69,-8.62,1],[145.77,-14.4,-1],[138,-16,-1],[130,-19,-1],[123,-22,-1],[115,-26,-1],[41,-40,1]]){
+      dab(fern,a,-.175,b,5.15,.62,4.94)
+      dab(grass,a+.19,-.111,b+.25*c,4.54,.57,3.97)
+      for(let j=0;j<6;j++){
+        const theta=.285*j
+        const x=a+2.16*cos(theta),z=b+c*2.23*sin(theta)
+        dab(pick([0x978d7c,0x858878,0xb3b4a1]),x,-.075,z,.88+rand()*.57,.48+.25*rand(),.94,0,theta)
+        if(j%2===0)dab(grass,x-.27,.16,z-.21*c,.81,.41,.74)
+      }
+    }
+    for(const [x,z] of [[21,5],[25,5.5],[49,5.26],[72,5.16],[76,5.34],[112,5.37],[131,-1],[134,-2],[147,-6],[127,-23],[122,-27],[86,-31],[68,-11],[66,-13],[27,-8.36],[33,-8.8],[60,-8.27],[23,-36],[51,-39]])lotus(x,z)
+    for(const [x,z,k,a] of [[19,-5.56,.84,3.14],[36,-5.6,1.06,3.18],[64,-5.56,.87,3.6],[70.52,-15,1.04,-1.4],[92,-28.64,.91,2.9],[128,-20.44,1.11,3.2],[145.43,-11.8,1.15,1.47],[136,-6.35,.81,.42],[29,-38.48,.82,0]])willow(x,z,k,a)
+  }
+}
+
+// world/strollers
+function registerStrollers(game){
+  game.buildStrollers15=()=>{
+    const {box:b,cyl:c,egg:e,twig,v,makeObj13:make,batch}=game
+    const skin=0xffcc9e,ink=0x382a31,cream=0xfff6da,rose=0xe97460,denim=0x405d76,straw=0xe9ba65,green=0x368075
+    const sin=Math.sin,cos=Math.cos
+    // Local forward is +Z. Place articulated subgroups before batching fixed details.
+    function part(parent,x,y,z,fn){
+      const obj=make(fn,parent)
+      obj.position.set(x,y,z)
+      batch(obj)
+      return obj
+    }
+    function resident(x,z,style,shirt,hair){
+      const root=game.group(),artist=style===1,walker=style===2
+      root.position.set(x,.064,z)
+      const coat=part(root,0,0,0,()=>{
+        e(shirt,0,.82,0,.69,.83,.48)
+        c(cream,0,1.15,0,.4,.07)
+        c(denim,0,.525,0,.57,.22,.46)
+        for(let j=0;j<3;j++)e(cream,0,1-j*.14,.23,.038,.038,.038)
+        if(artist){
+          b(cream,0,.77,.215,.48,.58,.062,.026)
+          for(let i=0;i<3;i++)e([denim,straw,rose][i],i*.1-.11,.68+i*.036,.255,.09,.11,.018)
+        }
+        if(walker){
+          twig(v(-.21,1.16,.13),v(.31,.59,.16),.058,cream)
+          b(0xb6653c,.29,.64,.14,.32,.32,.16,.06)
+          e(straw,.29,.7,.228,.06,.06,.04)
+        }
+      })
+      const head=part(coat,0,1.43,0,()=>{
+        e(hair,0,.04,-.075,.89,.86,.76)
+        e(skin,0,0,.065,.826,.754,.75)
+        for(const s of [-1,1]){
+          e(skin,.4*s,-.03,.03,.14,.194,.13)
+          e(ink,.145*s,-.018,.414,.055,.107,.045)
+          e(0xf39883,.235*s,-.099,.353,.115,.052,.026)
+          e(hair,.25*s,.24,.262,.33,.25,.19,-s*.45)
+        }
+        e(ink,0,-.129,.416,.083,.027,.032)
+        if(artist){
+          e(rose,0,.354,-.04,.955,.36,.87,.16)
+          c(ink,-.1,.54,0,.073,.102)
+          for(let s of [-1,1])e(hair,.39*s,-.139,-.09,.27,.55,.38,-.22*s)
+        }else{
+          c(straw,0,.286,0,1.23,.057)
+          e(straw,0,.34,0,.89,.475,.87)
+          c(walker?rose:denim,0,.365,0,.902,.092)
+          if(walker)e(hair,0,-.1,-.42,.42,.6,.39,.2)
+          else e(cream,0,-.12,.425,.25,.08,.056)
+        }
+      })
+      const arms=[],legs=[]
+      for(const s of [-1,1]){
+        arms.push(part(coat,s*.307,1.054,0,()=>{
+          e(shirt,0,-.118,0,.214,.337,.252)
+          e(skin,0,-.343,0,.146,.32,.16)
+          e(skin,0,-.48,0,.16,.16,.17)
+        }))
+        legs.push(part(root,s*.146,.51,0,()=>{
+          c(denim,0,-.177,0,.207,.38)
+          e(cream,0,-.413,.042,.234,.195,.34)
+          b(shirt,0,-.456,.059,.222,.065,.292,.024)
+        }))
+      }
+      const canopy=part(root,0,2.33,0,()=>{
+        c(ink,.53,-.723,-.11,.035,1.46)
+        e(shirt,0,0,0,2.18,.64,2.18)
+        c(cream,0,-.06,0,2.185,.054)
+        c(ink,0,.32,0,.073,.19)
+      })
+      canopy.visible=game.raining()
+      return {root,head,arms,legs,canopy}
+    }
+    const fisher=resident(3.74,-56,0,green,0x86766a)
+    fisher.root.rotation.y=1.37
+    fisher.arms[0].rotation.x=-1.46
+    fisher.arms[1].rotation.x=-1.28
+    const rod=part(fisher.root,0,1.1,.44,()=>{
+      twig(v(-.31,-.097,-.12),v(.3,.013,.24),.065,0xb6874a)
+      twig(v(.3,.013,.24),v(.3,.84,2.66),.044,ink)
+      twig(v(.3,.84,2.66),v(.3,.89,3.24),.027,ink)
+      twig(v(.3,.89,3.24),v(.3,-1.4,3.24),.012,cream)
+      e(rose,.3,-1.348,3.24,.117,.244,.117)
+    })
+    const artist=resident(37.58,-42.82,1,0x75a2c0,0x4b3131)
+    artist.root.rotation.y=-.28
+    artist.arms[0].rotation.x=-1.16
+    const canvas=part(artist.root,0,.75,.68,()=>{
+      for(const s of [-1,1])twig(v(.4*s,-.73,0),v(0,.71,0),.049,0x875535)
+      b(0x8d5c34,0,.195,0,.9,.74,.057)
+      b(cream,0,.195,.034,.85,.679,.022)
+      b(0x9dd6da,0,.204,.055,.737,.54,.02)
+      e(straw,.18,.345,.074,.153,.153,.018)
+      for(let i=0;i<3;i++)e([green,0x79b18b,0x4b9475][i],i*.183-.188,.15,.079+i*.011,.354,.196,.029)
+      b(cream,-.044,.103,.114,.152,.111,.019)
+      b(ink,-.044,.168,.116,.201,.036,.019)
+    })
+    part(artist.arms[1],0,-.47,0,()=>{
+      twig(v(.047,.079,0),v(-.16,-.214,.16),.031,0x83593a)
+      e(rose,-.16,-.214,.16,.056,.107,.05)
+    })
+    const walker=resident(53,-2.88,2,rose,ink)
+    const paws=[]
+    const pup=part(walker.root,-.49,0,.94,()=>{
+      e(cream,0,.32,0,.4,.428,.72)
+      e(straw,0,.35,-.14,.415,.402,.41)
+      c(green,0,.482,.26,.418,.106)
+      e(cream,0,.603,.31,.554,.494,.495)
+      for(const s of [-1,1]){
+        e(0xb86b3c,s*.23,.623,.283,.195,.45,.275,s*.27)
+        e(ink,s*.1,.62,.539,.047,.067,.042)
+      }
+      e(ink,0,.543,.57,.083,.075,.049)
+      e(rose,0,.479,.548,.072,.097,.024)
+    })
+    const tail=part(pup,0,.38,-.28,()=>e(cream,0,.119,-.068,.107,.34,.114,-.16))
+    for(const side of [-1,1])for(const end of [-1,1])
+      paws.push(part(pup,.11*side,.265,.196*end,()=>e(cream,0,-.121,0,.127,.283,.134)))
+    const stories=[
+      ['阿桥伯','等鱼咬钩','我这漂三分钟没动过。你蹲下来，它就沉了一寸。难道鱼也喜欢看猫？','盯着鱼漂','鱼漂一抖，阿桥伯收起一片柳叶。“今晚就叫它柳叶鱼吧。”','用尾巴打拍子','阿桥伯跟着哼起小调。一圈小鱼游到岸边，像来听评弹的。'],
+      ['阿绫','看看画','还差一笔。你说，桥洞里应该有人撑船，还是有只猫在打呼噜？','画一只睡猫','画纸上多了两只尖耳朵。阿绫小声说：“船要慢点开，别把它吵醒。”','画上小船','阿绫把笔往旁边一歪，小船有了一条白尾巴。“糟了，还是画成猫了！”'],
+      ['晴子和麦芽','和小狗玩','麦芽说它闻到面包了。可这条堤上只有我拎着的空袋子。你能帮它找找吗？','闻闻草帽','麦芽踮起脚，晴子摘下草帽。帽檐里居然卡着一粒芝麻。','绕着袋子跑','麦芽追你跑了两圈，尾巴把袋子拍得扑扑响。晴子笑弯了腰。']
+    ]
+    let bounce=-1
+    function bind(actor,i,x,z){
+      const [name,label,line,a,endA,b,endB]=stories[i]
+      const talk=()=>{
+        if(game.level!==4||game.E13.running||game.dialog.open)return
+        const book=game.data.lakeChats15??={}
+        const reply=k=>{
+          book[i]=k
+          game.save()
+          if(i===2)bounce=game.clock+2
+          game.show(name,k===1?endA:endB,[['再见啦',()=>{}]])
+        }
+        const remembered=book[i]?'上次，'+(book[i]===1?endA:endB)+'　这次呢？':line
+        game.show(name,(game.raining()?'雨点落在伞上，噼啪响。':game.night?'水面映着一溜灯笼。':'')+remembered,[[a,()=>reply(1)],[b,()=>reply(2)],['挥挥爪子',()=>game.speak('明天还来呀！')]])
+      }
+      const target=[actor.root,x,z,talk]
+      game.targets.push(target)
+      game.mark(name+' · '+label,actor.root.position.x,2.56,actor.root.position.z,()=>game.move(target[1],target[2],talk),4)
+      return [target,game.pins.at(-1).point]
+    }
+    bind(fisher,0,2.68,-56)
+    bind(artist,1,36.34,-43.24)
+    const [target,pin]=bind(walker,2,53,-1.63)
+    let phase=0,last=game.clock
+    game.motions.push(()=>{
+      const t=game.clock,dt=Math.min(.1,t-last)
+      last=t
+      if(game.level!==4)return
+      fisher.canopy.visible=artist.canopy.visible=walker.canopy.visible=game.raining()
+      fisher.head.rotation.x=.14+.11*sin(t*1.7)
+      rod.rotation.x=.018*sin(t*2)+.055*Math.min(0,sin(t*.96))**8
+      artist.head.rotation.y=.41*sin(t*.92)
+      artist.arms[1].rotation.x=-1.38+.19*cos(t*4)
+      artist.arms[1].rotation.z=-.26+.11*sin(t*5)
+      canvas.rotation.x=.021*sin(t*.8)
+      const pos=walker.root.position,cat=game.cat.position
+      const wait=game.done===target[3]||Math.hypot(pos.x-cat.x,pos.z-cat.z)<2||game.dialog.open
+      if(!wait)phase+=dt*.28
+      pos.x=53+6.25*sin(phase)
+      walker.root.rotation.y=Math.atan(11*cos(phase))
+      pin.x=target[1]=pos.x
+      const step=wait?0:sin(31*phase)*Math.min(1,Math.abs(3*cos(phase)))
+      walker.arms.forEach((arm,i)=>{
+        arm.rotation.x=(i?1:-1)*step*.53
+        walker.legs[i].rotation.x=-arm.rotation.x
+      })
+      walker.head.rotation.y=.29*sin(phase*4)
+      pup.position.y=(bounce>t?.21:.036)*Math.abs(sin(t*7))
+      tail.rotation.z=.76*sin(t*13)
+      paws.forEach((leg,i)=>leg.rotation.x=step*([0,3].includes(i)?1:-1)*.65)
+    })
+  }
+}
+
+// world/terrace
+function registerTerrace(game){
+  let enamel,face
+  game.buildTerrace15=()=>{
+    const {box:B,cyl:C,egg:E,T,night}=game
+    const lime=0xffebbc,clay=0xb95031,wood=0x713b29,oak=0xad7144,leaf=0x236457,gold=0xf4a12c
+    const X=119.4,Z=-17.4
+    const glow=o=>{if(night)o.material=game.glow20;return o}
+    // A narrow deck on the north side of the paved east street. The centre aisle
+    // stays open from the promenade to the brass pull on the kitchen door.
+    for(let i=0;i<15;i++){
+      B([0xcb9363,0xdb9f71,0xdba774][i%3],X,.069,-15.27-i*.265,6.86,.025,.256)
+    }
+    for(const s of [-1,1])B(wood,X+s*3.435,.075,-17.13,.058,.034,4)
+    B(leaf,X,.085,-18.62,1.63,.012,.73)
+    for(const s of [-1,1])B(0xffdc8c,X,.096,-18.62+s*.27,1.55,.01,.028)
+    const front=-19.1
+    game.block(X,-21.36,6.76,4.56)
+    function plaque(){
+      if(!game.r.isWebGLRenderer)return
+      if(!enamel){
+        const canvas=document.createElement('canvas')
+        canvas.width=640;canvas.height=144
+        const ctx=canvas.getContext('2d')
+        if(!ctx?.fillText)return
+        ctx.strokeStyle='#ffd38a';ctx.lineWidth=5;ctx.strokeRect(5,5,630,134)
+        ctx.fillStyle='#fff0b8';ctx.textAlign='center';ctx.textBaseline='middle'
+        ctx.font='bold 108px "STKaiti","KaiTi",serif'
+        ctx.fillText('枇 杷 小 馆',320,76,590)
+        const map=new T.Texture(canvas);map.colorSpace='srgb';map.needsUpdate=true
+        enamel=new T.MeshBasicMaterial({map,alphaTest:.32})
+        face=new T.PlaneGeometry()
+      }
+      const sign=new T.Mesh(face,enamel)
+      sign.position.set(X,3.35,front+.226)
+      sign.scale.set(2.61,.587,1)
+      sign.userData.dynamic=true
+      game.holder.add(sign)
+    }
+    function fruit(x,y,z,s){
+      E(gold,x-.074*s,y,z,.185*s,.235*s,.169*s,-.29)
+      E(0xfcbc45,x+.074*s,y+.02*s,z+.05*s,.18*s,.21*s,.17*s,.22)
+      E(leaf,x-.111*s,y+.15*s,z,.235*s,.1*s,.07*s,-.4)
+      E(0x86a443,x+.081*s,y+.18*s,z,.20*s,.105*s,.07*s,.51)
+    }
+    const kitchen=game.item('枇杷小馆 · 用餐',X,2.43,Z,()=>game.supper15(),()=>{
+      B(0xf5d9a5,X,1.91,-21.34,6.67,3.74,4.48)
+      B(0x7e4c37,X,.37,-21.34,6.71,.61,4.5)
+      B(wood,X,2.71,front,6.84,.19,.24)
+      for(const s of [-1,1]){
+        // Deep bays with warm transoms, pendant lamps and a planter.
+        const x=X+2.11*s
+        B(wood,x,1.65,front,2.12,2.02,.17)
+        B(night?0xfba95e:0x52807b,x,1.66,front+.1,1.94,1.84,.066)
+        B(0xedad61,x,2.37,front+.145,1.9,.37,.035)
+        for(const u of [-.58,0,.58])B(oak,x+u,1.67,front+.181,.063,1.94,.072)
+        for(const y of [.86,1.83,2.17])B(wood,x,y,front+.18,2.04,.068,.067)
+        B(wood,X+s*3.23,1.9,front,.19,3.78,.24)
+        B(oak,x,.76,front+.27,2.08,.39,.41)
+        B(wood,x,.887,front+.48,2.16,.089,.061)
+        for(let i=-3;i<=3;i++){
+          const u=x+i*.265
+          E(i%2?0x568853:leaf,u,.99,front+.31,.36,.32,.37)
+          if(i%2)game.flower(u,1.17,front+.3,.63,i+5)
+        }
+        game.block(x,front+.27,2.15,.53)
+        const post=X+s*.93
+        B(wood,post,1.39,front+.05,.15,2.78,.22)
+        C(wood,post,2.18,front+.55,.043,.58)
+        glow(E(0xf87442,post,1.95,front+.55,.39,.53,.39))
+        for(const h of [1.7,2.2])C(wood,post,h,front+.55,.22,.06)
+        C(gold,post,1.58,front+.55,.04,.2)
+        // Cedar lattice wrapping onto both gables.
+        const wall=X+s*3.35
+        for(let j=0;j<3;j++){
+          const z=-20.04-j*1.33
+          B(wood,wall,1.71,z,.11,1.77,1.1)
+          B(night?0xf9b86d:0x6e9187,wall+s*.069,1.76,z,.07,1.51,.94)
+          B(wood,wall+s*.13,1.76,z,.055,1.57,.065)
+        }
+      }
+      B(wood,X,1.31,front+.04,1.74,2.5,.18)
+      for(const s of [-1,1]){
+        B(leaf,X+s*.405,1.28,front+.157,.76,2.31,.074)
+        B(0xf6ba6c,X+s*.405,1.55,front+.21,.599,1.33,.045)
+        for(const y of [1.21,1.87])B(oak,X+s*.405,y,front+.24,.63,.049,.045)
+        C(gold,X+s*.11,1.17,front+.283,.056,.35)
+      }
+      B(wood,X,3.34,front+.08,2.88,.71,.21)
+      B(leaf,X,3.35,front+.201,2.66,.62,.044)
+      plaque()
+      for(const s of [-1,1])fruit(X+s*1.84,3.23,front+.11,1.82)
+      // Alternating canvas strips and scalloped valance.
+      for(let j=-8;j<=8;j++){
+        const x=X+j*.39,c=j%2?lime:clay
+        B(c,x,2.73,front+.57,.389,.085,1.22).rotation.x=.249
+        B(c,x,2.5,front+1.15,.391,.17,.067)
+        E(c,x,2.423,front+1.15,.39,.174,.066)
+      }
+      for(const s of [-1,1]){
+        const z=-21.34+s*1.28
+        B(0x294b48,X,4.16,z,7.28,.19,2.77).rotation.x=s*.33
+        for(let i=-13;i<=13;i++){
+          B(i%2?0x396461:0x457370,X+i*.266,4.28,z,.112,.094,2.76).rotation.x=s*.33
+        }
+        B(0x204a48,X,3.731,-21.34+s*2.58,7.41,.204,.17)
+      }
+      B(0x294640,X,4.66,-21.34,7.36,.19,.24)
+      B(0xb26443,X+2.35,4.53,-22.14,.57,1.47,.62)
+      B(wood,X+2.35,5.24,-22.14,.71,.149,.76)
+    },X,Z,8)
+    game.batch(kitchen)
+    game.towers16.push({g:kitchen,x:X,z:-21.34,h:5.31})
+    function table(x,z,tint){
+      const leg=0x466158
+      game.block(x,z,1.45,3.02)
+      C(leg,x,.45,z,.15,.76)
+      C(leg,x,.13,z,.6,.084)
+      C(wood,x,.79,z,1.37,.114)
+      C(lime,x,.86,z,1.31,.05)
+      for(const s of [-1,1]){
+        const v=z+s*1.08
+        for(const u of [-.22,.22])for(const w of [-.19,.19])B(leg,x+u,.31,v+w,.068,.47,.068)
+        B(oak,x,.54,v,.63,.095,.59)
+        B(tint,x,.62,v,.59,.085,.54)
+        for(const u of [-.236,.236])B(leg,x+u,.8,v+s*.24,.048,.596,.048)
+        for(const h of [.89,1.04])B(oak,x,h,v+s*.24,.63,.101,.065)
+        C(0xfdf5dd,x,.91,z+s*.359,.392,.059)
+        C(tint,x,.946,z+s*.359,.339,.015)
+        E(s===1?0xffc159:0xffefd9,x,1,z+s*.36,.26,.15,.23)
+        C(lime,x+s*.371,.989,z+s*.17,.145,.185)
+        C(0x8f572c,x+s*.371,1.085,z+s*.17,.12,.012)
+      }
+      C(wood,x,1.67,z,.071,1.62)
+      E(tint,x,2.354,z,2.52,.46,2.52)
+      for(let i=0;i<12;i++){
+        const a=i*Math.PI/6
+        E(i%2?tint:lime,x+.684*Math.cos(a),2.38,z+.684*Math.sin(a),1.29,.18,.61,-.256,-a)
+      }
+      E(gold,x,2.63,z,.158,.183,.158)
+    }
+    table(X-2.31,-16.94,0x367b68)
+    table(X+2.31,-16.94,0xe19047)
+    // The light cable hangs clear above both parasols and the walking lane.
+    for(const s of [-1,1]){
+      const x=X+s*3.25
+      C(leaf,x,1.73,-15.64,.075,3.34)
+      game.plant(x,.08,-15.64,.76,true)
+      game.block(x,-15.64,.52,.59)
+    }
+    const y=i=>3.33-.57*Math.sin(i*Math.PI/16)
+    for(let i=0;i<16;i++){
+      const x=X+(i-8)*.40625,h=y(i),d=y(i+1)-h
+      B(wood,x+.203,h+d*.5,-15.64,Math.hypot(.40625,d),.026,.026,0,Math.atan2(d,.40625))
+      if(i){
+        C(wood,x,h-.06,-15.64,.04,.12)
+        glow(E(i%3?0xffdf87:0xff9b5c,x,h-.174,-15.64,.114,.145,.114))
+      }
+    }
+    game.lightAt(X,2.38,-17.73,.65)
+  }
+}
+
+// world/supper
+function registerSupper(game){
+  // Stable order matches the four family portraits. Only dish and ending IDs go into the save.
+  const dishes=[
+    {
+      who:'爸爸',name:'虾仁两面黄',
+      prompt:'爸爸掰下一小角脆面，指指湖上那条亮线。“我小时候坐末班船，听到这个咔嚓声，就知道你奶奶来接我了。猜猜她带了什么？”',
+      endings:[
+        ['碰碰纸包','一张油纸','Lion 把爪子搭到纸包上。“对喽！她怕我饿，拿油纸裹了半张葱油饼。”爸爸把菜单折成一只小船，船舱里也藏了半个纸饼。','爸爸带来第二只纸船。这只更宽，船头歪歪扭扭写着“接奶奶”。'],
+        ['听听杯子里的声响','兜里的船票','杯子一碰，爸爸笑了。“也算你猜中一半。”他掏出钱包，里面夹着两张打了孔的船票。“这一张是她来接我的。”','爸爸把老船票放进透明卡套，还给 Lion 留了个小口袋，装今天的餐笺。']
+      ]
+    },
+    {
+      who:'妈妈',name:'桂花糖藕',
+      prompt:'妈妈翻开随身的小本子。那页只写着“糖藕，糯米适量，等一首歌”。她拿筷子轻轻敲了两下碗沿。“糟了，我忘了是哪首歌。”',
+      endings:[
+        ['跟着敲两拍','少一拍的歌','Lion 敲了两下，第三下缩回了爪子。妈妈接着哼下去，唱到最后果真空了一拍。“这里原来要等外婆喊，开饭！”','这次唱到空出来的那一拍，全桌都抢着喊“开饭”。隔壁桌也跟着喊了一声。'],
+        ['把本子翻一页','藕孔里的谱','纸背上有一排圆圈，七个一组。妈妈拿藕片一比，刚好重合。她照着深浅哼了一段，Lion 从头到尾都在打呼噜。','妈妈用描图纸誊好了曲子。末尾画着小小的波浪线，旁边写着“猫声伴奏”。']
+      ]
+    },
+    {
+      who:'小波',name:'鸡头米甜汤',
+      prompt:'小波把勺子当成话筒。“欢迎收听湖面电台！今天请到一位从没说过话的嘉宾。”他把勺子伸到 Lion 面前，自己先笑出了声。',
+      endings:[
+        ['对着勺子喵一声','晚风点歌台','“听众朋友，这首歌只有一个字。”小波郑重地报了三遍幕。第三遍，岸边一只花猫隔着栏杆接了下半句。','小波把第二把勺子摆在栏杆边。“留给上次那位和声老师的。”'],
+        ['用尾巴扫过话筒','今晚有风','录音里全是沙沙声。小波听了好几遍，给它取名《今晚有风》。回去的路上，他偷偷把这段设成了起床铃。','小波打了个哈欠。“你的起床铃太管用啦。一响，我就梦见自己又来湖边睡午觉了。”']
+      ]
+    },
+    {
+      who:'姐姐',name:'枇杷冰酪',
+      prompt:'冰酪上有两瓣金黄的枇杷。姐姐举起相机，又放下。“每次合影我都在镜头后面。今天，谁来替我按快门？”',
+      endings:[
+        ['拍下定时键','第五张脸','倒数到一，Lion 凑去闻镜头。相片里四个人挤在一角，正中间是一枚粉鼻头。姐姐把它洗了五张，给猫窝也夹了一张。','姐姐递来一张小小的证件照。是从合影里裁出的粉鼻头，背面写着“摄影师本人”。'],
+        ['指指玻璃窗','两桌人家','姐姐转向玻璃。窗里映出一家人，窗外一条小船刚好漂到桌边。船夫看见镜头，笑着朝你们比了个耶。','玻璃窗上多了一张小照片。船夫托店里捎来的，拍的是岸上举着相机的姐姐。']
+      ]
+    }
+  ]
+  function page(title,body,options,face){
+    game.show(title,body,options,face)
+    game.$('section').classList.add('dialogue7')
+  }
+  game.supper15=()=>{
+    const book=game.data.supper15??={keepsakes:{},pending:null,last:null,paid:''}
+    const cards=book.keepsakes
+    const detail=key=>dishes[key>>1].endings[key%2]
+    const hasReward=()=>game.day()>book.paid
+    const reward='今日首席赠 8 金币，与同桌家人好感 +2。'
+    const leave=['离席走走',()=>{}]
+    function menu(){
+      const weather=game.raining()?'雨滴沿着棚檐落成一道帘子。':game.night?'摩天轮的灯映在玻璃杯里。':'湖风翻动了桌上的点菜单。'
+      const greeting=book.last==null?'店主给 Lion 添了一碟清水。“今天谁来点第一道？”':detail(book.last)[3]
+      page('枇杷小馆 · 湖畔露台',weather+'\n'+greeting+'\n\n'+(hasReward()?reward:'今天的赠礼已领，可以继续收集餐笺。'),[
+        ...dishes.map(({name,who},i)=>[who+' · '+name,()=>order(i)]),
+        ['翻餐笺 · '+Object.keys(cards).length+' / 8',album],leave
+      ])
+    }
+    function album(){
+      const ids=Object.keys(cards).map(Number)
+      page('桌边餐笺 · '+ids.length+' / 8',ids.length?'每一道菜背后，都藏着两段不同的故事。':'挑一道菜，和家人说说话。结席时店主会送来第一张餐笺。',[
+        ...ids.map(key=>{
+          const i=key>>1,[,title,text]=detail(key)
+          return [title,()=>page(title,cards[key]+' · '+dishes[i].name+'\n'+text,[['翻其他餐笺',album],['看菜单',menu]],i)]
+        }),['看菜单',menu]
+      ])
+    }
+    function order(i,resume=false){
+      const pending=book.pending={dish:i}
+      game.save()
+      const {name,who,prompt,endings}=dishes[i]
+      page(name+' · '+who,(resume?'你的座位还留着，接着上次聊吧。\n':'')+prompt,[
+        ...endings.map(([label],j)=>[(cards[i*2+j]?'✓ ':'')+label,()=>settle(pending,i*2+j)]),
+        ['换一道菜',()=>{if(book.pending===pending){book.pending=null;game.save();menu()}}],
+        ['先留座',()=>{}]
+      ],i)
+    }
+    function settle(pending,key){
+      if(book.pending!==pending||game.data.supper15!==book)return
+      const i=pending.dish,{who}=dishes[i],[,title,text]=detail(key)
+      const today=game.day(),pay=today>book.paid,fresh=!cards[key]
+      // Mark completion before cash19 or memory12 can trigger a save.
+      book.pending=null
+      book.last=key
+      if(fresh)cards[key]=today
+      if(pay){
+        book.paid=today
+        game.cash19(8,'枇杷小馆 · 今日首席')
+      }
+      if(fresh||pay)game.memory12(who,'枇杷小馆 · '+title+'\n'+text,pay?2:0)
+      game.save()
+      page(title,text+'\n\n'+(fresh?'新餐笺':'重温餐笺')+' · '+Object.keys(cards).length+' / 8'+(pay?'　金币 +8，'+who+'好感 +2':''),[
+        ['再点一道',menu],['翻餐笺',album],leave
+      ],i)
+    }
+    if(dishes[book.pending?.dish])order(book.pending.dish,true)
+    else menu()
   }
 }
 
@@ -12423,7 +13359,7 @@ function registerWorldRegions(game) {
     if (geometry === game.tube) coarse = tube ??= new game.T.CylinderGeometry(.5,.5,1,10);
     const center = bounds.getCenter(game.v(0,0,0));
     const half = bounds.getSize(game.v(0,0,0)).multiplyScalar(.5);
-    records.push({geometry, coarse, material:glow ? material : game.neutral,
+    records.push({geometry, coarse, material:glow ? material : center.x>5 ? game.lakeMaterial15() : game.neutral,
       matrices, colors, count, center, half, mesh:null, low:false});
     game.regionStats.total += count;
   }
@@ -15134,6 +16070,9 @@ function registerCoreNavigation(game) {
       }
       game.buildCauseway11()
       game.buildPavilion14()
+      game.buildBanks15()
+      game.buildTerrace15()
+      game.buildStrollers15()
       game.buildMarina11()
     }
     if(l===0||l===4)game.parkedCar11()
@@ -15249,6 +16188,11 @@ function registerPortals(game) {
   const distance=d=>Math.hypot(game.cat.position.x-d.x,game.cat.position.z-d.z)
   function jump(place) {
     if(game.E13.running||game.playing9)return game.speak('请先结束当前活动')
+    if(place==='summer15'||place==='supper15'){
+      if(game.auto10)game.halt11()
+      game.wake();game.resetKeys();game.$('#district').classList.remove('large')
+      return place==='summer15'?game.lakeAlbum15():game.restaurant15()
+    }
     if(place==='quay')return game.quayIndex13()
     if(place==='story13')return game.lakeStory13()
     if(['north','wheel','marina','pavilion'].includes(place)){
@@ -15291,7 +16235,7 @@ function registerPortals(game) {
     else game.go(+place)
   }
   function choose(){
-    const rows=[['家门口 · 乘车去乐园','park'],['北岸 · 李公堤','north'],['湖心双檐亭','pavilion'],['逛六间小店','quay'],['相册里少了谁','story13'],['望湖角摩天轮','wheel'],['水上码头','marina'],['松风澡堂','bath'],['邻居簿 · 串门','neighbors'],['北岸宠物医院','clinic'],['泡泡宠物美容','spa'],['夏日花径','summer'],['庭院','yard'],['客厅','home'],['小区','town'],['湖边','lake'],['二楼','2'],['三楼','3'],['南门街','street'],
+    const rows=[['家门口 · 乘车去乐园','park'],['李公堤 · 夏日取景册','summer15'],['枇杷小馆','supper15'],['北岸 · 李公堤','north'],['湖心双檐亭','pavilion'],['逛六间小店','quay'],['相册里少了谁','story13'],['望湖角摩天轮','wheel'],['水上码头','marina'],['松风澡堂','bath'],['邻居簿 · 串门','neighbors'],['北岸宠物医院','clinic'],['泡泡宠物美容','spa'],['夏日花径','summer'],['庭院','yard'],['客厅','home'],['小区','town'],['湖边','lake'],['二楼','2'],['三楼','3'],['南门街','street'],
       ...Object.entries(game.shops7).map(([id,s])=>[s.name,id])]
     game.show('去哪里','点地点直接到达，也可以走上门口的光圈。',rows.map(([name,id])=>[name,()=>jump(id)]))
   }
@@ -16131,7 +17075,7 @@ function registerCoreCamera(game) {
       H = aerial?Math.max(94,164/ratio):road?Math.max(15,11/ratio):park?Math.max(16,16/ratio)*game.zoom:game.E13.props?.id === 'pier19' ? (game.E13.props.wide ? Math.max(56, 52 / ratio) : Math.max(5.4, 6.8 / ratio)) : game.E13.props?.type === 'tennis' && !game.wide11 ? Math.max(10.6, 10 / ratio) : fishing13 ? Math.max(5.3, 5.8 / ratio) : game.level === 4 && !game.playing9 ? (game.wide11 ? Math.max(175, 306 / ratio) : Math.max(13.2, 11.4 / ratio)) * game.zoom : game.level === 7 ? game.visiting()?Math.max(14.5,16/ratio)*game.zoom:mall ? Math.max(12-5.15*game.shopMix,(13-4.5*game.shopMix)/ratio)*game.zoom : Math.max(13.4,15/ratio)*game.zoom : game.level >= 5 ? (game.look10 ? Math.max(game.mini10 ? 5 : 8, 5 / ratio) : game.level === 5 ? Math.max(game.model10 ? 34 + Math.max(0, game.model10.levels - 3) * 4 : 28, 36 / ratio) : Math.max(game.model10.d * 1.39 + 3, (game.model10.w + game.model10.d * .28 + 2) / ratio)) * game.zoom : game.zoom >= 1.7 ? Math.max((game.layouts[game.level][3] + 2) * 1.37, (game.layouts[game.level][2] + 2) * 1.22 / ratio) : Math.max([13.4, 11.9, 10.65, 14.38, 10.8][game.level], 8.2 / ratio) * game.zoom,
       W = ratio * H;
     const vista=game.northVista12()
-    game.focus.lerp(aerial?game.v(68,1,-35):vista?game.v(p.x,10,p.z-19):road?game.v(0,.5,-2):park?game.v(p.x*.92,1.05,p.z-1.5):game.E13.props?.id === 'pier19' ? (game.E13.props.wide ? game.v(100, 8, -52) : game.v(p.x,p.y+.6,p.z)) : game.E13.props?.type === 'garden' && !game.wide11 ? game.v(13, .35, -2.1) : game.E13.props?.type === 'tennis' && !game.wide11 ? game.v(-22, .64, -11.5) : fishing13 ? game.v(5.06, 1.12, game.E13.props.z) : game.level === 4 && !game.playing9 ? game.wide11 ? game.v(1, 1, -28) : game.v(p.x, .57, p.z+(game.shopStreet7?Math.min(4,Math.max(0,(30-p.z)*.44)):0)) : game.level === 7 ? game.visiting()?game.v(p.x*.24,.7,-.88+p.z*.14):mall ? game.v(p.x,1.1+.26*game.shopMix,Math.min(p.z-1.14-.74*game.shopMix,-1.5+game.shopMix*2)) : game.v(p.x*.27,.55,p.z*.43+.12) : game.level >= 5 ? game.look10 ? game.v(p.x, .78, p.z - .48) : game.level === 5 ? game.v(0, game.model10 ? 3 + Math.max(0, game.model10.levels - 3) * 1.6 : 1.55, -.6) : game.v(0, .35, 0) : game.playing9 ? game.people[game.playing9.actor].position.clone().add(game.v(0, innerHeight > 570 ? .86 : 1.1, 0)) : game.zoom >= 1.7 ? game.v(game.layouts[game.level][0] + game.layouts[game.level][2] / 2, 0, game.layouts[game.level][1] + game.layouts[game.level][3] / 2) : game.v(p.x, .74, p.z - .34), 1 - Math.exp(-dt * game.opts.pace));
+    game.focus.lerp(aerial?game.v(68,1,-35):vista?game.v(p.x,10,p.z-19):road?game.v(0,.5,-2):park?game.v(p.x*.92,1.05,p.z-1.5):game.E13.props?.id === 'pier19' ? (game.E13.props.wide ? game.v(100, 8, -52) : game.v(p.x,p.y+.6,p.z)) : game.E13.props?.type === 'garden' && !game.wide11 ? game.v(13, .35, -2.1) : game.E13.props?.type === 'tennis' && !game.wide11 ? game.v(-22, .64, -11.5) : fishing13 ? game.v(5.06, 1.12, game.E13.props.z) : game.level === 4 && !game.playing9 ? game.wide11 ? game.v(1, 1, -28) : game.v(p.x, p.x>5&&game.tilt<.52 ? 2.01 : .57, p.z+(game.shopStreet7?Math.min(4,Math.max(0,(30-p.z)*.44)):0)) : game.level === 7 ? game.visiting()?game.v(p.x*.24,.7,-.88+p.z*.14):mall ? game.v(p.x,1.1+.26*game.shopMix,Math.min(p.z-1.14-.74*game.shopMix,-1.5+game.shopMix*2)) : game.v(p.x*.27,.55,p.z*.43+.12) : game.level >= 5 ? game.look10 ? game.v(p.x, .78, p.z - .48) : game.level === 5 ? game.v(0, game.model10 ? 3 + Math.max(0, game.model10.levels - 3) * 1.6 : 1.55, -.6) : game.v(0, .35, 0) : game.playing9 ? game.people[game.playing9.actor].position.clone().add(game.v(0, innerHeight > 570 ? .86 : 1.1, 0)) : game.zoom >= 1.7 ? game.v(game.layouts[game.level][0] + game.layouts[game.level][2] / 2, 0, game.layouts[game.level][1] + game.layouts[game.level][3] / 2) : game.v(p.x, .74, p.z - .34), 1 - Math.exp(-dt * game.opts.pace));
     Object.assign(game.cam, {
       left: -W / 2,
       right: W / 2,
@@ -16313,6 +17257,11 @@ function registerCoreBoot(game) {
     if(demo==='#market'){game.summerDay=true;game.go(4,-11.85,9.15);game.rot=-.53;game.tilt=.56;game.zoom=.94;game.preferredView()}
     if(demo==='#quay'||demo==='#album'){game.go(4,23,-46);game.afterStart9=demo==='#album'?game.lakeStory13:game.quayIndex13}
     if(/^#quay[0-5]$/.test(demo))game.openQuayDemo13(+demo.slice(-1))
+    if(demo==='#summer15'){game.summerDay=true;game.summerLane15()}
+    if(demo==='#artist15'){game.summerDay=true;game.lakeLens15(36.34,-43.24,-.19,.45,.63)}
+    if(demo==='#vista15'){game.summerDay=true;game.go(4,50,-46);game.northView12()}
+    if(demo==='#supper15'){game.summerDay=true;game.restaurant15()}
+    if(demo==='#banks15'){game.summerDay=true;game.lakeLens15(54,-46,.37,.42,.84)}
     if(demo==='#lake14'){game.go(4,50,-46);game.aerial14()}
     if(demo==='#north'){game.go(4,50,-46);game.northView12()}
     if(demo==='#overview14'){game.go(4,50,-46);game.afterStart9=()=>game.overview14()}
@@ -22066,7 +23015,7 @@ function registerUiMinimap(game) {
     bg+=rect(13,-46,16,6,'#d9ac75',0)+rect(50,-55,3,12,'#d9ac75',0)+rect(50,-64,10,8,'#f6dfae',0)
     bg+='<path d="M2 -46H79V-17H111 M106 -17V-44H91V-58 M50 -46V-64 M2 -1.5H128 M79 -17V-1.5 M111 -17V-1.5" fill="none" stroke="#fff7da" stroke-linejoin="round" stroke-width="1.9"/>'
     bg+='<path d="M46 -62h8v-3l-4 -2 -4 2Z" fill="#876045"/><path d="M45 -65Q48 -65 50 -68Q52 -65 55 -65Z" fill="#374e56"/>'
-    for(const [x,z,t] of [[50,-70,'湖心亭'],[13,-51,'石拱桥'],[31,-35,'李公堤'],[126,-24,'东街'],[78,-30,'听潮埠'],[106,-43,'望湖角'],[65,-58,'望湖台'],[108,-69,'摩天轮'],[48,5,'南岸步道']])bg+=txt(x,z,t,'#30534b',3.5)
+    for(const [x,z,t] of [[50,-70,'湖心亭'],[13,-51,'石拱桥'],[31,-35,'李公堤'],[125,-24,'枇杷小馆'],[78,-30,'听潮埠'],[106,-43,'望湖角'],[65,-58,'望湖台'],[108,-69,'摩天轮'],[48,5,'南岸步道']])bg+=txt(x,z,t,'#30534b',3.5)
     for(let j=0;j<12;j++){
       const a=j*Math.PI/6,u=108+Math.cos(a)*7.2,v=-58+Math.sin(a)*7.2
       bg+='<path d="M108 -58L'+u+' '+v+'" stroke="#fffae4" stroke-width=".55"/>'+rect(u,v,2,2,['#bc5844','#245e6a','#dc9635'][j%3],.8)
@@ -22130,7 +23079,7 @@ function registerUiMinimap(game) {
       if(x>5){
         if(x<17&&Math.abs(z+18)<4)return game.jumpTo('marina')
         if(Math.abs(x-13)<6&&Math.abs(z+51)<3||Math.abs(x-31)<6&&Math.abs(z+35)<3)return game.jumpTo('north')
-        if(Math.abs(x-126)<5&&Math.abs(z+24)<3)return game.move(119,-17)
+        if(Math.abs(x-125)<8&&Math.abs(z+24)<4)return game.jumpTo('supper15')
         if(Math.abs(x-78)<5.5&&Math.abs(z+30)<3)return game.move(78,-29)
         if(Math.abs(x-65)<6&&Math.abs(z+58)<3)return game.move(65,-53)
         if(Math.abs(x-48)<8&&Math.abs(z-5)<3)return game.move(48,-1.5)
@@ -22575,7 +23524,18 @@ function registerCoreSoftware(game) {
       buf = new Uint32Array(pixels.data.buffer);
       depth = new Float32Array(w * h);
     }
-    let cam, tier;
+    let cam, tier, lake15=false, offsetX=0, offsetZ=0
+    // In the lake district snap the software shadow pass to a moving tile.
+    // Previously only the first 40 units around the house received shadows.
+    function inkEdges15(){
+      const delta=.54/(cam.far-cam.near)
+      for(let i=w+1;i<buf.length-w-1;i++){
+        const z=depth[i]
+        if(z-Math.min(depth[i-1],depth[i+1],depth[i-w],depth[i+w])<delta)continue
+        const c=buf[i]
+        buf[i]=0xff000000|((c&255)*.66+13)|(((c>>8&255)*.68+15)<<8)|(((c>>16&255)*.68+21)<<16)
+      }
+    }
     function e0(mat, v, i) {
       let a = mat.elements;
       return v[i] * a[12] + v[i + 4] * a[13] + v[i + 8] * a[14] + v[i + 12];
@@ -22606,8 +23566,8 @@ function registerCoreSoftware(game) {
         let sx = 0,
           sy = 0;
         if (tier > 0) {
-          sx = (x + .5 * y) * 25 + 466;
-          sy = (z - .5 * y) * 25 + 466;
+          sx = (x-offsetX + .5 * y) * 25 + 466;
+          sy = (z-offsetZ - .5 * y) * 25 + 466;
         }
         if (light) {
           A[j] = sx;
@@ -22680,7 +23640,7 @@ function registerCoreSoftware(game) {
                 h0 = p * A[i + 6] + u * A[j + 6] + t * A[k + 6];
               if (sx >= 0 && sx < 1024 && sy >= 0 && sy < 1024 && shadow[sy * 1024 + sx] > h0 + .047) q *= .12;
             }
-            let f = .727 + .406 * q;
+            let f = lake15 ? .713+.24*Math.min(1,q*2.6)+.168*Math.min(1,Math.max(0,(q-.54)*6)) : .727 + .406 * q;
             buf[l] = 0xff000000 | Math.min(255, F * (f - .051)) << 16 | Math.min(255, G * (f - .018)) << 8 | Math.min(255, R * f);
           }
         }
@@ -22692,6 +23652,9 @@ function registerCoreSoftware(game) {
     function render(s, camera) {
       tier = game.tier;
       cam = camera;
+      lake15=s===game.scene&&game.level===4&&game.cat.position.x>5&&cam.top<11
+      const tx=lake15?Math.round(game.cat.position.x/10)*10:0,tz=lake15?Math.round(game.cat.position.z/10)*10:0
+      if(tx!==offsetX||tz!==offsetZ){offsetX=tx;offsetZ=tz;lastWorld=null}
       sz = w;
       cam.updateMatrixWorld();
       s.updateMatrixWorld();
@@ -22764,6 +23727,7 @@ function registerCoreSoftware(game) {
         s.traverseVisible(pass);
       }
       if(s===game.scene&&game.level===4)game.inkPixels(buf,depth,w,h)
+      if(lake15)inkEdges15()
       ctx.putImageData(pixels, 0, 0);
       if (s === game.scene && w > 120 && game.level !== 7 && game.phase !== 1) {
         ctx.save();
@@ -24215,7 +25179,7 @@ function registerDetailTools(game) {
 }
 
 const game = {}
-const registrations = [registerCoreRenderer,registerSharedAssets,registerMall,registerWest,registerBath,registerPark,registerFair,registerCauseway,registerJinji,registerPavilion,registerQuay,registerQuayRooms,registerLakeStory,registerQuayGames,registerQuayCulture,registerWorldMarina,registerPortrait9,registerQuest,registerSpecimens,registerAtlas,registerEncounters,registerDinner10,registerEvening,registerInventory,registerBoutiques,registerNeighbors,registerLife,registerMotoring,registerHouseholds,registerStories,registerIllustration,registerForecast,registerArcadeMall,registerStateSave,registerUiHud,registerActivitiesStudio,registerActivitiesArcade,registerActorsFamily,registerWorldLakeside,registerActorsPlacement,registerWorldRooms,registerWorldGeometry,registerWorldRegions,registerWorldWeather,registerWorldGarden,registerWorldLiving,registerWorldKitchen,registerWorldBedrooms,registerWorldDetails,registerActorsPetCare,registerBuilderHousing,registerBuilderTour,registerCoreNavigation,registerPortals,registerCoreControls,registerCoreQuality,registerPreferences,registerCorePerformance,registerCoreFrame,registerActorsLion,registerPeer,registerCoreCamera,registerCoreBoot,registerStateJournal,registerWorldNeighborhood,registerWorldVilla,registerActivitiesClinic,registerActivitiesVisitors,registerStateShop,registerMarketplace,registerMarketMenu,registerActorsOutfits,registerActivitiesFarm,registerWorldShops,registerWheel,registerActivitiesOutings,registerActorsTown,registerWorldTraffic,registerActivitiesTravel,registerTasksPlanner,registerActivitiesFishing,registerSummer,registerActivitiesCycling,registerActivitiesMarket,registerActivitiesBasketball,registerActorsResidents,registerUiYardMap,registerActorsCompanions,registerTasksGroceries,registerActivitiesTennis,registerTasksActions,registerWorldDistrict,registerCorePathfinding,registerUiMinimap,registerWorldCommunity,registerTasksQuick,registerCoreBounds,registerCoreSoftware,registerStorefront,registerVehicles,registerShopCards,registerDetailTools]
+const registrations = [registerCoreRenderer,registerSharedAssets,registerMall,registerWest,registerBath,registerPark,registerFair,registerCauseway,registerJinji,registerLakeArt,registerBanks,registerStrollers,registerTerrace,registerSupper,registerPavilion,registerQuay,registerQuayRooms,registerLakeStory,registerQuayGames,registerQuayCulture,registerWorldMarina,registerPortrait9,registerQuest,registerSpecimens,registerAtlas,registerEncounters,registerDinner10,registerEvening,registerInventory,registerBoutiques,registerNeighbors,registerLife,registerMotoring,registerHouseholds,registerStories,registerIllustration,registerForecast,registerArcadeMall,registerStateSave,registerUiHud,registerActivitiesStudio,registerActivitiesArcade,registerActorsFamily,registerWorldLakeside,registerActorsPlacement,registerWorldRooms,registerWorldGeometry,registerWorldRegions,registerWorldWeather,registerWorldGarden,registerWorldLiving,registerWorldKitchen,registerWorldBedrooms,registerWorldDetails,registerActorsPetCare,registerBuilderHousing,registerBuilderTour,registerCoreNavigation,registerPortals,registerCoreControls,registerCoreQuality,registerPreferences,registerCorePerformance,registerCoreFrame,registerActorsLion,registerPeer,registerCoreCamera,registerCoreBoot,registerStateJournal,registerWorldNeighborhood,registerWorldVilla,registerActivitiesClinic,registerActivitiesVisitors,registerStateShop,registerMarketplace,registerMarketMenu,registerActorsOutfits,registerActivitiesFarm,registerWorldShops,registerWheel,registerActivitiesOutings,registerActorsTown,registerWorldTraffic,registerActivitiesTravel,registerTasksPlanner,registerActivitiesFishing,registerSummer,registerActivitiesCycling,registerActivitiesMarket,registerActivitiesBasketball,registerActorsResidents,registerUiYardMap,registerActorsCompanions,registerTasksGroceries,registerActivitiesTennis,registerTasksActions,registerWorldDistrict,registerCorePathfinding,registerUiMinimap,registerWorldCommunity,registerTasksQuick,registerCoreBounds,registerCoreSoftware,registerStorefront,registerVehicles,registerShopCards,registerDetailTools]
 const initializers = registrations.map(register => register(game))
 for (const initialize of initializers) initialize?.()
 game.boot11().catch(lionFail)
