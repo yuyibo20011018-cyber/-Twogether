@@ -667,5 +667,8 @@ export function registerParkEvents(game){
     root=game.group();root.name='events12';root.userData.dynamic=true
     roll=now+3;lastT=now
     game.motions.push(tick)
+    // leaving the park (or a rebuild) tears the world down: drop the running event with it, nothing to resume
+    const w=game.world,drop=()=>{w.removeEventListener('removed',drop);if(cur&&root===mine){cur.alive=false;cur=null}}
+    const mine=root;w.addEventListener('removed',drop)
   })
 }

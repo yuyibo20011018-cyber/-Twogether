@@ -63,6 +63,39 @@ module.exports=g=>{
   }
   console.log('Park sightlines checked',pts.length,'hidden',JSON.stringify(hidden))
   assert(hidden.length<=2,'Lion hidden from the camera at '+JSON.stringify(hidden))}
+ // ── QA: an old save keeps its six-stamp order, rewards pay once, leaving mid-ride/event/night cleans up ──
+ {const run=(sec,step=.1)=>{for(let t=0;t<sec;t+=step){g.clock+=step;for(const f of [...g.motions])f()}}
+  const pick=label=>{const show=g.show;g.show=(t,x,btns)=>{g.show=show;const b=(btns||[]).find(b=>String(b[0]).includes(label));if(b)b[1]();else show(t,x,btns)}}
+  const save0=g.data.park9,cash0=g.purse.cash,ph0=g.data.phase
+  g.data.park9={stamps:[2,0],best:4,tickets11:['drum']}
+  g.shop7=null;g.arrive9('park');run(.2)
+  g.parkGuide9();g.dialog.close?.()
+  assert.deepEqual([g.data.park9.stamps,g.data.park9.best,g.data.park9.tickets11],[[2,0],4,['drum']],'old save untouched by arrival and guide')
+  const ride=i=>{const [x,z]=L.STATIONS[i].queue,t=g.targets.find(t=>t[1]===x&&t[2]===z);assert(t,'station target '+i)
+   g.cat.position.set(x,.08,z);pick(i?'安全带':'木马');t[3]();g.moving.length=0;const done=g.done;g.done=null;done?.();assert.equal(g.action,'ride9','boarded '+i);run(12,.1);g.wake();run(.2)}
+  let cash=g.purse.cash
+  ride(0);assert.deepEqual(g.data.park9.stamps,[2,0],'riding a stamped ride adds nothing');assert.equal(g.purse.cash,cash)
+  ride(1);assert.deepEqual(g.data.park9.stamps,[2,0,1],'third classic stamp appended after the old two');assert.equal(g.purse.cash,cash+15,'set reward once')
+  ride(1);assert.deepEqual(g.data.park9.stamps,[2,0,1]);assert.equal(g.purse.cash,cash+15,'no second set reward')
+  cash=g.purse.cash
+  for(const id of ['drum','kite','scoop','kite'])g.fairWin11(id)
+  assert.deepEqual(g.data.park9.tickets11,['drum','kite','scoop'],'pavilion tickets keep old order, no duplicates');assert.equal(g.purse.cash,cash+15,'passport reward once')
+  assert.equal(L.STATIONS.map(s=>s.id).join(),'carousel,chairs,pinball,kite,drum,lantern')
+  // leaving the park: from the street baseline, any number of visits must leave the same motion count behind
+  g.return9(()=>{});run(.3);const base=g.motions.length
+  for(const ph of [1,3]){
+   g.shop7=null;g.arrive9('park');if(g.data.phase!==ph){g.data.phase=ph;g.refreshTime(true)};run(1)
+   const ev=g.parkEventList12.find(id=>g.parkEvent12(id));assert(ev,'an event starts');run(.5)
+   if(ph===3){assert(g.parkShow12.state(),'night show built');g.parkShow12.fireworks(6);run(.5)}
+   assert(g.rides12.begin('coaster'),'ride starts');run(2)
+   g.return9(()=>{});run(.3)
+   assert(g.shop7!=='park','left the park');assert(!g.rides12.active,'ride dropped on exit')
+   assert(!g.parkEvents12.cur(),'event closed on exit: '+g.parkEvents12.cur()?.def?.id);assert(!g.parkLife12.carry(),'nothing carried out')
+   assert(g.motions.length===base,'no park motions left behind (phase '+ph+') '+g.motions.length+' vs '+base)
+   assert(!g.scene.getObjectByName('events12'),'event props gone')
+  }
+  g.data.park9=save0;g.purse.cash=cash0;g.shop7=null;g.arrive9('park');g.data.phase=ph0;g.refreshTime(true)
+  console.log('Park QA passed: old save order, reward dedup, exit cleanup day and night, motions',base)}
  g.parkGuide9()
  g.dialog.close?.()
  console.log('West park routes passed',routes,'spots',L.SPOTS.length,'longest',longest)
