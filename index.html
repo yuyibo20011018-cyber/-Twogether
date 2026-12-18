@@ -4136,7 +4136,8 @@ function createRenderer(){
 document.body.prepend(r.domElement);r.setPixelRatio(Math.min(devicePixelRatio,innerWidth<820?1.24:1.65))
 r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
 function lights(s){let l=new T.DirectionalLight(0xffefd6,2.1);l.position.set(-14,28,14);s.add(l,new T.HemisphereLight(0xfff9f4,0xffdec7,1.85));return l}
-let sun=lights(scene);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25,far:78});sun.shadow.mapSize.set(innerWidth<820?1024:2048,innerWidth<820?1024:2048);sun.shadow.bias=-.00038;sun.shadow.normalBias=.025
+const sunOff7=v(-14,28,14),snap7=v()
+let sun=lights(scene);scene.add(sun.target);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25,far:78});sun.shadow.mapSize.set(innerWidth<820?1024:2048,innerWidth<820?1024:2048);sun.shadow.bias=-.00038;sun.shadow.normalBias=.025
 scene.background=new T.Color(0xc8e4e5);scene.fog=new T.FogExp2(0xeaf3dd,.009)
 const day=()=>new Date().toLocaleDateString('sv-SE'),speech=window.LionSpeech,data={name:'Lion',address:'',food:82,water:75,mood:95,litter:1,skin:0,bed:0,gifts:[],tree:[],last:'',time:0,sound:true}
 try{Object.assign(data,JSON.parse(localStorage.lionFamily8||localStorage.lionGarden))}catch{}
@@ -4951,7 +4952,7 @@ function locate(){if(level>=5)return;
  $('#hint').textContent=level===0&&x>8.4?'穿过小门　·　沿连廊向北　·　左转进庭院':'点击走动　·　拖动视角　·　滚轮缩放'
 }
 function free(x,z){
- let ok=level===5?Math.abs(x)<12.4&&z>=-3.18&&z<15.5:level===6?Math.abs(x)<model10.w/2-.22&&Math.abs(z)<model10.d/2-.22:level===4?allowed13(x,z):level===0?(x>1.91&&x<17.11&&z> -4.76&&z<5.42||x>-6.46&&x<17.02&&z>=-9.01&&z<=-4.57||x>2.53&&x<17.01&&z>5.35&&z<17.16):
+ let ok=level===7?inside7(x,z):level===5?Math.abs(x)<12.4&&z>=-3.18&&z<15.5:level===6?Math.abs(x)<model10.w/2-.22&&Math.abs(z)<model10.d/2-.22:level===4?allowed13(x,z):level===0?(x>1.91&&x<17.11&&z> -4.76&&z<5.42||x>-6.46&&x<17.02&&z>=-9.01&&z<=-4.57||x>2.53&&x<17.01&&z>5.35&&z<17.16):
  level===1?(x>-12.65&&x< -7.33&&z> -8.97&&z< -4.19||x>-12.65&&x<1.52&&z> -4.31&&z<(x< -7?4.36:5.24)||x> -6.68&&x< -3.83&&z>4.5&&z<7.45):
  level===2?Math.abs(x)<6.66&&z> -7.68&&z<7.79||x>.66&&x<3.37&&z>7.6&&z<9.72:
  (x> -13.61&&x<3.67&&z> -9.51&&z<7.58||
@@ -4970,11 +4971,13 @@ function mesh(g,c,x,y,z,w,h,d,rz=0,ry=0){
  let mat=cache[c]??=new T.MeshStandardMaterial({color:c,roughness:.87})
  let o=new T.Mesh(g,mat);o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.z=rz;o.rotation.y=ry;o.castShadow=o.receiveShadow=true;holder.add(o);return o
 }
-const cube=new T.BoxGeometry(),orb=new T.SphereGeometry(.5,12,8),tube=new T.CylinderGeometry(.5,.5,1,32),cone=new T.CylinderGeometry(.33,.5,1,16)
-function box(c,x,y,z,w,h,d,a=0,rz=0,ry=0){if(!a)return mesh(cube,c,x,y,z,w,h,d,rz,ry);let k=[w,h,d,a];return mesh(geo[k]??=new RoundedBoxGeometry(w,h,d,2,a),c,x,y,z,1,1,1,rz,ry)}
+// Smoother primitives on WebGL: rounder spheres, cones and bevels (the software fallback keeps the light versions).
+const HQ7=!window.lionSoft
+const cube=new T.BoxGeometry(),orb=new T.SphereGeometry(.5,HQ7?20:12,HQ7?13:8),tube=new T.CylinderGeometry(.5,.5,1,32),cone=new T.CylinderGeometry(.33,.5,1,HQ7?32:16)
+function box(c,x,y,z,w,h,d,a=0,rz=0,ry=0){if(!a)return mesh(cube,c,x,y,z,w,h,d,rz,ry);let k=[w,h,d,a];return mesh(geo[k]??=new RoundedBoxGeometry(w,h,d,HQ7?3:2,a),c,x,y,z,1,1,1,rz,ry)}
 function egg(c,...q){return mesh(orb,c,...q)}
 function cyl(c,x,y,z,w,h,d=w){return mesh(tube,c,x,y,z,w,h,d)}
-function hoop(c,x,y,z,rad,t){let k='t'+rad+','+t;let o=mesh(geo[k]??=new T.TorusGeometry(rad,t,10,56),c,x,y,z,1,1,1);o.rotation.x=Math.PI/2;return o}
+function hoop(c,x,y,z,rad,t){let k='t'+rad+','+t;let o=mesh(geo[k]??=new T.TorusGeometry(rad,t,HQ7?12:10,HQ7?64:56),c,x,y,z,1,1,1);o.rotation.x=Math.PI/2;return o}
 function block(x,z,w,d){blocks.push([x,z,w/2+.22,d/2+.22])}
 function tag(x,z,fn,make){let p=holder;holder=group();make();targets.push([holder,x,z,fn]);holder=p;return targets.at(-1)[0]}
 function batch(g){const batched=new Set();let batches={};for(let o of [...g.children])if(o.isMesh&&!o.userData.dynamic){o.updateMatrix();let k=o.geometry.uuid+(o.material===glow20?'A':o.material===mist20?'B':'C')+(g===world&&level===4?':'+Math.floor(o.position.x/21)+':'+Math.floor(o.position.z/21):'');(batches[k]??=[]).push(o)}
@@ -5056,7 +5059,7 @@ function weather(){
  button.dataset.key=season+' '+phase;button.innerHTML='<span>'+['❀','☀','✤','❄'][season]+'</span> '+seasons[season]+'季 · '+phases[phase]+'　'+blooms[season][phase]+'  ▾'
  button.classList.toggle('dark',night)
  sun.color.setHex([0xffddba,0xffefd6,0xff9952,0x9fbbff][phase]);sun.intensity=[1.72,2.1,1.53,.71][phase]
- sun.position.set([23,-14,-25,-12][phase],[17,28,12,25][phase],12)
+ sun.position.set([23,-14,-25,-12][phase],[17,28,12,25][phase],12);sunOff7.copy(sun.position)
  let sky=scene.children.find(o=>o.isHemisphereLight)
  sky.intensity=[1.63,1.85,1.21,level===0?.63:1.04][phase]
  sky.color.setHex([0xffebef,0xfff9f4,0xffcca8,0xa1bfff][phase]);sky.groundColor.setHex(night?0x7780bc:0xffdec7)
@@ -6180,7 +6183,7 @@ function more11(){
  show('更多','',options)
 }
 function hud10(){
- document.body.classList.toggle('ex10',level>=5);let ui=$('#nav10');ui.replaceChildren();
+ document.body.classList.toggle('ex10',level===5||level===6);let ui=$('#nav10');ui.replaceChildren();
  if(mini10){btn('#nav10','还原',()=>miniMode10(0));btn('#nav10','活动',panel13)}
  else {dock11('小猫状态','paw',()=>{if(!E13.running)pet11();else show('Lion',E13.summary,[['关闭',()=>{}]])});let b=btn('#nav10','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',panel13,'d11 task13');b.title='安排活动';b.setAttribute('aria-label','安排活动');dock11(wide11?'跟随宠物':'全景',wide11?'near':'wide',overview11);dock11('更多','more',more13)}
  let t=document.createElement('span');t.id='tiny10';ui.append(t);update13()
@@ -6242,7 +6245,7 @@ function go(l,x=l===4?3.55:l===0?9.91:l===2?5.21:l===3?.49:-1.53,z=l===4?.36:l==
  const parking=l===0&&z>10;grid16=null;towers16=[];cast17={};lin17=null;for(let n of Object.values(signs17))n.hidden=true
  if(world){dog.removeFromParent();for(let o of people){o.userData.companion=false;o.removeFromParent()};world.traverse(o=>{if(o.isInstancedMesh)o.dispose()});scene.remove(world)}
  $('#pins').replaceChildren();pins=[];motions=[];returnSpot=null
- level=l;wide11=false;seed=128;moving=[];done=null;prop=null;action='';until=0;idle=clock;crumbs=[];blocks=[];targets=[];world=holder=group(scene);lamps=[];weather();if(l<4)outside();if(l===5)terrace10();else if(l===6)interior10();else if(l===4)community13();else if(l===0){yard();beds19();mark("出门去小区",9.95,1,15.84,()=>move(9.95,15.84,()=>go(4,-22,14.6)),12)}else if(l===1){room();living()}else if(l===2)dining();else beds();if(l)lightAt(x,3.25,z,1.31);batch(world)
+ level=l;wide11=false;seed=128;moving=[];done=null;prop=null;action='';until=0;idle=clock;crumbs=[];blocks=[];targets=[];world=holder=group(scene);lamps=[];weather();if(l<4)outside();if(l===5)terrace10();else if(l===6)interior10();else if(l===7)shopRoom7();else if(l===4)community13();else if(l===0){yard();beds19();mark("出门去小区",9.95,1,15.84,()=>move(9.95,15.84,()=>go(4,-22,14.6)),12)}else if(l===1){room();living()}else if(l===2)dining();else beds();if(l)lightAt(x,3.25,z,1.31);batch(world)
  if(data.tidy===day())crumbs.forEach(o=>o.visible=false)
  if(l===4)hideLabels=true;if(l===0&&!E13.running)hideLabels=false;if(l<5){walk10=look10=false;installActors();if(!playing9&&!E13.running&&l!==4)trip9()}prepare10()
  cat.position.set(x,.083,z);cat.rotation.y=parking?Math.PI:.34;rot=l===4?-.84:l===1&&!parking?.62:.06;tilt=l===4?.48:l===1&&!parking?.84:l===3?1.032:.93;zoom=1;focus.set(x,.71,z);locate()
@@ -6254,10 +6257,17 @@ function visit(i){
 }
 function route(X,Z,a=cat.position.x,b=cat.position.z){
  if(level===4)return route16(X,Z,a,b)
+ // Prefer paths that keep Lion's whole body (not just its centre) clear of furniture and walls;
+ // fall back to the tight path only when the roomy one cannot get close to the target.
+ let memo=new Map,roomy=(x,z)=>{let k=x*7919+z,r=memo.get(k);if(r==null){r=free(x,z)&&free(x+.2,z)&&free(x-.2,z)&&free(x,z+.2)&&free(x,z-.2);memo.set(k,r)}return r}
+ let r=grid7(X,Z,a,b,roomy);if(r.d>.3){let f=grid7(X,Z,a,b,free);if(f.d<r.d-.2)r=f}
+ return r.path
+}
+function grid7(X,Z,a,b,ok){
  let q=[[Math.round(a*4),Math.round(b*4),null]],seen=new Set,best=q[0],min=1e5
  for(let i=0;i<q.length;i++){let n=q[i],[x,z]=n,d=Math.hypot(x/4-X,z/4-Z);if(d<min){min=d;best=n}if(d<.18)break
- for(let [u,v] of [[0,1],[1,0],[-1,0],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){let k=(x+u)*512+z+v;if(!seen.has(k)&&free((x+u)/4,(z+v)/4)&&(!u||!v||(free(x/4,(z+v)/4)&&free((x+u)/4,z/4)))){seen.add(k);q.push([x+u,z+v,n])}}}
- let arr=[];while(best[2]){arr.unshift([best[0]/4,best[1]/4]);best=best[2]}return arr
+ for(let [u,v] of [[0,1],[1,0],[-1,0],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){let k=(x+u)*512+z+v;if(!seen.has(k)&&ok((x+u)/4,(z+v)/4)&&(!u||!v||(ok(x/4,(z+v)/4)&&ok((x+u)/4,z/4)))){seen.add(k);q.push([x+u,z+v,n])}}}
+ let arr=[];while(best[2]){arr.unshift([best[0]/4,best[1]/4]);best=best[2]}return {path:arr,d:min}
 }
 function wake(){if(returnSpot){cat.position.set(returnSpot[0],.09,returnSpot[1]);returnSpot=null}if(action==='nap'&&!free(cat.position.x,cat.position.z))cat.position.z=.4;action='';idle=clock;until=0;moving=[];done=null}
 function move(x,z,fn){
@@ -6310,8 +6320,10 @@ function portrait(i){let s=new T.Scene;lights(s);let m=(i===4?cat:people[i]).clo
 const mode=$('#quality'),run=$('#compare'),results=$('#result'),rates=['流畅','均衡','原画质']
 let tier=1,bench=null,frames=0,since=0,shown=0
 function resize(){
- let original=Math.min(devicePixelRatio,innerWidth<820?1.24:1.65)
- let ratio=Math.min(original,[.76,1,original][tier],Math.sqrt([680000,1450000,Infinity][tier]/(innerWidth*innerHeight)))
+ // 原画质 supersamples (up to 2x) on top of MSAA so edges stay clean on 1x screens; 均衡 never drops below native on 1080p.
+ let original=Math.min(devicePixelRatio,innerWidth<820?1.24:1.65),dpr=devicePixelRatio||1
+ let best=Math.min(2,Math.max(dpr,innerWidth<820?dpr:1.6))
+ let ratio=Math.min([original,Math.min(dpr,1.25),best][tier],[.76,9,9][tier],Math.sqrt([680000,2400000,5600000][tier]/(innerWidth*innerHeight)))
  r.setPixelRatio(ratio);r.setSize(innerWidth,innerHeight)
  $('#backend').textContent=(r.isWebGLRenderer?'WebGL 2':'软件渲染')+' · '+canvas.width+' × '+canvas.height+' · '+rates[tier]
 }
@@ -6358,7 +6370,7 @@ let firstFrame=true;function tick(time){if(bench&&dialog.open)finishBench("请�
  let dt=Math.min(.33,(time-last)/1000);last=time;if(dialog.open||playing9&&paused9||E13.paused)dt=0;clock+=dt;if(dialog.open)return requestAnimationFrame(tick)
  advance9(dt);if(!E13.running)tourTick10(dt);let p=cat.position,k=dialog.open||pcKeys.open||!$('#planner13').hidden||auto10||walk10||playing9?{}:keys,dx=+(k.d||k.arrowright||0)-(k.a||k.arrowleft||0),dz=+(k.s||k.arrowdown||0)-(k.w||k.arrowup||0),step=Math.min(.27,dt)*(level===4?(clock<rideUntil12?13:8):5)
  walk=false
- if(dt&&!E13.running&&(dx||dz)){step=Math.min(step,.32);wake();let a=Math.atan2(dx,dz)+rot,x=p.x+step*Math.sin(a),z=p.z+step*Math.cos(a);if(free(x,p.z))p.x=x;if(free(p.x,z))p.z=z;cat.rotation.y=a;walk=true}
+ if(dt&&!E13.running&&(dx||dz)){step=Math.min(step,.32);wake();let a=Math.atan2(dx,dz)+rot,sx=Math.sin(a),sz=Math.cos(a),x=p.x+step*sx,z=p.z+step*sz;if(free(x,p.z)&&free(x+sx*.34,p.z))p.x=x;if(free(p.x,z)&&free(p.x,z+sz*.34))p.z=z;cat.rotation.y=a;walk=true}
  else if(dt&&moving.length){while(moving.length>1&&Math.hypot(moving[0][0]-p.x,moving[0][1]-p.z)<step){let [a,b]=moving.shift();step-=Math.hypot(a-p.x,b-p.z);p.x=a;p.z=b}
  let [x,z]=moving[0],a=Math.atan2(x-p.x,z-p.z);if(Math.hypot(x-p.x,z-p.z)<=step){p.x=x;p.z=z;moving.shift()}else{p.x+=Math.sin(a)*step;p.z+=Math.cos(a)*step}cat.rotation.y=a;walk=true;idle=clock}
  else if(done&&dt){let f=done;done=null;action='';f()}
@@ -6382,14 +6394,22 @@ let firstFrame=true;function tick(time){if(bench&&dialog.open)finishBench("请�
  let active=level
  ;[...$('#floors').children].forEach((b,i)=>b.className=i===(active===4?4:3-active)?'on':'')
  locate()
- let fishing13=E13.running&&E13.props?.type==="fish",ratio=innerWidth/innerHeight,H=E13.props?.id==='pier19'?Math.max(33,27/ratio):E13.props?.type==='tennis'&&!wide11?Math.max(10.6,10/ratio):fishing13?Math.max(5.3,5.8/ratio):level===4&&!playing9?(wide11?Math.max(152,183/ratio):Math.max(9.8,8.5/ratio))*zoom:level>=5?(look10?Math.max(mini10?5:8,5/ratio):level===5?Math.max(model10?34+Math.max(0,model10.levels-3)*4:28,36/ratio):Math.max(model10.d*1.39+3,(model10.w+model10.d*.28+2)/ratio))*zoom:zoom>=1.7?Math.max((layouts[level][3]+2)*1.37,(layouts[level][2]+2)*1.22/ratio):Math.max([13.4,11.9,10.65,14.38,10.8][level],8.2/ratio)*zoom,W=ratio*H
- focus.lerp(E13.props?.id==='pier19'?v(14,10,-23):E13.props?.type==='garden'&&!wide11?v(13,.35,-2.1):E13.props?.type==='tennis'&&!wide11?v(-22,.64,-11.5):fishing13?v(5.06,1.12,E13.props.z):level===4&&!playing9?(wide11?v(-72,1,-27):v(p.x,.57,p.z)):level>=5?(look10?v(p.x,.78,p.z-.48):level===5?v(0,model10?3+Math.max(0,model10.levels-3)*1.6:1.55,-.6):v(0,.35,0)):playing9?people[playing9.actor].position.clone().add(v(0,innerHeight>570?.86:1.1,0)):zoom>=1.7?v(layouts[level][0]+layouts[level][2]/2,0,layouts[level][1]+layouts[level][3]/2):v(p.x,.74,p.z-.34),1-Math.exp(-dt*6));Object.assign(cam,{left:-W/2,right:W/2,top:H/2,bottom:-H/2});cam.updateProjectionMatrix()
+ let fishing13=E13.running&&E13.props?.type==="fish",ratio=innerWidth/innerHeight,H=E13.props?.id==='pier19'?Math.max(33,27/ratio):E13.props?.type==='tennis'&&!wide11?Math.max(10.6,10/ratio):fishing13?Math.max(5.3,5.8/ratio):level===4&&!playing9?(wide11?Math.max(152,183/ratio):Math.max(9.8,8.5/ratio))*zoom:level===7?Math.max(10.6,15.6/ratio)*zoom:level>=5?(look10?Math.max(mini10?5:8,5/ratio):level===5?Math.max(model10?34+Math.max(0,model10.levels-3)*4:28,36/ratio):Math.max(model10.d*1.39+3,(model10.w+model10.d*.28+2)/ratio))*zoom:zoom>=1.7?Math.max((layouts[level][3]+2)*1.37,(layouts[level][2]+2)*1.22/ratio):Math.max([13.4,11.9,10.65,14.38,10.8][level],8.2/ratio)*zoom,W=ratio*H
+ focus.lerp(E13.props?.id==='pier19'?v(14,10,-23):E13.props?.type==='garden'&&!wide11?v(13,.35,-2.1):E13.props?.type==='tennis'&&!wide11?v(-22,.64,-11.5):fishing13?v(5.06,1.12,E13.props.z):level===4&&!playing9?(wide11?v(-72,1,-27):v(p.x,.57,p.z)):level===7?v(p.x*.3,.85,p.z*.25-.5):level>=5?(look10?v(p.x,.78,p.z-.48):level===5?v(0,model10?3+Math.max(0,model10.levels-3)*1.6:1.55,-.6):v(0,.35,0)):playing9?people[playing9.actor].position.clone().add(v(0,innerHeight>570?.86:1.1,0)):zoom>=1.7?v(layouts[level][0]+layouts[level][2]/2,0,layouts[level][1]+layouts[level][3]/2):v(p.x,.74,p.z-.34),1-Math.exp(-dt*6));Object.assign(cam,{left:-W/2,right:W/2,top:H/2,bottom:-H/2});cam.updateProjectionMatrix()
  if(level===4&&!wide11&&E13.running&&E13.stage!=='action'){
  if(p.z>21)rot=Math.PI+.16
  else if(p.x< -131)rot=1.24
  else if(rot>3)rot=.15
  }
  if(E13.props?.id==='pier19'){rot=-.83;tilt=.28;zoom=3.3}if(fishing13){rot=-.44;tilt=.43}cam.position.copy(focus).add(v(Math.sin(rot)*Math.cos(tilt),Math.sin(tilt),Math.cos(rot)*Math.cos(tilt)).multiplyScalar(level===4&&wide11?110:34));cam.far=180;cam.lookAt(focus)
+ // Shadow camera follows the view and is sized to it: crisp shadows everywhere in the district,
+ // snapped to the shadow-map texel grid so edges don't shimmer while the camera moves.
+ if(r.isWebGLRenderer&&sun.castShadow){
+ let half=Math.min(95,Math.max(11,Math.max(W,H)*.68+5)),sc=sun.shadow.camera,texel=2*half/sun.shadow.mapSize.x
+ if(Math.abs(sc.right-half)>.01){Object.assign(sc,{left:-half,right:half,top:half,bottom:-half,far:half*2.4+70});sc.updateProjectionMatrix()}
+ snap7.set(Math.round(focus.x/texel)*texel,0,Math.round(focus.z/texel)*texel)
+ sun.target.position.copy(snap7);sun.position.copy(snap7).add(sunOff7.clone().normalize().multiplyScalar(half+35));sun.target.updateMatrixWorld()
+ }
  let stage=E13.props
  if(stage?.room){
  let h=Math.max(stage.span,stage.span*1.08/ratio),w=h*ratio
@@ -6398,7 +6418,7 @@ let firstFrame=true;function tick(time){if(bench&&dialog.open)finishBench("请�
  for(let sign of Object.values(signs17))sign.hidden=true
  r.render(stage.room,cam)
  }else{cull16();r.render(scene,cam)}
- if(firstFrame){firstFrame=false;lionDone()} drawMap16();sample(time);map15();if(level<5&&!mini10&&!hideLabels&&!E13.running)labels()
+ if(firstFrame){firstFrame=false;lionDone()} drawMap16();sample(time);map15();if((level<5||level===7)&&!mini10&&!hideLabels&&!E13.running)labels()
  let q=p.clone();q.y+=napTime?.74:1.24;q.project(cam);let b=$('#say');b.hidden=clock>until;if(!b.hidden){b.style.left=T.MathUtils.clamp((q.x+1)*innerWidth/2,b.offsetWidth/2+6,innerWidth-b.offsetWidth/2-6)+'px';b.style.top=Math.max(innerWidth<661&&innerHeight>570?214:83,(1-q.y)*innerHeight/2)+'px'}
  requestAnimationFrame(tick)
 }
@@ -6488,7 +6508,7 @@ function timing12(kind){
 let rideUntil12=0
 function rental12(){show('南端租车小站','小小的自行车停靠点。租一辆车，沿湖边骑行一会儿。',[['骑行 2 分钟',()=>{rideUntil12=clock+120;social12().rides++;memory12('骑行','从南岸出发环湖。',0);speak('骑行模式已开启，移动更快',4)}],['还车',()=>{rideUntil12=0;speak('自行车已归还。')}],['看看地图',atlas12]])}
 function stray12(name,coat,x,z,id){
- let g=cat.clone();g.getObjectByName("outfit19")?.removeFromParent();g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();if(o.material.name==='fffaf5')o.material.color.setHex(coat)}})
+ let g=strip19(cat.clone());g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();if(o.material.name==='fffaf5')o.material.color.setHex(coat)}})
  g.position.set(x,.07,z);g.scale.setScalar(.43);world.add(g);g.visible=true;g.rotation.set(0,id*1.8,0)
  let meet=()=>{let s=social12(),known=s.cats.includes(name);show(name,known?pick12(['它已经记得你了，在你脚边转了一圈。','它闭上眼睛，静静晒太阳。','它从树后走出来，试探着靠近 Lion。']):'一只流浪猫停在草丛边，远远看着 Lion。',[['安静地打招呼',()=>{if(!s.cats.includes(name))s.cats.push(name);memory12(name,'在小区花园遇见它。');effect('猫咪慢慢眨了眨眼。','mood',6)}],['保持距离，观察它',()=>{memory12(name,'远远看了一会儿。');speak('它在这里安心休息。')}],['留一份猫粮',()=>{if(!s.cats.includes(name))s.cats.push(name);memory12(name,'放下一份猫粮。');effect('它闻了闻，慢慢靠近。','mood',8)}]])};
  mark(name,x,.8,z,()=>move(x+.8,z,meet),5);targets.push([g,x+.8,z,meet]);motions.push(()=>{g.rotation.y=id*1.8+.36*Math.sin(clock*.7+id);g.position.y=.07+.02*Math.sin(clock*3+id)})
@@ -6644,7 +6664,7 @@ function clinic20(p,id){
  let bath=id.includes('bath'),doggy=id.startsWith('dog'),who=doggy?'来喜':'Lion',obj=stage20(p,bath?0xedd3b8:0xbedbdc,5.8)
  let c=bath?0xc37980:0x318d88,W=bath?0xf9e2cb:0xe8f3e9,I=0xfffaf0
  let staff=actor20(p,bath?3:1,-1.47,-.64,c),pet=actor20(p,doggy?-2:-1,0,0)
- pet.getObjectByName('outfit19')?.removeFromParent()
+ strip19(pet)
  let arm=staff.getObjectByName('Right'+(bath?3:1)),face=pet.getObjectByName(doggy?'Puppy':'KittyHead')
  if(doggy){let lion=actor20(p,-1,2.31,.45);lion.position.y=.48;lion.rotation.y=-1.19}
  batch(obj(()=>{
@@ -6825,7 +6845,7 @@ function taleStage20(p){
  staff=actor20(p,0,-1,0,fire?0xdc5637:0x345480)
  makeObj13(()=>{cyl(fire?0xffba3d:0x304a78,0,2.29,0,1.09,.29);box(cream,0,1.19,.39,.6,.12,.05)},staff)
  visitor=actor20(p,fire?-1:1,2,0,0x965b43)
- if(fire){visitor.getObjectByName('outfit19')?.removeFromParent();visitor.scale.setScalar(.56)
+ if(fire){strip19(visitor);visitor.scale.setScalar(.56)
  for(let j=0;j<14;j++)pieces.push(obj(()=>egg(j<7?0xff9031:0x727785,0,0,0,.8,1,.83)))
  stream=obj(()=>cyl(0x86d4f3,0,0,0,4,1))
  }else parcel=obj(()=>{box(0xc68e59,0,0,0,.8,.52,.54);box(0x5693bf,0,0,0,.2,.56,.56)})
@@ -6926,22 +6946,37 @@ function settle19(id){
  result19=sum?' · '+(sum>0?'+':'')+sum+' 金币':''
  save()
 }
+const ears19={}
+function strip19(o){let a=[];o.traverse(m=>{if(m.name==='outfit19'||m.name==='outfit19h')a.push(m);let e=ears19[m.name];if(e&&m.isMesh){m.material=e.mat;m.scale.copy(e.scale);m.position.copy(e.pos)}});a.forEach(m=>m.removeFromParent());return o}
+// Outfits are fitted to the cat's own meshes: body shells are scaled copies of the body,
+// hood ears are scaled copies of the ears, and all headwear rides on the animated head,
+// so nothing can poke through when Lion nods, eats, naps or walks.
 function dress19(){
- outfit19?.removeFromParent()
+ strip19(cat);outfit19=null
  let i=purse.wear;if(!i)return
- let c=suits19[i][2],w=0xfff2d4
- outfit19=makeObj13(()=>{
- egg(c,0,.514,-.124,.886,.855,1.24)
- hoop(w,0,.696,.226,.396,.047)
- egg(0xffd477,0,.58,.646,.129,.14,.093)
- if(i===1||i===4)for(let k of [-1,1]){egg(c,k*.246,1.49,.36,.24,i===1?.59:.26,.2,k*.18);egg(0xffcaba,k*.246,1.51,.46,.126,i===1?.37:.14,.04,k*.18)}
- if(i===2){cyl(w,0,1.369,.39,.68,.168);cyl(c,0,1.32,.41,.74,.068);for(let z of [-.15,-.34])egg(w,0,.517,z,.887,.837,.103)}
- if(i===3){cyl(c,0,1.359,.39,1.18,.067);mesh(cap16,c,0,1.68,.4,.78,.68,.78,-.15);egg(0xffce56,.066,2,.4,.14,.14,.14)}
- if(i===5)for(let k of [-1,1]){egg(0xc7f2ff,k*.38,.96,-.22,.48,.21,.66,k*.37);twig(v(k*.1,1.28,.38),v(k*.23,1.67,.38),.032,dark);egg(c,k*.23,1.67,.38,.14,.14,.14)}
- if(i===6){hoop(0x95f0fe,0,.98,.42,.62,.065).rotation.x=0;box(w,0,.88,-.34,.55,.46,.42,.08);for(let k of [-1,1])egg(c,k*.5,1,.4,.22,.38,.39)}
- if(i===7){cyl(gold,0,1.395,.4,.64,.135);for(let j=-2;j<=2;j++)egg(gold,.13*j,1.51,.5,.084,.26-.045*Math.abs(j),.096);egg(0x46c3af,0,1.42,.72,.14,.14,.07)}
- },cat);outfit19.name='outfit19'
+ let c=suits19[i][2],w=0xfff2d4,hd=head,body=cat.getObjectByName('part'),collar=cat.getObjectByName('part001')
+ let mat=k=>cache[k]??=new T.MeshStandardMaterial({color:k,roughness:.87})
+ function shell(src,k,sx,sy=sx,sz=sx,parent=outfit19,dy=0){let m=new T.Mesh(src.geometry,mat(k));m.position.copy(src.position);m.position.y+=dy;m.quaternion.copy(src.quaternion);m.scale.copy(src.scale).multiply(v(sx,sy,sz));m.castShadow=m.receiveShadow=true;parent.add(m);return m}
+ // body ellipsoid of the model: centre (0,.51,-.11), radii (.42,.41,.61)
+ const ring=(k,d,t=.028,s=1.075)=>{let r=.42*s*Math.sqrt(Math.max(0,1-(d/.61)**2))+t*.55;let o=hoop(k,0,.51,-.11+d,r,t);o.rotation.x=0;o.scale.y=.41/.42;return o}
+ const dot=(k,th,ph,rad=.045)=>{let s=1.08;egg(k,.42*s*Math.sin(th)*Math.cos(ph),.51+.41*s*Math.cos(th),-.11+.61*s*Math.sin(th)*Math.sin(ph),rad,rad*.6,rad)}
+ // Costume ears restyle Lion's own ear meshes, so the costume and the ears can never intersect.
+ const ears=(k,inner,sx,sy,lift)=>{for(let n of ['015','016','023','024']){let e=hd.getObjectByName('part'+n);ears19[e.name]??={mat:e.material,scale:e.scale.clone(),pos:e.position.clone()};let o=ears19[e.name],pink=n==='016'||n==='024';e.material=mat(pink?inner:k);e.scale.copy(o.scale).multiply(v(sx,sy,sx));e.position.copy(o.pos);e.position.y+=lift;if(pink)e.position.z+=.012}}
+ outfit19=new T.Group;outfit19.name='outfit19';cat.add(outfit19)
+ var head19=new T.Group;head19.name='outfit19h';hd.add(head19)
+ let old=holder;holder=outfit19
+ shell(body,c,1.07,1.07,1.045)
+ shell(collar,w,1.06,1.18,1.06)
+ if(i===1){for(let j=0;j<14;j++)dot(0xfff4e6,.55+.12*(j%4),-1.2-j*.43);ears(c,0xfff1ea,1.05,1.75,.17);holder=head19;for(let j=0;j<3;j++)egg(0x6aa04a,(j-1)*.07,.53,.02,.09,.05,.14,(j-1)*.5)}
+ if(i===2){ring(w,-.06,.034);ring(w,-.28,.034);holder=head19;cyl(w,0,.52,.03,.42,.13);cyl(c,0,.49,.03,.44,.05);egg(c,0,.6,.03,.1,.08,.1);for(let k of [-1,1])box(c,k*.06,.42,-.21,.06,.2,.02,0,k*.25)}
+ if(i===3){holder=head19;cyl(c,0,.5,.02,.56,.035);let hat=mesh(geo.c32??=new T.ConeGeometry(.5,1,32),c,0,.82,-.01,.4,.66,.4,-.12);egg(0xffce56,-.07,1.16,-.01,.1,.1,.1);cyl(0xffce56,0,.535,.02,.415,.035)}
+ if(i===4){for(let j=-2;j<=2;j++)if(j){let o=ring(0xc96a24,-.11+j*.2,.022);}holder=head19;ears(c,0xffd9a8,1.22,.86,-.02);cyl(0x5f8b3c,0,.56,.02,.07,.16);egg(0x6aa04a,.07,.62,.02,.12,.04,.08,.4)}
+ if(i===5){ring(0x3a2b1f,.02,.04);ring(0x3a2b1f,-.22,.04);ring(0x3a2b1f,-.44,.035);for(let k of [-1,1]){let wg=egg(0xc7f2ff,k*.34,1.02,-.26,.46,.08,.62);wg.rotation.set(.2,k*.35,k*.55)}holder=head19;for(let k of [-1,1]){twig(v(k*.08,.45,.08),v(k*.21,.82,.14),.03,0x3a2b1f);egg(c,k*.21,.84,.14,.11,.11,.11)}}
+ if(i===6){box(0xe6eef0,0,.86,-.52,.5,.42,.26,.07);for(let k of [-1,1])cyl(0x95f0fe,k*.14,.86,-.67,.1,.05);holder=head19;let g=egg(0xcff6ff,0,.06,.02,1.6,1.5,1.5);g.material=glass19;g.castShadow=false;let h=hoop(0x95f0fe,0,-.5,.02,.5,.05);h.scale.set(1,1,.92)}
+ if(i===7){holder=head19;cyl(gold,0,.54,.02,.36,.12);for(let j=0;j<5;j++){let a=j*1.2566;egg(gold,.17*Math.sin(a),.64,.02+.17*Math.cos(a),.07,.17,.07)}egg(0x46c3af,0,.56,.2,.08,.08,.05);egg(0xe0566a,0,.56,-.16,.06,.06,.04)}
+ holder=old
 }
+const glass19=new T.MeshStandardMaterial({color:0xdaf6ff,transparent:true,opacity:.2,roughness:.15,depthWrite:false})
 function closet19(shop=false){
  show(shop?'桃桃的宠物店':'Lion 的衣橱','余额 '+purse.cash+' 金币 · '+(shop?'购买后自动穿上':'去南门宠物店解锁新装扮'),[
  ...(shop?[['买罐头 · 5 金币（有 '+purse.food[0]+'）',()=>buy(0,5)],['买冻干 · 3 金币（有 '+purse.food[1]+'）',()=>buy(1,3)]]:[]),
@@ -7095,16 +7130,21 @@ function build19(){
  if(id==='vet19'){box(white,a,7.34,Z+2.7,4.5,4.55,.2);box(c,a,7.34,Z+2.88,3.37,.91,.16);box(c,a,7.34,Z+2.88,.91,3.37,.16)}
  else for(let j=-3;j<=3;j++)box(j%2?c:cream,a+j,2.79,b-k*1.57,1,.16,1.48)
  label17(title,a,3.49,b-1.5*k,6)
- let o=P[id]=resident15(i,.92,{ef9266:0xe2faf8,'648ca7':c,e78795:c});o.position.set(a-.72,.09,b-1.17*k);o.rotation.y=north?.55:2.63
+ if(north){let o=P[id]=resident15(i,.92,{ef9266:0xe2faf8,'648ca7':c,e78795:c});o.position.set(a-.72,.09,b-1.17*k);o.rotation.y=north?.55:2.63
  motions.push(()=>{o.visible=wide11||o.position.distanceToSquared(cat.position)<600});let fn=id==='vet19'||id==='bath19'?care19:()=>quick13(id)
- targets.push([o,a,b,fn])
+ targets.push([o,a,b,fn])}else P[id]=null
  if(north){box(0x466e76,a,1.36,b-2.06,2.42,2.67,.19);box(0x9ed5d6,a,1.58,b-1.95,2.1,2.12,.06);box(cream,a,1.38,b-1.88,.1,2.74,.09);box(c,a,2.86,b-1.68,3.5,.24,1.58);box(c,a,.093,b-.94,2.2,.04,1.16)}
- if(!north){
- box(wood,a+1,.52,b+1.26,2.7,.95,.81)
- for(let j=0;j<5;j++){let A=a+j*.51
- if(id==='store19'){cyl(j%2?0xf49a50:teal,A,1.23,b+1.27,.43,.44);cyl(cream,A,1.47,b+1.27,.44,.06)}
- else {egg(0x83bbbe,A,1.12,b+1.26,.36,.21,.76);egg(dark,A+.12,1.19,b+1.04,.073,.08,.08)}
- }}
+ if(!north)for(let s of [-1,1]){
+ // window displays either side of the walk-in door
+ let X=a+s*2.45
+ box(0x77a6ac,X,1.45,30.66,2.4,1.9,.06);box(cream,X,1.45,30.62,.06,1.9,.05)
+ box(wood,X,.32,30.38,2.6,.64,.5,.04);box(cream,X,.66,30.38,2.7,.06,.56);block(X,30.38,2.6,.5)
+ for(let j=0;j<4;j++){let A=X-.9+j*.6
+ if(id==='store19'){cyl(j%2?0xf49a50:teal,A,.9,30.36,.36,.4);cyl(cream,A,1.11,30.36,.37,.05)}
+ else {egg(0x83bbbe,A,.82,30.36,.3,.18,.62);egg(dark,A+.1,.88,30.17,.06,.07,.07)}
+ }
+ cyl(0x6f7b72,X+s*1.3,.35,29.8,.5,.7);for(let j=0;j<5;j++)egg(j%2?0x5f9a5a:0x7fb36e,X+s*1.3+.15*Math.sin(j*1.3),.82+.06*j,29.8+.15*Math.cos(j*1.3),.36,.34,.36)
+ }
  }
  
  for(let [i,id,c] of [[0,'post19',0x275e97],[1,'food19',0xf3b742]]){
@@ -7266,20 +7306,20 @@ function life17(){
  box(c,x,3.37,30.61,8.56,1.04,.33);label17(name,x,3.39,30.37,5.94)
  for(let j=0;j<14;j++)box(j%2?0xfff3d7:c,x-3.91+j*.6,2.67,30.1,.6,.14,1.33)
  box(0x8c603c,x,.49,29.34,2.65,.86,.61);box(0xe7bf83,x,.97,29.34,2.8,.1,.73);block(x,29.34,2.65,.7)
- person(id,id==='parcel'||id==='bread'?0:1,x,30.03,c)
+ // Shopfront: the stall moved indoors (walk-in), the street side keeps window displays.
  for(let k of [-1,1]){
- let X=x+k*2.57;box(0x896449,X,.85,30.03,1.7,1.62,.77);block(X,30,1.7,.8)
- for(let a=0;a<3;a++){
- box(0xe7ba86,X,.51+a*.57,29.95,1.77,.084,1.01)
- for(let j=0;j<4;j++){
- let u=X-.6+j*.4,y=.76+a*.57
- if(id==='fruit'||id==='bread')egg(id==='fruit'?[0xec9b34,0xbdd36c,0xd95238][a]:0xe6ac5a,u,y-.03,29.68,.38,.34,.48)
- else{box(id==='aid'?a%2?0x99d6c3:0xfff6df:0xbe8c57,u,y,29.65,.36,.4,.38);box(id==='aid'?c:0xf1dfbb,u,y,29.45,.13,.32,.02)}
+ let X=x+k*2.55
+ box(0x8c603c,X,.32,30.32,2.7,.64,.5,.04);box(0xf3e2c4,X,.66,30.32,2.8,.06,.56)
+ for(let j=0;j<5;j++){let u=X-1.04+j*.52
+ if(id==='fruit')egg([0xec9b34,0xbdd36c,0xd95238,0xffd84a][j%4],u,.86,30.3,.36,.32,.4)
+ else if(id==='bread')egg([0xe6ac5a,0xc5823d][j%2],u,.84,30.3,.42,.24,.3)
+ else if(id==='aid'){box(j%2?0x99d6c3:0xfff6df,u,.9,30.3,.34,.42,.3,.03);box(c,u,.9,30.14,.12,.3,.02)}
+ else{box([0xd7a464,0xc99556,0xe3b77c][j%3],u,.84+.06*(j%2),30.3,.4,.3+.12*(j%2),.34,.02);box(white,u,.9,30.12,.14,.1,.01)}
  }
+ cyl(0x6f7b72,X+k*1.1,.35,29.7,.5,.7);for(let j=0;j<5;j++)egg(j%2?0x5f9a5a:0x7fb36e,X+k*1.1+.15*Math.sin(j*1.3),.82+.06*j,29.7+.15*Math.cos(j*1.3),.36,.34,.36)
+ block(X,30.32,2.7,.5)
  }
- }
- if(id==='fruit'){box(0x4c625d,x,1.09,29.34,.86,.14,.58);box(0xb5edab,x,1.11,29.04,.41,.093,.025)}
- if(id==='parcel'){box(0x394450,x-.64,1.2,29.37,.35,.37,.18);box(0xa1e7db,x-.64,1.21,29.264,.26,.24,.04)}
+ box(0x2e3b36,x+1.55,.55,29.6,.6,.9,.06,0,.0,.2);box(0xf6f1df,x+1.55,.7,29.57,.4,.06,.01,0,0,.2);box(0xf6f1df,x+1.55,.52,29.57,.32,.05,.01,0,0,.2)
  if(id==='aid'){box(white,x+3.48,3.39,30.39,.76,.21,.08);box(white,x+3.48,3.39,30.39,.21,.76,.08)}
  }
  // Kindergarten outside west gate
@@ -7327,7 +7367,7 @@ function life17(){
  })
  }
  for(let [id,x,z,isDog] of [['kitten',-57,-11.27,false],['puppy',-88,-22,true],['cat2',-115,-40,false],['cat3',-69,12,false],['dog2',-53,-48,true],['dog3',-101,-11,true]]){
- let o=(isDog?dog:cat).clone();o.getObjectByName("outfit19")?.removeFromParent();world.add(o);o.rotation.set(0,0,0);o.scale.setScalar(isDog?.62:.48);o.visible=true
+ let o=strip19((isDog?dog:cat).clone());world.add(o);o.rotation.set(0,0,0);o.scale.setScalar(isDog?.62:.48);o.visible=true
  o.traverse(m=>{if(m.isMesh&&m.material.name==='fffaf5'){m.material=m.material.clone();m.material.color.setHex(id==='cat2'?0x8f928b:0xeab56f)}})
  cast17[id]={o,x,z};targets.push([o,x,z+1.3,()=>errands17[id]?invite17(id):effect(isDog?'小狗摇着尾巴绕了一圈。':'小猫朝 Lion 眨了眨眼。','mood',4)])
  motions.push(()=>{o.visible=wide11||o.position.distanceToSquared(cat.position)<550;if(E13.props?.id===id)return
@@ -7443,6 +7483,7 @@ function travel17(id){
  if(level===0)return collect()
  if(level===4)return through15(false,true,collect,"farm")
  return toHome13(()=>move13(...arrival13,()=>{go(0,...front13);collect()}))}
+ if(level===7){if(shops7[id]&&shop7===id)return act7(id);return leave7(()=>travel17(id))}
  if(level!==4){
  if(level===0)return move13(9.95,15.84,()=>{go(4,...gate13);travel17(id)})
  if(level!==1)return toHome13(()=>travel17(id))
@@ -7452,6 +7493,7 @@ function travel17(id){
  E13.summary=id==='lin'?'去地图上紫色的标记找霖霖':info[6]!=null?'穿过南门，去找'+info[5]:id==='school'?'从西门去幼儿园':'去找'+info[5]
  if(id==='guest20')E13.summary='在'+places20[m20.guest][2]+'寻找阿遥'
  if(id==='tale20')E13.summary=tales20[m20.item][1]
+ if(shops7[id]){let s=shops7[id];E13.summary='走到'+s.name+'门口，推门进去';return move13(s.x,30.2,()=>{enter7(id);act7(id)})}
  if(id==='school'){let book=gift17(id);E13.props={type:'carry',gift:book,remove:[book]}}
  move13(x,z,()=>special19[id]?play19(id,x,z):start17(id,x,z))
 }
@@ -7603,6 +7645,7 @@ function move13(x,z,cb){
 const gate13=[-22,14.6],front13=[-5.37,-5.1],arrival13=[-5.37,-4.02];
 function toHome13(cb){
  if(level===1)return cb();
+ if(level===7)return leave7(()=>toHome13(cb))
  if(level===4)return through15(true,true,cb)
  if(level===0)return through15(true,true,cb)
  // Stairs in the original house remain accessible through the existing interior.
@@ -7613,6 +7656,7 @@ function toHome13(cb){
  down()
 }
 function toOutside13(x,z,cb){
+ if(level===7)return leave7(()=>toOutside13(x,z,cb))
  if(level===4){E13.summary='沿小区道路前往'+(z===-14.8?'网球场':z===8.15?'菜店':z===14.6?'庭院':'湖畔');move13(x,z,cb);return}
  if(level===0){
  let leave=()=>move13(9.95,15.84,()=>{go(4,...gate13);move13(x,z,cb)})
@@ -7822,7 +7866,7 @@ function residents14(){
  mark('菜店',-11,2,7.4,()=>quick13('shop'),6);mark('看锦鲤',-18.5,1,4.15,()=>quick13('garden'),6)
 }
 function spot14({x,z}){
- if(z>28.8&&z<36)for(let [id] of shops17)if(Math.abs(x-errands17[id][3])<4.4){invite17(id);return true}
+ if(z>28.8&&z<36)for(let [id,s] of Object.entries(shops7))if(Math.abs(x-s.x)<4.4){goShop7(id);return true}
  if(x< -141.45&&Math.abs(z+36)<10){invite17('school');return true}
 
  let near=(X,Z,w,d)=>Math.abs(x-X)<w&&Math.abs(z-Z)<d
@@ -8203,7 +8247,7 @@ function district16(road){
  }
  for(let x of [-68,-57]){box(0xaf7048,x,.51,-3,2.4,.16,.69);box(0xaf7048,x,.9,-2.68,2.4,.68,.1);for(let k of [-1,1])box(0x505d56,x+k,.25,-3,.15,.5,.5);block(x,-3,2.4,.68)}
 }
-const drum16=new T.CylinderGeometry(.5,.5,1,10),cap16=new T.CylinderGeometry(.04,.5,1,4)
+const drum16=new T.CylinderGeometry(.5,.5,1,window.lionSoft?10:24),cap16=new T.CylinderGeometry(.04,.5,1,4)
 function cull16(){
  if(level!==4)return
  let d=v(Math.sin(rot),0,Math.cos(rot))
@@ -8219,9 +8263,15 @@ function route16(X,Z,a,b){
  let pass=new Uint8Array(W*H)
  for(let j=-369;j<=152;j++)for(let i=-619;i<=32;i++)pass[K(i,j)]=+allowed13(i/4,j/4)
  for(let [x,z,w,d] of blocks)for(let i=Math.floor((x-w)*4)+1;i<(x+w)*4;i++)for(let j=Math.floor((z-d)*4)+1;j<(z+d)*4;j++)pass[K(i,j)]=0
- grid16={pass,count:blocks.length,prev:new Int32Array(W*H),q:new Int32Array(W*H)}
+ // A second grid keeps one extra cell (.25) of clearance around solid objects so Lion's head
+ // does not sink into walls, counters or tree trunks while walking past them.
+ let wide=new Uint8Array(pass)
+ for(let [x,z,w,d] of blocks)for(let i=Math.floor((x-w)*4);i<=(x+w)*4+1;i++)for(let j=Math.floor((z-d)*4);j<=(z+d)*4+1;j++){let k=K(i,j);if(k>=0&&k<W*H)wide[k]=0}
+ grid16={pass,wide,count:blocks.length,prev:new Int32Array(W*H),q:new Int32Array(W*H)}
  }
- let {pass,prev,q}=grid16,src=K(Math.round(a*4),Math.round(b*4)),best=src,min=Infinity,end=1
+ let {prev,q}=grid16,src=K(Math.round(a*4),Math.round(b*4)),best=src,min=Infinity,end=1
+ let pass=grid16.wide,dst=K(Math.round(X*4),Math.round(Z*4))
+ if(!pass[src]||!grid16.wide[dst]&&grid16.pass[dst])pass=grid16.pass
  prev.fill(-1);q[0]=src;prev[src]=src
  for(let i=0;i<end;i++){
  let k=q[i],dx=k%W-640-X*4,dz=Math.floor(k/W)-376-Z*4,dist=dx*dx+dz*dz
@@ -8269,11 +8319,11 @@ function initMap16(){
  if(m20.guest!=null&&Math.hypot(x-places20[m20.guest][0],z-places20[m20.guest][1])<4.2)return guest20()
  if(z< -86&&x> -96&&x< -58)return care19()
  if(Math.hypot(x+101,z-7)<5)return villaMenu19()
- if(z>26&&x< -94&&x> -106)return quick13('store19')
- if(z>26&&x> -58&&x< -48)return quick13('sell19')
+ if(z>26&&x< -94&&x> -106)return goShop7('store19')
+ if(z>26&&x> -58&&x< -48)return goShop7('sell19')
  if(Math.hypot(x+55,z+25)<3.9)return quick13('swing19')
  if(x>0&&Math.abs(z+18)<4)return quick13('pier19')
- if(z>26)for(let [id] of shops17)if(Math.abs(x-errands17[id][3])<4.5)return invite17(id)
+ if(z>26)for(let [id] of shops17)if(Math.abs(x-errands17[id][3])<4.5)return goShop7(id)
  if(x< -138&&Math.abs(z+36)<11)return invite17('school')
  if(lin17&&Math.hypot(lin17.position.x-x,lin17.position.z-z)<4.3)return invite17('lin')
  if(x>-41&&x< -17&&z> -5&&z<14)return through15(false,false)
@@ -8385,7 +8435,7 @@ function community13(){
  for(let [x,z] of [[-39,16.8],[-33,18],[-18,-4],[-15.95,-7.9],[-16.5,-19.6],[-32,-29],[-26,-5],[-7,-5],[-2,5],[-2,-20],[-2,-32],[-4,-7],[-18,-31],[-30,-16.5]]){let h=3+rand()*1.5;cyl(0x765b43,x,h*.33,z,.34,h*.66);for(let i=0;i<5;i++){let a=i*2.4;egg([0x649858,0x5d8c62,0xc8a25c,0xa1b4a1][season],x+.72*Math.sin(a),h-.44+rand()*.30,z+.73*Math.cos(a),2.1,1.75,2.1)}block(x,z,.35,.35)}
  for(let z=-32;z<15;z+=4){box(0xbc9a70,-.71,.5,z,1.35,.11,.46);box(0x98795c,-.71,.77,z-.22,1.35,.46,.1);block(-.71,z,1.35,.5)}
  for(let z of [-33,-9,10]){let x=4.15;cyl(0x966943,x-.12,.23,z,.41,.44);block(x-.12,z,.42,.42)}
- residents14();life17();build19();avenues20();visitorBuild20();
+ residents14();life17();build19();doors7();avenues20();visitorBuild20();city7();
  outdoorPerson12('散步的林奶奶','aunt',-68,-25,1)
  outdoorPerson12('晨跑的小晴','runner',-57,-6,3)
  stray12('小麦',0xedb77c,-61.6,-24.8,5)
@@ -8406,6 +8456,304 @@ function allowed13(x,z){
  return rect(.16,4.79,-38.4,19.3)||rect(-15.5,-10.5,-37,19.6)||rect(-15.5,.4,-2.4,2.4)||[-12,-24,-34].some(k=>rect(-15.5,.4,k-2.2,k+2.2))||
  rect(-40.8,-10.5,14.1,18.5)||rect(-27.7,-16.42,10.72,14.5)||rect(-24.0,-20.0,12.7,16.8)||rect(-11.4,0,9.4,15.8)||rect(-13,-.1,1.8,10.8)||
  rect(-27,-17,-17.0,-6)||rect(-30.3,-17,-30.0,-20)||rect(-18.0,-10.5,-15.8,-10.0)||rect(-17.8,-10.5,-26.8,-23.4)||rect(-17.8,-10.5,-13,-10.3)||rect(-11.5,-2.2,-22.4,-13.6)||rect(-11.5,-2.2,-33.4,-24.6);
+}
+
+// ===== Walk-in shops: every storefront on 南门街 has a real door and a walkable interior (level 7) =====
+const shops7={
+ store19:{name:'桃桃宠物店',keeper:'店长桃桃',c:0xe49657,x:-99,i:3,theme:'pet',floor:[0xf6e2c4,0xeed2ad],wall:0xfbeedd},
+ sell19:{name:'小王鲜鱼铺',keeper:'鱼贩小王',c:0x338695,x:-54,i:0,theme:'fish',floor:[0xe9f2f2,0xbfd9dc],wall:0xe4f0ee},
+ aid:{name:'安心药房',keeper:'药房店员',c:0x298776,x:-90,i:1,theme:'aid',floor:[0xf4f6f1,0xdfe8e2],wall:0xf6faf6},
+ fruit:{name:'四季果铺',keeper:'水果店阿姨',c:0xd16a34,x:-81,i:1,theme:'fruit',floor:[0xd9b48a,0xc9a074],wall:0xfaead2},
+ parcel:{name:'菜鸟驿站',keeper:'驿站小哥',c:0x2775bb,x:-72,i:0,theme:'parcel',floor:[0xd6d9dc,0xc4c9cd],wall:0xedf1f4},
+ bread:{name:'麦香面包房',keeper:'面包师',c:0xb16d46,x:-63,i:0,theme:'bread',floor:[0xe9cfa8,0xd8b88c],wall:0xfcefdc}
+}
+let shop7=null,keeper7=null,arm7=true,labels7=true
+const glow7=new T.MeshStandardMaterial({color:0x7fe0b4,emissive:0x2fc58a,emissiveIntensity:.9})
+const ember7=new T.MeshStandardMaterial({color:0xffb25a,emissive:0xff7a1c,emissiveIntensity:1.1})
+const water7=new T.MeshStandardMaterial({color:0x8fd3e3,transparent:true,opacity:.38,roughness:.1,depthWrite:false})
+const pane7=new T.MeshStandardMaterial({color:0xd9f1f5,transparent:true,opacity:.28,roughness:.1,depthWrite:false})
+// Doors outside: the cat walks to the mat in front of a shop and steps in.
+function doors7(){
+ for(let [id,s] of Object.entries(shops7)){
+ let x=s.x,z=id==='store19'||id==='sell19'?30.66:30.52
+ let g=makeObj13(()=>{
+ box(0x4d3a2e,x,1.25,z-.02,1.7,2.5,.12)
+ for(let k of [-1,1]){box(0xc9e6ea,x+k*.39,1.2,z-.08,.7,2.2,.05);box(0x3e2f25,x+k*.39,1.2,z-.1,.05,2.2,.06);cyl(gold,x+k*.12,1.15,z-.16,.05,.5)}
+ box(0x3e2f25,x,2.42,z-.1,1.74,.08,.07)
+ box(s.c,x,.04,z-.75,1.6,.05,.9,.04);box(0xfff3d9,x,.07,z-.75,1.1,.02,.5)
+ box(0xfff8e8,x+1.25,1.55,z-.12,.62,.3,.04,.03);box(s.c,x+1.25,1.55,z-.15,.5,.18,.02)
+ })
+ batch(g)
+ targets.push([g,x,30.15,()=>goShop7(id)])
+ label17(s.name+' · 进店',x,2.85,z-.3,4)
+ }
+ motions.push(()=>{
+ if(level!==4)return
+ let p=cat.position,near=null
+ for(let [id,s] of Object.entries(shops7))if(Math.abs(p.x-s.x)<.95&&p.z>29.85&&p.z<31)near=id
+ let far=Object.values(shops7).every(s=>Math.hypot(p.x-s.x,p.z-30.2)>1.7)
+ if(far)arm7=true
+ if(near&&arm7&&!E13.running&&!dialog.open)enter7(near)
+ })
+}
+function goShop7(id){
+ if(E13.running)return speak('活动进行中，结束后再进店逛逛')
+ if(level===7)return
+ if(level!==4)return speak('先出门到小区南门街')
+ let s=shops7[id];arm7=true;speak('去'+s.name,2)
+ move(s.x,30.2,()=>{if(level===4&&Math.abs(cat.position.x-s.x)<1.2&&cat.position.z>29.6)enter7(id)})
+}
+function enter7(id){
+ if(level!==4&&level!==7)return
+ let s=shops7[id];shop7=id;labels7=hideLabels
+ go(7,0,3.6);cat.rotation.y=Math.PI;rot=.3;tilt=.8;zoom=1;hideLabels=false
+ $('#where').dataset.t='';$('#where').innerHTML='<span style="color:#df8042">'+icon('map')+'</span> 南门街 · '+s.name+'<small>店内</small>'
+ $('#hint').textContent='点击货架和柜台互动　·　走出门口回到街上'
+ speak((id==='store19'?'桃桃':s.keeper)+'：欢迎光临'+s.name+'！',2.6);ding(880)
+}
+function leave7(then){
+ let s=shops7[shop7];if(!s)return then?.()
+ shop7=null;arm7=false;keeper7=null;hideLabels=labels7
+ go(4,s.x,28.9);cat.rotation.y=Math.PI;rot=-.3;tilt=.6;zoom=1.1
+ then?.()
+}
+function inside7(x,z){return Math.abs(x)<5.62&&z> -4.05&&z<4.1||Math.abs(x)<.78&&z<5.4}
+function counter7(){
+ let s=shops7[shop7],id=shop7
+ if(E13.running)return
+ if(id==='store19')return show(s.keeper,'余额 '+purse.cash+' 金币。罐头和冻干在右边货架，新衣在左边衣架，买好了在镜子前换上。',[['选购零食与新衣',()=>closet19(true)],['聊聊天',()=>{memory12(s.keeper,'在店里聊了聊新到的衣服');effect('桃桃说：草莓兔今天卖得最好哦！','mood',4)}],['逛逛',()=>{}]])
+ if(id==='sell19')return show(s.keeper,purse.fish.length?'鱼篓里有 '+purse.fish.length+' 尾鱼，一共能卖 '+fishVal19()+' 金币。':'鱼篓还是空的，先去湖边钓几尾再来吧。',purse.fish.length?[['全部卖给小王',()=>act7('sell19')],['先不卖',()=>{}]]:[['去湖边钓鱼',()=>leave7(()=>quick13('fish'))],['看看水箱',()=>speak('白鲢、鲫鱼、餐条、翘嘴，都在水箱里游呢。')]])
+ let [title,,desc]=errands17[id]
+ show(s.keeper,desc,[[title,()=>act7(id)],['加入活动清单',()=>{E13.queue.push({id,seconds:15});persist13();drawQueue13();speak('已加入活动清单')}],['逛逛',()=>{}]])
+}
+// Runs a shop task inside the shop: Lion walks to the counter and the keeper serves across it.
+function act7(id){
+ if(!E13.running){stop13();E13.queue.unshift({id,seconds:15});persist13();pins.forEach(p=>p.el.hidden=true);auto10=false;E13.running=true;E13.paused=false;cat.rotation.order='YXZ';E13.index=0;hud10()}
+ if(id==='sell19'&&!purse.fish.length){finish13(true);return}
+ E13.stage='travel';E13.summary='走到柜台前';update13()
+ move13(-2.4,-1.15,()=>{
+ let k=keeper7,goods=errands17[id][6]!=null,gift=goods?gift17(id):null
+ let p=E13.props={type:'district',id,gift,npc:k,u:0,remove:gift?[gift]:[]}
+ E13.stage='action';E13.elapsed=0;E13.lastWall=performance.now();zoom=.72;rot=.25;tilt=.72
+ let lines={store19:['和桃桃打招呼','看看零食与新衣','桃桃打开货架清单'],sell19:['把鱼篓放上秤','小王核对种类和长度','收好卖鱼的金币'],parcel:['报出取件码','小哥在货架上找包裹','核对包裹，交给 Lion'],fruit:['挑三个橙子','阿姨把橙子放上秤','装好果篮，接稳啦'],aid:['递上家庭用品清单','店员取出创可贴','核对好包装，带回家'],bread:['挑两根刚烤好的面包','面包师装进纸袋','带给小波当早餐']}[id]
+ let bag=id==='sell19'?makeObj13(()=>{box(0x468ea6,0,0,0,.7,.4,.45,.045);for(let j=-1;j<=1;j++)egg(0x9fcad2,j*.2,.22,0,.2,.2,.34)}):null
+ if(bag)p.remove.push(bag)
+ p.play=t=>{
+ let u=p.u=Math.min(1,t/E13.queue[0].seconds),s=T.MathUtils.smoothstep,a=s(u,.14,.55),b=s(u,.65,.94)
+ E13.summary=lines[u<.26?0:u<.72?1:2]
+ cat.rotation.y=Math.PI;head.rotation.x=-.1+.21*Math.sin(t*4)
+ if(k){k.o.rotation.y=-.5*Math.sin(Math.PI*a);k.arm.rotation.x=-.56-1.07*Math.sin(Math.PI*u);k.other.rotation.x=-.49-.64*Math.sin(Math.PI*u)}
+ if(gift){gift.visible=u>.13;gift.position.set(-2.4+.9*(1-a),1.25+.36*Math.sin(Math.PI*a)+.3*Math.sin(Math.PI*b)-.55*b,-2.3+1.05*b)}
+ if(bag)bag.position.set(-2.4-.6*a,1.25+.3*Math.sin(Math.PI*a),-1.6-.6*a)
+ }
+ p.play(0);update13()
+ })
+}
+function shopRoom7(){
+ let s=shops7[shop7]||shops7.store19,c=s.c,th=s.theme,wallC=s.wall,trim=0x8a6446
+ sun.intensity*=.5;let sky=scene.children.find(o=>o.isHemisphereLight);sky.intensity=Math.max(sky.intensity,1.75);sky.color.setHex(0xfff4e6);sky.groundColor.setHex(0xffe2c8)
+ for(let [x,y,z,p] of [[0,3.2,-.6,4.2],[-3,2.9,-2.4,2.2],[3.2,2.9,1.4,2]]){let l=new T.PointLight(phase===3?0xffd9a6:0xfff1dc,p,13,1.3);l.position.set(x,y,z);world.add(l)}
+ // street outside the door
+ box(0xd4c9b1,0,-.06,8,30,.1,7.4);box(0x90999a,0,-.07,14,30,.1,5);box(0xe4ddca,0,-.03,10.6,30,.08,.3)
+ for(let x of [-7,7]){cyl(0x364d50,x,1.8,8.4,.1,3.6);egg(0xffedab,x,3.6,8.4,.4,.32,.4)}
+ // floor
+ box(0x9b7a5c,0,-.13,0,12.5,.24,9.4)
+ for(let i=0;i<12;i++)for(let j=0;j<9;j++)box(s.floor[(i+j)%2],i-5.5,.002,j-4,.985,.03,.985)
+ box(s.c,0,.03,3.1,2.4,.04,1.3,.04)
+ // walls: back, left and right become see-through cutaways depending on the camera side
+ let walls=[]
+ function wallGroup(fn,test){let g=makeObj13(fn);walls.push([g,test]);return g}
+ const wainscot=th==='fish'||th==='aid'?0xd8ebe8:th==='parcel'?0xc9d2d8:0xd9b68d
+ wallGroup(()=>{box(wallC,0,1.7,-4.62,12.5,3.4,.24);box(wainscot,0,.55,-4.48,12.4,1.1,.04);box(trim,0,1.12,-4.46,12.4,.07,.06);box(trim,0,.07,-4.46,12.4,.14,.06);box(trim,0,3.36,-4.48,12.5,.1,.1)
+ box(c,0,3.02,-4.47,4.6,.44,.06,.05);for(let j=0;j<5;j++)box(0xfff5e2,-1.6+j*.8,3.02,-4.43,.5,.2,.02)},()=>Math.cos(rot)< -.25)
+ for(let k of [-1,1])wallGroup(()=>{box(wallC,6.12*k,1.7,0,.24,3.4,9.48);box(wainscot,5.98*k,.55,0,.04,1.1,9.3);box(trim,5.96*k,1.12,0,.06,.07,9.3);box(trim,5.96*k,.07,0,.06,.14,9.3);box(trim,5.98*k,3.36,0,.1,.1,9.4)
+ for(let z of [-2.2,1.2]){box(0x7a5b44,6.0*k,2.15,z,.08,1.3,1.6);box(0xbfe2ea,5.96*k,2.15,z,.04,1.14,1.44);box(0xfff6e6,5.94*k,2.15,z,.03,1.14,.05);box(0xfff6e6,5.94*k,2.15,z,.03,.05,1.44)}},k<0?()=>Math.sin(rot)< -.25:()=>Math.sin(rot)>.25)
+ // low front wall with the doorway
+ for(let k of [-1,1]){box(wallC,k*3.55,.42,4.62,5.1,.84,.24);box(trim,k*3.55,.86,4.62,5.2,.08,.32);box(trim,k*1.02,1.3,4.62,.18,2.6,.3)
+ cyl(0x7a5b44,k*3.6,.98,4.62,.42,.22);for(let j=0;j<5;j++)egg([0xf28b82,0xffd36e,0xffffff,0xd98bc8,0x9ad07c][(j+k+5)%5],k*3.6+.13*Math.sin(j*1.3),1.16,4.62+.12*Math.cos(j*1.3),.14,.12,.14)}
+ box(c,0,2.62,4.62,2.24,.22,.3);box(0x4d3a2e,0,.03,4.62,1.86,.05,.32)
+ block(-3.55,4.62,5.1,.24);block(3.55,4.62,5.1,.24)
+ // counter + register + keeper
+ let co=th==='fish'?0xeaf4f4:th==='aid'?0xffffff:th==='parcel'?0xdfe5ea:0xc9915d
+ box(co,-2.4,.52,-2.2,3.6,1.04,.95,.05);box(c,-2.4,.62,-1.715,3.62,.3,.04);box(0xf6e7cd,-2.4,1.07,-2.2,3.8,.08,1.1,.03)
+ box(0x3c4448,-1.1,1.24,-2.35,.48,.3,.38,.04);box(0x9ad6c9,-1.1,1.36,-2.2,.36,.14,.04);box(0xffd36e,-1.1,1.42,-2.46,.3,.05,.1)
+ block(-2.4,-2.2,3.6,.95)
+ let o=resident15(s.i,.92,{'648ca7':c,ef9266:c,efb63f:c,e78795:c,...(shop7==='store19'?{ef9266:0xe2faf8}:{})})
+ o.position.set(-2.4,.09,-3.25);let arm=o.getObjectByName('Right'+s.i),other=o.getObjectByName('Left'+s.i)
+ makeObj13(()=>{box(th==='bread'||th==='fish'?0xffffff:c,0,1.02,.29,.62,.72,.05,.02);box(0xfff4dc,0,1.2,.32,.3,.12,.02)},o)
+ let kp=keeper7={o,arm,other,i:s.i,x:-2.4,z:-3.25}
+ targets.push([o,-2.4,-1.15,counter7]);block(-2.4,-3.3,.9,.7)
+ motions.push(()=>{if(E13.props?.npc===kp)return;let a=Math.atan2(cat.position.x-o.position.x,cat.position.z-o.position.z);o.rotation.y=T.MathUtils.clamp(a,-1.1,1.1);arm.rotation.x=-.4+.18*Math.sin(clock*2.2);other.rotation.x=-.32;o.rotation.x=0})
+ mark(s.keeper+' · 柜台',-2.4,2.45,-2.2,()=>move(-2.4,-1.15,counter7),9)
+ // pendant lights
+ for(let x of [-3,0,3]){cyl(0x3c3530,x,3.1,-.4,.02,.6);mesh(geo.c32??=new T.ConeGeometry(.5,1,32),c,x,2.72,-.4,.52,.3,.52);light20(egg(0xfff2c4,x,2.56,-.4,.2,.12,.2))}
+ // plants in corners
+ for(let [x,z] of [[-5.4,3.7],[5.4,3.7]]){cyl(0xd9c3a3,x,.3,z,.55,.6);for(let j=0;j<6;j++)egg(j%2?0x5f9a5a:0x76b06a,x+.22*Math.sin(j*1.1),.85+j*.12,z+.22*Math.cos(j*1.1),.42,.46,.42);block(x,z,.55,.55)}
+ // ---- themed fixtures ----
+ const spot=(label,x,y,z,tx,tz,fn,g)=>{if(g)targets.push([g,tx,tz,fn]);mark(label,x,y,z,()=>move(tx,tz,fn),9)}
+ const shelf=(x,z,len,along,h,col,fill)=>makeObj13(()=>{
+ let n=Math.round(h/.62),W=along==='z'?.62:len,D=along==='z'?len:.62
+ for(let k of [-1,1])box(col,x+(along==='z'?0:k*len/2),h/2,z+(along==='z'?k*len/2:0),along==='z'?.62:.07,h,along==='z'?.07:.62)
+ box(col,x+(along==='z'?.28:0)*(x>0?1:-1),h/2,z+(along==='z'?0:-.28),along==='z'?.05:len,h,along==='z'?len:.05)
+ for(let j=0;j<=n;j++){box(col,x,.1+j*(h-.2)/n,z,W,.05,D);if(j<n)fill(j,.13+j*(h-.2)/n)}
+ })
+ if(th==='pet'){
+ let food=shelf(2.7,-4.1,4.6,'x',2.3,0xf3dcc0,(j,y)=>{for(let q=0;q<8;q++){let x=.75+q*.55
+ if(j%2)box([0xf3a35d,0x6fb2a6,0xe57f86,0xf1c75c][(q+j)%4],x,y+.24,-4.05,.38,.42,.3,.06);else for(let r of [-.08,.12])cyl([0xf49a50,0x7cc4b8,0xffd36e][(q+j)%3],x+r,y+.12,-4.1+r,.18,.22)}})
+ spot('罐头冻干货架',2.7,2.75,-4,2.7,-3,()=>closet19(true),food);block(2.7,-4.1,4.6,.62)
+ let tree=makeObj13(()=>{box(0xc59b74,0,.08,0,1.3,.14,1.1,.05);for(let [x,z,h] of [[-.35,-.15,1.7],[.35,.15,2.4]])cyl(0xd9b98a,x,h/2,z,.2,h)
+ for(let [x,z,y,w] of [[0,0,.95,1.1],[.3,.1,1.75,.8],[-.3,-.2,1.75,.6],[.35,.15,2.45,.9]]){box(0xc59b74,x,y,z,w,.1,w*.9,.04);box(c,x,y+.07,z,w*.86,.06,w*.78,.03)}
+ cyl(0x6a4a33,-.5,1.45,.15,.012,.55);egg(0xff8e87,-.5,1.12,.15,.16,.16,.16)});tree.position.set(5.1,0,-.9)
+ spot('猫爬架',5.1,2.9,-.9,3.95,-.9,()=>{cat.rotation.y=Math.PI/2;effect('在猫爬架上蹭了蹭爪子，舒服！','mood',5)},tree);block(5.1,-.9,1.3,1.1)
+ let toys=makeObj13(()=>{cyl(0xf1d4ae,1.4,.75,.5,1.7,.08);cyl(0xc59b74,1.4,.37,.5,.22,.72);cyl(0xc59b74,1.4,.04,.5,.9,.06)
+ for(let j=0;j<7;j++){let a=j*.9,r=.45+.2*(j%2);egg([0xff8e87,0x7cc4b8,0xffd36e,0x9b88e4][j%4],1.4+r*Math.sin(a),.88,.5+r*Math.cos(a),.18,.18,.18)}
+ egg(0x7cc4b8,1.3,.9,.4,.36,.16,.18);mesh(cap16,0x7cc4b8,1.08,.9,.4,.14,.2,.14,1.57)})
+ spot('玩具台',1.4,1.7,.5,1.4,1.55,()=>effect('拨了拨小鱼玩具，叮铃铃！','mood',3),toys);block(1.4,.5,1.7,1.7)
+ let rack=makeObj13(()=>{for(let z of [-.1,3])cyl(0x6a6560,-5.3,.95,z,.06,1.9);cyl(0x6a6560,-5.3,1.86,1.45,.05,3.2).rotation.x=1.5708
+ suits19.forEach(([n,,col],j)=>{if(!j)return;let z=-.05+j*.42;cyl(0x6a6560,-5.3,1.8,z,.01,.12);box(col,-5.3,1.45,z,.07,.62,.36,.03);box(0xfff2d4,-5.3,1.72,z,.08,.06,.3)})
+ box(0xc59b74,-5.3,.06,1.45,.7,.1,3.4)})
+ spot('新衣衣架',-5.1,2.3,1.45,-4.3,1.45,()=>closet19(true),rack);block(-5.3,1.45,.6,3.3)
+ let mirror=makeObj13(()=>{box(0xc59b74,-5.86,1.05,-.85,.1,2,.95,.04);box(0xd6eef4,-5.8,1.05,-.85,.04,1.8,.78)})
+ spot('试衣镜',-5.6,2.3,-.85,-4.7,-.85,()=>{cat.rotation.y=-Math.PI/2;closet19()},mirror)
+ makeObj13(()=>{for(let j=0;j<10;j++){let a=j*.628;cyl(0xe8d2b0,3.9+1.05*Math.sin(a),.3,2.5+.8*Math.cos(a),.07,.6)}cyl(c,3.9,.12,2.5,1.4,.16);egg(0xfffaf0,3.9,.32,2.5,.6,.32,.5);egg(0xfffaf0,4.15,.42,2.5,.28,.26,.26)});block(3.9,2.5,2.2,1.7)
+ for(let j=0;j<3;j++){box(0xc59b74,-.9+j*1.6,2.1,-4.45,1,1.1,.05,.03);box([0xfff3df,0xe0f2ef,0xffe7e2][j],-.9+j*1.6,2.1,-4.42,.86,.96,.02);egg(c,-.9+j*1.6,2.0,-4.4,.32,.26,.03);for(let k=0;k<4;k++)egg(c,-.9+j*1.6+(k-1.5)*.16,2.28+.05*Math.abs(k-1.5)*-1,-4.4,.11,.11,.03)}
+ }
+ if(th==='fish'){
+ makeObj13(()=>{box(0xffffff,-2.4,1.13,-2.0,3.4,.06,.62);for(let j=0;j<6;j++){let x=-3.8+j*.56;egg([0xc9d6dc,0xe6a067,0xb7c4cf][j%3],x,1.22,-2.0,.42,.12,.16);mesh(cap16,0xa7b6bf,x+.27,1.22,-2.0,.12,.16,.12,1.57)}
+ box(0x4c625d,-.6,1.2,-2.35,.5,.12,.4);box(0xb5edab,-.6,1.25,-2.15,.3,.08,.03)})
+ let tanks=makeObj13(()=>{for(let x of [.9,2.7,4.5]){box(0x2c4a52,x,.45,-4.05,1.6,.9,.8);let w=box(0xffffff,x,1.55,-4.05,1.55,1.3,.72);w.material=water7;w.castShadow=false;box(0x2c4a52,x,2.24,-4.05,1.6,.1,.8);box(0x9fd06b,x-.5,1.05,-4.1,.1,.4,.1);egg(0xd9c39a,x+.3,.98,-4.1,.4,.12,.3)}})
+ let fish=[];for(let j=0;j<9;j++){let f=makeObj13(()=>{egg([0xff9e57,0xc9d6dc,0xf5d15c][j%3],0,0,0,.34,.14,.12);mesh(cap16,0xff9e57,-.2,0,0,.1,.14,.1,1.57)});fish.push(f)}
+ motions.push(()=>fish.forEach((f,j)=>{let x=[.9,2.7,4.5][j%3],t=clock*(.5+.13*j)+j,d=Math.cos(t);f.position.set(x+.55*Math.sin(t),1.25+.35*((j*.37)%1)+.05*Math.sin(t*3),-4.05+.2*Math.sin(j));f.rotation.y=d>0?0:Math.PI}))
+ spot('活鱼水箱',2.7,2.6,-4,2.7,-2.9,()=>speak('白鲢、鲫鱼、餐条、翘嘴，都在水箱里游呢。'),tanks);block(2.7,-4.05,5.4,.8)
+ makeObj13(()=>{for(let [x,z,n] of [[5.3,-1,3],[5.3,.4,2],[4.4,-1,1]])for(let k=0;k<n;k++){box(0xb98a5a,x,.25+k*.5,z,.8,.48,1.1,.03);if(k===n-1)for(let q=0;q<3;q++)egg(0xc9d6dc,x-.2+q*.2,.5+k*.5,z,.16,.1,.5)}});block(5.0,-.3,1.6,2.6)
+ makeObj13(()=>{for(let i=0;i<9;i++){box(0x6c5a48,5.98,1.2+i*.2,2.2,.02,.02,2.2);box(0x6c5a48,5.98,2,1.1+i*.27,.02,1.6,.02)}for(let z of [1.4,2.2,3])egg(0xf08a3a,5.9,2.3,z,.3,.3,.3)})
+ makeObj13(()=>{cyl(0x4f8fa8,-4.6,.35,2.6,.9,.7);cyl(0x9ad6e6,-4.6,.71,2.6,.8,.02);for(let k of [-1,1])box(0x2e5160,-5.4+k*.14,.25,3.6,.18,.5,.3,.05)});block(-4.6,2.6,.9,.9)
+ }
+ if(th==='aid'){
+ let cab=shelf(0,-4.1,7,'x',2.4,0xffffff,(j,y)=>{for(let q=0;q<14;q++)box([0x8fd3c1,0xf7b3a8,0xfff0c4,0x9bc3e8,0xffffff][(q*3+j)%5],-3.2+q*.48,y+.16,-4.05,.36,.3+.06*(q%3),.32,.03)})
+ let side=shelf(5.45,.2,4.6,'z',2.2,0xffffff,(j,y)=>{for(let q=0;q<9;q++)box([0x8fd3c1,0xf7b3a8,0x9bc3e8][(q+j)%3],5.42,y+.15,-1.9+q*.5,.32,.28,.36,.03)})
+ spot('药品货架',0,2.9,-4,0,-3,()=>speak('创可贴、体温计、维生素……分门别类摆得整整齐齐。'),cab);spot('日用护理',5.2,2.5,.2,4.6,.2,()=>speak('这里有猫咪专用的湿巾和指甲剪。'),side)
+ block(0,-4.1,7,.62);block(5.45,.2,.62,4.6)
+ let cross=makeObj13(()=>{for(let [w,h] of [[.9,.28],[.28,.9]]){let m=box(0xffffff,-2.4,2.7,-4.45,w,h,.06);m.material=glow7}})
+ makeObj13(()=>{for(let k=0;k<3;k++){box(0x8fb7ae,-4.8,.45,1.2+k*.75,.6,.1,.6,.04);box(0x8fb7ae,-5.12,.75,1.2+k*.75,.08,.6,.6,.03);for(let q of [-1,1])box(0x6a6560,-4.8+q*.22,.22,1.2+k*.75,.05,.44,.05)}});block(-4.9,1.95,.7,2.4)
+ let bp=makeObj13(()=>{box(0xe9f0ee,3.6,.6,2.8,.7,1.2,.6,.05);box(0x3b5a63,3.6,1.1,2.52,.46,.3,.03);box(0x298776,3.6,.85,2.48,.3,.12,.03)})
+ spot('血压计',3.6,1.8,2.8,3.6,1.9,()=>effect('量了量血压：一切正常，喵！','mood',2),bp);block(3.6,2.8,.7,.6)
+ }
+ if(th==='fruit'){
+ const fruitC=[0xff9c32,0xe0453a,0xbdd36c,0xffd84a,0x8b4f9e,0xf5b041]
+ const crate=(x,z,ry,col,n=6)=>{box(0xb98a5a,x,.35,z,1.1,.36,.8,.03,0,ry);box(0xb98a5a,x,.17,z+.2,1.1,.34,.4,0,0,ry);for(let q=0;q<n;q++)egg(col,x+(q%3-1)*.3,.62+Math.floor(q/3)*.12,z+(Math.floor(q/3)-.5)*.28,.28,.27,.28)}
+ let wall=makeObj13(()=>{for(let j=0;j<5;j++){crate(5.3,-3+j*1.1,0,fruitC[j%6]);box(0x8c603c,5.6,.9,-3+j*1.1,.5,.9,1,.02);for(let q=0;q<5;q++)egg(fruitC[(j+2)%6],5.6,1.4,-3.4+j*1.1+q*.2,.2,.2,.2)}})
+ spot('当季水果',5.2,2.4,-.8,4.4,-.8,()=>speak('橙子、苹果、葡萄、柠檬，闻起来甜甜的。'),wall);block(5.4,-.8,1.1,5.6)
+ let island=makeObj13(()=>{box(0x8c603c,1.3,.4,.6,2.4,.8,1.4,.05);for(let q=0;q<4;q++)egg(0x3f8f3a,.6+q*.46,1.05,.6,.5,.42,.46);for(let q=0;q<5;q++)egg(0x2f6e2d,.6+q*.36,1.0,.95,.04,.3,.36)})
+ spot('西瓜台',1.3,1.9,.6,1.3,1.75,()=>speak('拍一拍西瓜，咚咚咚，熟透啦！'),island);block(1.3,.6,2.4,1.4)
+ makeObj13(()=>{for(let x of [0,3]){box(0x8c603c,x,1.1,-4.2,2.4,.08,.6);for(let q=0;q<6;q++)egg(fruitC[(q+x)%6],x-1+q*.4,1.26,-4.2,.3,.28,.3)}cyl(0x6a4a33,-4.8,1.1,2.8,.06,2.2);for(let q=0;q<6;q++)egg(0xffd84a,-4.8+.15*Math.sin(q),1.7-q*.06,2.8+.15*Math.cos(q),.12,.4,.12,.4)});block(1.5,-4.2,5,.6);block(-4.8,2.8,.4,.4)
+ makeObj13(()=>{box(0x2e3b36,-4.6,1.6,-4.45,1.5,1,.05);for(let j=0;j<4;j++)box(0xf6f1df,-4.75+.1*j,1.85-j*.18,-4.42,.9-.12*j,.04,.01)})
+ makeObj13(()=>{box(0xe7e1d6,-1.2,1.18,-2.2,.5,.1,.4);box(0x4c625d,-1.2,1.26,-2.0,.3,.08,.03)})
+ }
+ if(th==='parcel'){
+ const boxC=[0xd7a464,0xc99556,0xe3b77c,0xbfa27c,0xf1dfbb]
+ let back=makeObj13(()=>{for(let x of [-.2,2.6]){for(let k of [-1,1])box(0x8a959c,x+k*1.3,1.3,-4.05,.06,2.6,.6);for(let j=0;j<4;j++){box(0x8a959c,x,.1+j*.78,-4.05,2.66,.04,.6);if(j<3)for(let q=0;q<4;q++){let h=.3+.15*((q+j+x|0)%3);box(boxC[(q+j)%5],x-.9+q*.6,.13+j*.78+h/2,-4.05,.5,h,.45,.02);box(0xffffff,x-.9+q*.6,.13+j*.78+h/2,-3.82,.16,.1,.01)}}}})
+ spot('包裹货架',1.2,2.9,-4,1.2,-3,()=>speak('货架上按编号排满了包裹，小哥一眼就能找到。'),back);block(1.2,-4.05,5.5,.6)
+ let lockers=makeObj13(()=>{box(0x2775bb,-5.75,1.3,.9,.4,2.6,3.6);for(let j=0;j<5;j++)for(let q=0;q<6;q++){box(j===2&&q===2?0x1f2e3a:0xe6eef5,-5.54,.3+j*.48,-.6+q*.52+(j===2&&q===2?.26:0),.02,.42,j===2&&q===2?.96:.46);if(!(j===2&&q===2))cyl(0x8a959c,-5.52,.3+j*.48,-.42+q*.52,.03,.02)}box(0x9ad6e6,-5.52,1.26,.65,.01,.32,.84)})
+ spot('自助快递柜',-5.4,2.9,.9,-4.6,.9,()=>speak('自助柜屏幕亮起：请输入取件码。'),lockers);block(-5.75,.9,.4,3.6)
+ makeObj13(()=>{box(0x3a4650,3.8,.25,2.2,1.2,.08,.8);for(let k of [-1,1])cyl(0x222,3.8+k*.5,.12,2.2+k*.3,.14,.1);cyl(0x3a4650,4.35,.75,2.2,.05,1);for(let j=0;j<3;j++)box(boxC[j],3.75,.5+j*.34,2.2,.8-.15*j,.32,.6,.02)});block(3.8,2.2,1.2,.8)
+ makeObj13(()=>{box(0x2f3a42,-1.2,1.16,-2.2,.3,.06,.22);box(0xe0453a,-1.2,1.2,-2.1,.06,.04,.04);box(0xd7a464,-3.2,1.3,-2.2,.6,.4,.45,.02)})
+ }
+ if(th==='bread'){
+ makeObj13(()=>{let g=box(0xffffff,-2.4,1.32,-2.0,3.4,.5,.6);g.material=pane7;g.castShadow=false;for(let j=0;j<7;j++)egg([0xd99a4e,0xc5823d,0xe6b26a][j%3],-3.85+j*.48,1.18,-2.0,.36,.2,.26)})
+ let oven=makeObj13(()=>{box(0xa5523a,3.6,1.1,-4.1,2.6,2.2,.8,.06);for(let j=0;j<6;j++)box(0x8e4430,3.6,.25+j*.36,-3.69,2.6,.03,.02);let m=box(0xffffff,3.6,1.0,-3.68,1.1,.6,.04,.1);m.material=ember7;cyl(0x5c5650,4.3,2.6,-4.1,.3,1)})
+ spot('烤炉',3.6,2.6,-4,3.6,-2.9,()=>speak('烤炉里飘出黄油的香味，面包快出炉了！'),oven);block(3.6,-4.1,2.6,.8)
+ let wallShelf=makeObj13(()=>{for(let j=0;j<3;j++){box(0x8c603c,5.7,.9+j*.6,-.3,.5,.05,3.6);for(let q=0;q<7;q++){if((q+j)%2)egg(0xc5823d,5.65,1.02+j*.6,-1.8+q*.5,.3,.22,.42);else cyl(0xe0a85a,5.65,1.02+j*.6,-1.8+q*.5,.12,.4).rotation.x=1.5708}}for(let z of [-2.1,1.5])box(0x8c603c,5.7,1.2,z,.5,2.4,.05)})
+ spot('面包墙',5.4,2.5,-.3,4.6,-.3,()=>speak('法棍、吐司、菠萝包……今天的第一炉刚出来。'),wallShelf);block(5.7,-.3,.5,3.6)
+ let cafe=makeObj13(()=>{cyl(0xf6ead6,-3.8,.75,2.4,.9,.06);cyl(0x6a4a33,-3.8,.37,2.4,.08,.74);for(let k of [-1,1]){cyl(0xc9915d,-3.8+k*.75,.45,2.4,.42,.06);cyl(0x6a4a33,-3.8+k*.75,.22,2.4,.06,.44)}cyl(0xffffff,-3.8,.82,2.4,.14,.08);egg(0xc5823d,-3.65,.84,2.3,.18,.12,.14)})
+ spot('小圆桌',-3.8,1.6,2.4,-3.8,3.3,()=>effect('在小圆桌边坐了一会儿，闻着面包香。','mood',3),cafe);block(-3.8,2.4,2.2,.9)
+ makeObj13(()=>{for(let q=0;q<3;q++){cyl(0xb98a5a,1.2+q*.9,.3,2.8,.6,.36);for(let k=0;k<4;k++)egg(0xd99a4e,1.2+q*.9+.12*Math.sin(k*1.6),.52,2.8+.12*Math.cos(k*1.6),.2,.15,.2)}});block(2.1,2.8,2.6,.6)
+ makeObj13(()=>{box(0x2e3b36,-4.4,2.1,-4.45,1.6,.9,.05);for(let j=0;j<3;j++)box(0xf6f1df,-4.5,2.3-j*.22,-4.42,1.0,.04,.01)})
+ }
+ // one neighbour browsing in the bigger shops
+ if(['store19','fruit','bread'].includes(shop7)){let n=resident15(shop7==='fruit'?2:3,.8,{'648ca7':0x7a9ccf,ef9266:0xf0b3a0,efb63f:0x9fc27f,e78795:0xc58fb5});let [x,z,ry]={store19:[4.3,-2.9,Math.PI],fruit:[4.2,-1.9,1.57],bread:[4.4,.9,1.57]}[shop7];n.position.set(x,.09,z);n.rotation.y=ry;block(x,z,.6,.6)
+ targets.push([n,x-.9,z,()=>effect('邻居笑着摸了摸 Lion 的头。','mood',3)]);motions.push(()=>{n.getObjectByName('Right'+(shop7==='fruit'?2:3))?.rotation.set(-.6-.25*Math.sin(clock*1.7),0,0);n.rotation.y=ry+.25*Math.sin(clock*.6)})}
+ mark('出门 · 回到街上',0,1.4,4.3,()=>move(0,5.2),9)
+ // cutaway: hide walls that stand between the camera and the room
+ motions.push(()=>{for(let [g,test] of walls)g.visible=!test()
+ if(level===7&&shop7&&!E13.running&&cat.position.z>4.75)leave7()})
+ for(let [g] of walls){batch(g);g.traverse(m=>{if(m.isMesh)m.castShadow=false})}
+}
+// ===== Street furniture & building details for the district =====
+function city7(){
+ let R=()=>rand(),segs=streets16
+ const onRoad=(x,z,m=2.25)=>segs.some(([a,b,A,B])=>x>Math.min(a,A)-m&&x<Math.max(a,A)+m&&z>Math.min(b,B)-m&&z<Math.max(b,B)+m)||Math.abs(z-24)<3.3&&x>-140&&x<8
+ const clear=(x,z,r=.6)=>!blocks.some(([a,b,w,d])=>Math.abs(x-a)<w+r&&Math.abs(z-b)<d+r)
+ const ok=(x,z,r)=>clear(x,z,r)&&!onRoad(x,z,1.95)&&x>-133&&x<-14&&z>-90&&z<22
+ function bench(x,z,ry){let g=makeObj13(()=>{for(let k=0;k<3;k++)box(0xb07a4f,0,.46,-.12+k*.13,1.6,.05,.11,.02);for(let k=0;k<2;k++)box(0xb07a4f,0,.66+k*.15,.13,1.6,.1,.04,.02);for(let s of [-1,1]){box(0x3d4744,s*.68,.23,0,.07,.46,.42);box(0x3d4744,s*.68,.6,.14,.06,.4,.05)}});g.position.set(x,0,z);g.rotation.y=ry;block(x,z,1.4,1.4)}
+ function bin(x,z){cyl(0x3f6b5a,x,.42,z,.46,.84);cyl(0x2f4f43,x,.86,z,.5,.06);box(0xe9e2cf,x,.55,z+.23,.18,.18,.01);block(x,z,.45,.45)}
+ function hydrant(x,z){cyl(0xd9453a,x,.33,z,.26,.62);egg(0xd9453a,x,.66,z,.27,.22,.27);for(let s of [-1,1])cyl(0xd9453a,x+s*.16,.42,z,.12,.12);cyl(0xc0392b,x,.05,z,.36,.08);block(x,z,.3,.3)}
+ function bollard(x,z){cyl(0x5b6463,x,.36,z,.16,.72);cyl(0xf2c94c,x,.62,z,.17,.06)}
+ function planter(x,z,w=1.6){box(0xcfc6b2,x,.28,z,w,.56,.7,.06);box(0x6b4a33,x,.55,z,w-.16,.05,.56);for(let j=0;j<Math.round(w*3);j++)egg([0xf28b82,0xffd36e,0xffffff,0xd98bc8,0x7fb36e,0x5f9a5a][j%6],x-w/2+.25+j*(w-.4)/Math.max(1,Math.round(w*3)-1),.68+.05*(j%2),z+(j%2?.12:-.12),.24,.22,.24);block(x,z,w,.7)}
+ // sidewalks: benches, bins and planters along every street, alternating sides
+ let n=0
+ for(let [x,z,X,Z] of segs){
+ let len=Math.hypot(X-x,Z-z),u=(X-x)/len,w=(Z-z)/len
+ for(let j=8;j<len-4;j+=10.6){
+ let side=(Math.floor(j/10.6)+n)%2?1:-1,d=2.95,a=x+u*j-w*side*d,b=z+w*j+u*side*d
+ if(!clear(a,b,.9)||a<-133||a>-14||b>22||b<-90)continue
+ let pick=(n+Math.floor(j))%4
+ if(pick===0)bench(a,b,u?(side>0?Math.PI:0):(side>0?-Math.PI/2:Math.PI/2))
+ else if(pick===1){bin(a,b);if(clear(a+u*1.2,b+w*1.2,.5))bollard(a+u*1.2,b+w*1.2)}
+ else if(pick===2)planter(a,b,1.6)
+ else{bench(a,b,u?(side>0?Math.PI:0):(side>0?-Math.PI/2:Math.PI/2));if(clear(a+u*1.5,b+w*1.5,.5))bin(a+u*1.5,b+w*1.5)}
+ n++
+ }
+ }
+ // intersections: corner hydrants, street-name signs, zebra crossings and manholes
+ let cross=[]
+ for(let [x,z,X,Z] of segs)if(x===X)for(let [a,b,A,B] of segs)if(b===B&&x>=Math.min(a,A)&&x<=Math.max(a,A)&&b>=Math.min(z,Z)&&b<=Math.max(z,Z))cross.push([x,b])
+ cross.forEach(([x,z],k)=>{
+ let cx=x+2.75,cz=z+2.75
+ if(clear(cx,cz,.5)&&!onRoad(cx,cz,1.95)){cyl(0x52605c,cx,1.3,cz,.08,2.6);box(0x2f6f8f,cx+.36,2.45,cz,.72,.22,.04);box(0x2f6f8f,cx,2.2,cz+.36,.04,.22,.72);box(0xffffff,cx+.36,2.45,cz+.025,.5,.05,.01);block(cx,cz,.2,.2)}
+ let hx=x-2.7,hz=z+2.7;if(k%2===0&&clear(hx,hz,.4)&&!onRoad(hx,hz,1.95))hydrant(hx,hz)
+ if(k%3===0)for(let j=0;j<6;j++)box(0xf8f3e3,x-1.4+j*.56,.082,z+2.6,.32,.012,1.1)
+ cyl(0x4b5150,x+.9,.075,z-.9,.7,.02);hoop(0x3c4241,x+.9,.085,z-.9,.33,.025)
+ })
+ // road arrows near the south gate and centre
+ for(let [x,z,r] of [[-76,10,0],[-76,-30,Math.PI],[-106,-10,0],[-49,-10,Math.PI]]){let g=makeObj13(()=>{box(0xf8f3e3,0,.082,.4,.16,.012,1.1);for(let s of [-1,1])box(0xf8f3e3,s*.16,.082,-.2,.16,.012,.5,0,0,s*.6)});g.position.set(x+.9,0,z);g.rotation.y=r}
+ // bus stop on the south road
+ let bx=-92,bz=21.2
+ box(0x3d4744,bx,1.25,bz-.55,3.6,2.5,.06);let gl=box(0xffffff,bx,1.25,bz-.5,3.4,2.2,.04);gl.material=pane7;gl.castShadow=false
+ box(0x2775bb,bx,2.55,bz,3.9,.12,1.3,.04);for(let s of [-1,1])cyl(0x3d4744,bx+s*1.8,1.25,bz+.5,.08,2.5)
+ box(0xb07a4f,bx,.48,bz-.25,2.8,.07,.4,.02);for(let s of [-1,1])box(0x3d4744,bx+s*1.2,.24,bz-.25,.06,.48,.36)
+ cyl(0x52605c,bx+2.4,1.3,bz+.4,.08,2.6);box(0x2775bb,bx+2.4,2.5,bz+.4,.6,.6,.06,.08);box(0xffffff,bx+2.4,2.5,bz+.44,.36,.18,.01)
+ box(0xf2e9d8,bx-1,1.3,bz-.47,1,1.4,.02);box(0xe49657,bx-1,1.55,bz-.45,.8,.5,.01);block(bx,bz,4,1.4)
+ // bike racks with parked bikes in front of the shop street
+ for(let x of [-95,-85.5,-67.5,-58.5]){for(let i=0;i<3;i++){let X=x+i*.75,z=27.6;hoop(0x8a959c,X,.42,z,.35,.03).rotation.set(0,Math.PI/2,0)
+ let c=[0x3f8fbf,0xe0703a,0x6aa04a][i];for(let s of [-1,1]){let wh=hoop(0x2f3433,X,.33,z+s*.42,.3,.035);wh.rotation.set(0,Math.PI/2,0)}
+ twig(v(X,.33,z-.42),v(X,.7,z),.05,c);twig(v(X,.7,z),v(X,.33,z+.42),.05,c);twig(v(X,.7,z),v(X,.8,z-.25),.04,c);box(0x2f3433,X,.86,z-.25,.12,.05,.25)}block(x+.75,27.6,2.4,1)}
+ // vending machines and a green post box
+ for(let [x,z,c] of [[-86.4,27.2,0xd94a3a],[-59.3,27.2,0x2f7fbf]]){box(c,x,1,z,.9,2,.7,.05);box(0xdff3f8,x,1.35,z+.36,.7,.9,.02);for(let j=0;j<3;j++)for(let q=0;q<4;q++)cyl([0xffd36e,0xf28b82,0x8fd3c1][j],x-.24+q*.16,1.08+j*.28,z+.3,.1,.2);box(0x2f3433,x,.4,z+.36,.5,.14,.03);block(x,z,.9,.7)}
+ box(0x2c7a4b,-18,.62,17.4,.6,1.24,.5,.06);box(0x2c7a4b,-18,1.3,17.4,.66,.14,.56,.06);box(0x1d5a35,-18,.95,17.66,.36,.06,.02);block(-18,17.4,.6,.5)
+ // a few cars parked along the west road
+ for(let [x,z,c] of [[-122.3,-50,0xe9e2d6],[-122.3,-28,0x8fb3c9],[-79.7,-48,0xd97b5f],[-45.3,-8,0xf0d58c]]){let g=makeObj13(()=>{box(c,0,.55,0,1.7,.7,3.6,.18);box(c,0,1.05,-.2,1.5,.5,2,.16);box(0x40565e,0,1.06,-.2,1.52,.38,1.8,.1);for(let s of [-1,1])for(let t of [-1,1]){let wh=cyl(0x2f3433,s*.78,.33,t*1.15,.62,.22);wh.rotation.z=1.5708}box(0xfff3c4,0,.6,1.8,1.2,.14,.02);box(0xd9453a,0,.65,-1.8,1.2,.12,.02)});g.position.set(x,0,z);if(clear(x,z,.2))block(x,z,1.8,3.7);else g.removeFromParent()}
+ // rooftops, AC units and balcony plants on every residential tower (hidden with the tower by cull16)
+ for(let t of towers16){
+ let h=t.h,k=Math.round(Math.abs(t.x*7+t.z*3))
+ let g=makeObj13(()=>{
+ box(0xe8e1cf,0,h+.5,2.75,7.6,.5,.18);box(0xe8e1cf,0,h+.5,-2.75,7.6,.5,.18);for(let s of [-1,1])box(0xe8e1cf,s*3.75,h+.5,0,.18,.5,5.6)
+ if(k%2)for(let j=0;j<3;j++){box(0x2e4a6b,-1.9+j*1.25,h+.55,-1,1.1,.06,1.6,0,.25);box(0xbfc8cc,-1.9+j*1.25,h+.35,-1,.08,.4,.08)}
+ else{cyl(0xd8d4c8,2,h+1.1,-1.2,1.3,1.6);cyl(0x9aa3a3,2,h+1.95,-1.2,1.36,.1);for(let s of [-1,1])cyl(0x7d8585,2+s*.45,h+.4,-1.2,.08,.6)}
+ for(let j=0;j<2;j++){box(0xcfd4d2,-2.4+j*1.1,h+.55,1.4,.9,.6,.7,.04);cyl(0x8a959c,-2.4+j*1.1,h+.86,1.4,.5,.02)}
+ cyl(0x7d8585,2.9,h+1.4,1.8,.04,2.2);for(let j=0;j<3;j++)box(0x7d8585,2.9,h+1.7+j*.3,1.8,.5-j*.12,.03,.03)
+ let floors=Math.round((h-.6)/1.6)
+ for(let j=0;j<floors;j++){let y=1.14+j*1.6
+ if((j+k)%2===0){box(0xe6e8e4,3.98,y-.25,1.2,.4,.48,.7,.04);box(0x9aa3a3,4.19,y-.25,1.2,.01,.36,.5)}
+ if((j+k)%3===1){box(0xe6e8e4,-3.98,y-.25,-1.4,.4,.48,.7,.04);box(0x9aa3a3,-4.19,y-.25,-1.4,.01,.36,.5)}
+ for(let s of [-1,1])if((j+k+s)%3!==0){cyl(0xb4643f,s*2.25+.8,y-.33,3.25,.26,.24);egg((j+s)%2?0x6aa04a:0xf28b82,s*2.25+.8,y-.12,3.25,.32,.28,.32)}
+ }
+ },t.g)
+ batch(g)
+ }
+ // neighbourhood flowerbeds and lawn trim around the shop street and the gate
+ for(let x of [-104,-94.5,-85.5,-76.5,-67.5,-58.5,-49.5])planter(x+2.9,26.2,1.4)
+ for(let [x,z] of [[-36,13],[-30,13],[-46,-12],[-58,4],[-88,-4],[-118,-12],[-96,-46],[-60,-58]])if(ok(x,z,1))planter(x,z,2)
 }
 
 boot11().catch(lionFail)
