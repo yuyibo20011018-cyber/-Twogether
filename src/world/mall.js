@@ -18,6 +18,7 @@ export function registerMall(game){
       if(card.length===stores.length)game.effect('逛完整层，收集到晴湾纪念章！','mood',12)
       game.save()
     }
+    if(game.storyStore(i))return game.storyOpen()
     game.browseMall(i,['阿禾','阿远','星星','佳佳','果姨','米米','麦叔','阿澄'][i]+'：'+['想给爸爸挑一枚书签吗？','看准绿色区间再起跳，连中三次有奖。','记住图案的位置，把四组都找出来吧！','带点材料回家，陪 Lion 做手工吧。','今天的苹果很脆，妈妈最喜欢。','看看新衣服吧，买下就能穿上。','面包刚出炉，给小波带一份？','花茶可以打包带给爸爸。'][i])
   }
   game.mallPlan=()=>{
@@ -51,6 +52,9 @@ export function registerMall(game){
     game.label17('晴湾商场  1F',-35,4.4,30.44,6)
   }
   game.buildMall=()=>{
+    const sky=game.scene.children.find(o=>o.isHemisphereLight)
+    sky.intensity=2.05;sky.color.setHex(0xfff7e9);sky.groundColor.setHex(0xffdcb8)
+    game.sun.color.setHex(0xffe3b4);game.sun.intensity=1.63
     const {box,egg,cyl,block}=game
     box(0xf4e9ce,0,-.1,-8,36,.2,26)
     box(0xfff2db,0,1.65,-21,36,3.3,.3)
@@ -70,63 +74,8 @@ export function registerMall(game){
       drop.userData.dynamic=true
       game.motions.push(()=>{let t=(game.clock+i/7)%1,r=1+t;drop.position.set(Math.cos(a)*r,1.7+1.7*t-2.9*t*t,-8+Math.sin(a)*r)})
     }
-    stores.forEach(([name,x,z,c],i)=>{
-      box(c,x,.024,z,8,.036,7.2)
-      box(0xffefd6,x,.046,z,7.65,.02,6.88)
-      const shelves=game.makeObj13(()=>{
-      box(c,x,1.54,z-3.3,8,3,.25)
-      block(x,z-3.3,8,.25)
-      box(0xffebba,x,2.72,z-3.1,7.4,.11,.16)
-      for(let j=-1;j<=1;j++){
-        const X=x+j*2.35
-        box(0xa56744,X,1.1,z-2.8,2.18,2,.6)
-        for(let h=0;h<3;h++){
-          box(0xffeac4,X,.4+h*.62,z-2.5,2.12,.09,.5)
-          for(let k=-2;k<=2;k++){
-            const col=[c,0xefa04f,0x96b878,0xe97f63,0x79b4c7][(k+2+h+i)%5]
-            if(i%2)box(col,X+.38*k,.68+h*.62,z-2.4,.3,.4,.26,.04)
-            else egg(col,X+.38*k,.64+h*.62,z-2.4,.32,.33,.34)
-          }
-        }
-      }
-      block(x,z-2.65,7.1,1)
-      for(const side of [-1,1]){
-        const X=x+side*3.68
-        box(c,X,1.35,z+.28,.25,2.7,5.9)
-        block(X,z+.28,.25,5.9)
-      }
-      })
-      game.batch(shelves)
-      game.motions.push(()=>{
-        const p=game.cat.position
-        shelves.visible=!(Math.abs(p.x-x)<5.1&&p.z<z-2.02&&p.z>z-7.6)
-      })
-      game.item(name,x,1.65,z+.1,()=>visit(i),()=>{
-        box(c,x,.48,z,4,.9,1.2,.09)
-        box(0xffe6bf,x,.98,z,4.15,.13,1.36,.06)
-        for(let k=-2;k<=2;k++){
-          const X=x+.66*k
-          if(i===7){cyl(0xfaf3da,X,1.23,z,.32,.35);cyl(0x7f4932,X,1.41,z,.27,.02)}
-          else if([1,4,6].includes(i))egg([0xe29044,0x88a75a,0xd85b50][(k+2)%3],X,1.29,z,.59,i===6?.33:.52,.5)
-          else box([0xdd784e,0x95b78c,0x6398ac][(k+2)%3],X,1.28,z,.5,.44,.5,.05)
-        }
-      },x,z+2,9)
-      block(x,z,4.1,1.35)
-      const n=[1,0,2,3,1,3,0,2][i],clerk=game.resident15(n,.86,{})
-      game.vary7(clerk,n,681+i*17)
-      clerk.position.set(x,.07,z-1.38)
-      block(x,z-1.38,.85,.9)
-      game.targets.push([clerk,x,z+2,()=>visit(i)])
-      const arm=clerk.getObjectByName('Right'+n)
-      game.motions.push(()=>{
-        const pos=game.cat.position,near=Math.hypot(pos.x-x,pos.z-z)<5
-        clerk.visible=shelves.visible&&Math.abs(pos.x-x)<game.cam.right+6&&Math.abs(pos.z-z)<game.cam.top*1.6+5
-        if(!clerk.visible)return
-        clerk.rotation.y=near?Math.max(-.6,Math.min(.6,(pos.x-x)*.23)):0
-        if(arm)arm.rotation.x=near?-1.1+.34*Math.sin(game.clock*4):-.16
-      })
-    })
-    for(const x of [-5,5])for(const z of [-11,-4]){
+    stores.forEach((shop,i)=>game.fitShop(shop,i,visit))
+    for(const x of [-7,7])for(const z of [-9,-4]){
       cyl(0xc98558,x,.45,z,1.15,.85)
       cyl(0x89522e,x,1.35,z,.21,1.4)
       for(let i=0;i<5;i++)egg(i%2?0x699b63:0x93b96a,x+.45*Math.cos(i*1.26),2+.22*(i%3),z+.44*Math.sin(i*1.26),1.1,1.2,1.1)

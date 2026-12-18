@@ -116,6 +116,13 @@ export function registerCoreBoot(game) {
     game.speak(game.purse.check.Lion && Date.now() - game.purse.check.Lion >= 604800000 ? 'Lion 该去北区复查啦' : game.purse.check['来喜'] && Date.now() - game.purse.check['来喜'] >= 604800000 ? '来喜该去北区复查啦' : '点「小镇」试试摩天轮、手动钓鱼和街坊小铺', 5);
     if (['#summer','#soft-summer'].includes(location.hash))game.summerWalk()
     game.initForecast()
+    const demo=location.hash.replace('#soft-','#')
+    if(demo==='#rain'||demo==='#snow'){
+      game.previewWeather(demo==='#rain'?'雨':'雪')
+      game.summerWalk()
+      if(demo==='#snow'){game.summerDay=false;game.go(0,9.9,-6.6)}
+    }
+    if(demo==='#shops'){game.jumpTo('mall');game.cat.position.set(-4.4,.08,-11.4);game.focus.set(-4.4,1,-14);game.tilt=.66}
     if (["#mall","#soft-mall"].includes(location.hash))game.jumpTo("mall")
     if (["#fish","#soft-fish"].includes(location.hash)) {game.jumpTo("lake");game.quick13("fish",true)}
     requestAnimationFrame(game.tick);

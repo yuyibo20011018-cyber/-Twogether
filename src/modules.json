@@ -2,6 +2,8 @@
   "core/renderer",
   "world/shared-assets",
   "world/mall",
+  "world/boutiques",
+  "world/season-stories",
   "world/illustration",
   "world/forecast",
   "activities/arcade-mall",

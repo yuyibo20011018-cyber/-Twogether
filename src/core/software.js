@@ -219,7 +219,7 @@ export function registerCoreSoftware(game) {
       }
       if(s===game.scene&&game.level===4)game.inkPixels(buf,depth,w,h)
       ctx.putImageData(pixels, 0, 0);
-      if (s === game.scene && w > 120 && game.phase !== 1) {
+      if (s === game.scene && w > 120 && game.level !== 7 && game.phase !== 1) {
         ctx.save();
         ctx.fillStyle = ['#ffb59324', '', '#e6a76b26', '#101b5487'][game.phase];
         ctx.fillRect(0, 0, w, h);

@@ -112,7 +112,7 @@ export function registerCoreFrame(game) {
     } else {
       game.cull16();
       if (game.level === 4) {game.updateRegions();game.inkFrame()}
-      game.renderHomeHD(time);
+      game.groundWeather();game.renderHomeHD(time);
     }
     if (game.firstFrame) {
       game.firstFrame = false;

@@ -4,6 +4,8 @@ export function registerForecast(game){
   const clean=x=>String(x||'').replace(/[<>&]/g,'').slice(0,40)
   const pick=k=>k===0?'晴':k<4?'多云':k<50?'雾':(k>=71&&k<=77||k===85||k===86)?'雪':k>=95?'雷雨':'雨'
   game.skyCode=pick
+  game.weatherKind=()=>kind
+  game.previewWeather=k=>{ticket++;updated=Date.now();status='模拟 · '+k;kind=k}
   async function get(url){
     const task=new AbortController(),timer=setTimeout(()=>task.abort(),6500)
     try{
@@ -72,6 +74,7 @@ export function registerForecast(game){
     else if(c?.mode){kind=c.mode;status='模拟 · '+kind}
   }
   game.weatherFrame=()=>{
+    game.storyButton()
     if(!button)return
     const outside=(game.level===4||game.level===0)&&!game.wide11&&!game.mini10&&!game.E13.props?.room
     button.hidden=!outside||game.E13.running||!!game.playing9

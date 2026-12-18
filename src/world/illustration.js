@@ -84,7 +84,7 @@ export function registerIllustration(game){
       plane??=new game.T.PlaneGeometry()
       field??=meadow()
       const lawn=new game.T.Mesh(plane,field)
-      lawn.rotation.x=-Math.PI/2;lawn.position.set(-77,-.024,-27);lawn.scale.set(164,154,1)
+      game.grassSheet=lawn; lawn.rotation.x=-Math.PI/2;lawn.position.set(-77,-.024,-27);lawn.scale.set(164,154,1)
       lawn.userData.dynamic=true;game.world.add(lawn)
     }
   }
@@ -126,6 +126,8 @@ export function registerIllustration(game){
     }
   }
   game.inkFrame=()=>{
+    if(field)field.color.setHex(game.weatherKind()==='雪'?0xffffff:['雨','雷雨'].includes(game.weatherKind())?0x9cb4cb:0xffffff)
+    if(field)game.grassSheet.visible=game.weatherKind()!=='雪'
     const cam=game.cam
     cam.updateMatrixWorld();visible=[]
     const cat=game.cat.position.clone();cat.y+=.55;cat.project(cam)
