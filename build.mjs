@@ -23,9 +23,12 @@ const game = [
   'game.boot11().catch(lionFail)',
   '})();'
 ].join('\n')
+// Expose the texture classes already bundled with our pinned Three build.
+const three=read('vendor/lion-three.js')
+if(!['gn=class','Sl=class','wi=class','window.LionVendor={T:{'].every(k=>three.includes(k)))throw Error('Update Three texture exports')
 const parts = {
   version, game, css: read('src/ui/style.css'),
-  startup: read('src/startup.js'), vendor: read('vendor/lion-three.js'),
+  startup: read('src/startup.js'), vendor: three.replace('window.LionVendor={T:{','window.LionVendor={T:{Texture:gn,PlaneGeometry:Sl,MeshBasicMaterial:wi,'),
   model: 'window.LionModel=' + JSON.stringify(read('assets/family.lz4.b64').trim()) + ';',
   speech: 'window.LionSpeech=' + JSON.stringify(JSON.parse(read('assets/speech.json'))).replaceAll('<','\\u003c') + ';'
 }

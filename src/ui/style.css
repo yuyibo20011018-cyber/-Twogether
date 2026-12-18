@@ -300,3 +300,19 @@ dialog:has(#mallMap) section{width:100%;max-width:none;padding:8px}
 #mallMap button:hover{filter:brightness(1.13)}
 #mallMap span:last-child{color:#fa633f;text-shadow:0 0 2px white;pointer-events:none}
 @media(max-width:940px){#straight{top:104px;right:9px}.mapPin{font-size:11px;padding:4px 6px}}
+#forecast{position:fixed;right:22px;top:139px;border-radius:22px;box-shadow:0 3px 13px #182e2428;padding:10px 15px;background:#fffcf0;color:#205545;font-size:14px;z-index:18;max-width:44vw}
+#skyFX{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1;background:linear-gradient(#3657843b,#25485912)}
+#skyFX[data-sky="雾"]{background:linear-gradient(#e8f6f9b8,#dce8ea46)}
+#skyFX[data-sky="雷雨"]{background:#19264959}
+#skyFX i{position:absolute;top:-5%;width:2px;height:22px;background:linear-gradient(transparent,#dff5ffad);animation:drizzle linear infinite}
+#skyFX[data-sky="雪"] i{background:#fffc;border-radius:50%;width:6px;height:6px}
+@keyframes drizzle{to{transform:translate(-10vw,112vh) rotate(9deg)}}
+#cityName{padding:13px;border-radius:12px;width:95%;user-select:text}
+section a[href*="open-meteo"]{display:block;font-size:12px;color:#266758;margin:15px 0}
+@media(max-width:940px){#forecast{right:8px;top:151px;font-size:12px;padding:8px}}
+#forecast[hidden],#skyFX[hidden]{display:none!important}
+#pairGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#pairGrid button{margin:0;width:100%;background:#276854;color:white;font-size:24px;min-width:0;padding:12px 0;border-radius:14px}
+#pairGrid button:disabled{background:#f2d8a2;color:#234e35}
+#jumpBar{position:relative;height:20px;margin:18px 7px;border-radius:18px;background:linear-gradient(to right,#dfcba7 36%,#4fae79 36% 64%,#dfcba7 64%)}
+#jumpBar i{position:absolute;top:-2px;width:10px;height:24px;border-radius:8px;background:#153e38;transform:translateX(-50%)}

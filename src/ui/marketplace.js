@@ -39,5 +39,6 @@ export function registerMarketMenu(game) {
       [...rows,['去街坊小铺',()=>open()],['查看亲密度',game.friends19]])
   }
   game.openMarket = open
+  game.mallCart = cart
   game.openGifts = bag
 }

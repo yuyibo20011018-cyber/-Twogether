@@ -22,6 +22,8 @@ module.exports=(g,run)=>{
    assert.equal(g.shop7,id)
    if(id==='mall'){
      for(const [name,x,z] of g.mallStops){
+       assert(!g.free(x,z-1.38),name+" clerk collision")
+       assert(!g.free(x,z),name+" counter collision")
        walk(x,z+2,7)
        assert(Math.hypot(g.cat.position.x-x,g.cat.position.z-z-2)<.32,name)
      }

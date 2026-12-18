@@ -217,6 +217,7 @@ export function registerCoreSoftware(game) {
         staticHD = null;
         s.traverseVisible(pass);
       }
+      if(s===game.scene&&game.level===4)game.inkPixels(buf,depth,w,h)
       ctx.putImageData(pixels, 0, 0);
       if (s === game.scene && w > 120 && game.phase !== 1) {
         ctx.save();

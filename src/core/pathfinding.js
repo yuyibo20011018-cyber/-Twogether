@@ -11,7 +11,7 @@ export function registerCorePathfinding(game) {
       let a = x - game.cat.position.x,
         b = z - game.cat.position.z,
         along = a * d.x + b * d.z;
-      g.visible = game.wide11 || !(along > 0 && Math.abs(a * d.z - b * d.x) < 5.25 && along * Math.tan(game.tilt) < h + 5);
+      g.visible = game.wide11 || !(along > 0 && Math.abs(a * d.z - b * d.x) < (game.summerDay?9.8:6.35) && along * Math.tan(game.tilt) < h + 6);
     }
   }
   function route16(X, Z, a, b) {

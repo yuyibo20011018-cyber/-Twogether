@@ -111,14 +111,14 @@ export function registerCoreFrame(game) {
       game.r.render(stage.room, game.cam);
     } else {
       game.cull16();
-      if (game.level === 4) game.updateRegions();
+      if (game.level === 4) {game.updateRegions();game.inkFrame()}
       game.renderHomeHD(time);
     }
     if (game.firstFrame) {
       game.firstFrame = false;
       lionDone();
     }
-    game.drawMap16();
+    game.drawMap16();game.weatherFrame();
     game.sample(time);
     game.map15();
     game.drawDoors();

@@ -1,8 +1,9 @@
 export function registerWorldCommunity(game) {
   function community13() {
-    let grass = [0x9abd80, 0x79a76a, 0xc3b67a, 0xacc4a0][game.season],
-      blue = [0x86c2cd, 0x74b6c8, 0x83aabe, 0x3f648c][game.phase],
-      asphalt = 0x90999a,
+    game.startInk()
+    let grass = [0x96c965, 0x83bc43, 0xc3b67a, 0xacc4a0][game.season],
+      blue = [0x86c2cd, 0x39a8bb, 0x83aabe, 0x3f648c][game.phase],
+      asphalt = 0x788996,
       curb = 0xe4ddca,
       wood13 = 0xb38f6c;
     game.box(grass, -144.99, -.29, -32, 300, .52, 346);
@@ -211,11 +212,8 @@ export function registerWorldCommunity(game) {
     // Groves, separate species and shrubs.
     for (let [x, z] of [[-39, 16.8], [-33, 18], [-18, -4], [-15.95, -7.9], [-16.5, -19.6], [-32, -29], [-26, -5], [-7, -5], [-2, 5], [-2, -20], [-2, -32], [-4, -7], [-18, -31], [-30, -16.5]]) {
       let h = 3 + game.rand() * 1.5;
-      game.cyl(0x765b43, x, h * .33, z, .34, h * .66);
-      for (let i = 0; i < 5; i++) {
-        let a = i * 2.4;
-        game.egg([0x649858, 0x5d8c62, 0xc8a25c, 0xa1b4a1][game.season], x + .72 * Math.sin(a), h - .44 + game.rand() * .30, z + .73 * Math.cos(a), 2.1, 1.75, 2.1);
-      }
+      game.inkTree(x,z,h)
+      for(let i=0;i<5;i++)game.rand()
       game.block(x, z, .35, .35);
     }
     for (let z = -32; z < 15; z += 4) {
@@ -234,7 +232,7 @@ export function registerWorldCommunity(game) {
     game.mallFront();game.doors7();
     game.avenues20();
     game.visitorBuild20();
-    game.city7();
+    game.city7();game.finishInk();
     game.outdoorPerson12('散步的林奶奶', 'aunt', -68, -25, 1);
     game.outdoorPerson12('晨跑的小晴', 'runner', -57, -6, 3);
     game.stray12('小麦', 0xedb77c, -61.6, -24.8, 5);

@@ -18,7 +18,7 @@ export function registerMall(game){
       if(card.length===stores.length)game.effect('逛完整层，收集到晴湾纪念章！','mood',12)
       game.save()
     }
-    game.show(name,description+'　集章 '+card.length+' / 8',[['继续逛',()=>{}],['一层导览',game.mallPlan]])
+    game.browseMall(i,['阿禾','阿远','星星','佳佳','果姨','米米','麦叔','阿澄'][i]+'：'+['想给爸爸挑一枚书签吗？','看准绿色区间再起跳，连中三次有奖。','记住图案的位置，把四组都找出来吧！','带点材料回家，陪 Lion 做手工吧。','今天的苹果很脆，妈妈最喜欢。','看看新衣服吧，买下就能穿上。','面包刚出炉，给小波带一份？','花茶可以打包带给爸爸。'][i])
   }
   game.mallPlan=()=>{
     if(game.E13.running)return
@@ -99,7 +99,7 @@ export function registerMall(game){
       game.batch(shelves)
       game.motions.push(()=>{
         const p=game.cat.position
-        shelves.visible=!(Math.abs(p.x-x)<5.1&&p.z<z-2.6&&p.z>z-7.6)
+        shelves.visible=!(Math.abs(p.x-x)<5.1&&p.z<z-2.02&&p.z>z-7.6)
       })
       game.item(name,x,1.65,z+.1,()=>visit(i),()=>{
         box(c,x,.48,z,4,.9,1.2,.09)
@@ -112,6 +112,19 @@ export function registerMall(game){
         }
       },x,z+2,9)
       block(x,z,4.1,1.35)
+      const n=[1,0,2,3,1,3,0,2][i],clerk=game.resident15(n,.86,{})
+      game.vary7(clerk,n,681+i*17)
+      clerk.position.set(x,.07,z-1.38)
+      block(x,z-1.38,.85,.9)
+      game.targets.push([clerk,x,z+2,()=>visit(i)])
+      const arm=clerk.getObjectByName('Right'+n)
+      game.motions.push(()=>{
+        const pos=game.cat.position,near=Math.hypot(pos.x-x,pos.z-z)<5
+        clerk.visible=shelves.visible&&Math.abs(pos.x-x)<game.cam.right+6&&Math.abs(pos.z-z)<game.cam.top*1.6+5
+        if(!clerk.visible)return
+        clerk.rotation.y=near?Math.max(-.6,Math.min(.6,(pos.x-x)*.23)):0
+        if(arm)arm.rotation.x=near?-1.1+.34*Math.sin(game.clock*4):-.16
+      })
     })
     for(const x of [-5,5])for(const z of [-11,-4]){
       cyl(0xc98558,x,.45,z,1.15,.85)

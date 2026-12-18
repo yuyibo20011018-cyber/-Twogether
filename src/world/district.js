@@ -2,12 +2,7 @@ export function registerWorldDistrict(game) {
   function district16(road) {
     game.towers16 = [];
     game.grid16 = null;
-    let leaf = [0x679560, 0x497966, 0xb49152, 0x648579][game.season];
-    function tree(x, z, h = 3.6) {
-      game.cyl(0x795947, x, h * .34, z, .26, h * .68);
-      game.egg(leaf, x, h * .85, z, 2.9, 2.65, 2.7);
-      game.egg(game.season === 3 ? 0xc1d6bf : 0x8aaf69, x - .58, h, z + .45, 1.92, 1.7, 1.9);
-    }
+    const tree=game.inkTree
     for (let [x, z, X, Z] of game.streets16) {
       let dx = X - x,
         dz = Z - z,
@@ -35,7 +30,7 @@ export function registerWorldDistrict(game) {
       let x = -131 + j * 4;
       game.box(0xffefba, x, .082, 24, 2, .013, .12);
       if (x < -95 || x > -58) tree(x, -91, 3 + j % 3);
-      if (j % 3 !== 0 && (x < -104 || x > -49)) tree(x, 28, 4);
+      if (j % 3 !== 0 && (x < -104 || x > -20)) tree(x, 28, 4);
     }
     for (let i = 0; i < 14; i++) {
       let x = -131 + i * 10,
@@ -52,11 +47,11 @@ export function registerWorldDistrict(game) {
         w = 7.4,
         round = num % 2 === 0;
       g.position.set(x, 0, z);
-      let stone = [0xd5bdad, 0xe6d9bf, 0xcbbbaa][num % 3],
-        glass = [0x53757a, 0x749397, 0x86a5a1][num % 3];
+      let stone = [0xf3cd99, 0xffedc5, 0xe2dbc2][num % 3],
+        glass = [0x347783, 0x4b90a1, 0x609f9c][num % 3];
       game.box(stone, 0, h / 2, 0, w, h, 5.5);
       game.box(0xf4edda, 0, h + .13, 0, w + .22, .26, 5.7);
-      game.box(0xb69b87, 0, h / 2 + .48, .1, 1.66, h + .96, 5.86);
+      game.box(0xae7353, 0, h / 2 + .48, .1, 1.66, h + .96, 5.86);
       game.box(0xf4edda, 0, h + 1, 0, 1.86, .13, 6.1);
       for (let j = 0; j < n; j++) {
         let y = 1.14 + j * 1.6,
@@ -74,6 +69,15 @@ export function registerWorldDistrict(game) {
             game.pane20(game.mesh(game.drum16, col, k * 3.54, y, 3, .83, 1.15, .82), num, j, k + 2);
             game.mesh(game.drum16, 0xfaf4e3, k * 3.54, y - .57, 3, .9, .18, .91);
           }
+        }
+      }
+      const roof=[0x445c76,0xa55239,0x3f756e,0x754f50][num%4]
+      for(const k of [-1,1]){
+        game.box(roof,k*1.95,h+.63,0,4.28,.22,6.32,0,-k*.26)
+        game.box(0x684638,k*3.94,h+.04,0,.14,.22,6.38)
+        for(let u=0;u<n;u+=2){
+          game.box(0xab6345,k*2.27,1+u*1.6,3.51,1.6,.26,.25)
+          for(let t=-2;t<=2;t++)game.egg(t%2?0x448446:[0xe6504a,0xfab252,0xfff4c1][num%3],k*2.27+t*.28,1.18+u*1.6,3.53,.31,.29,.32)
         }
       }
       game.box(0x486368, 0, .81, 3.13, 1.22, 1.62, .17);
@@ -165,7 +169,7 @@ export function registerWorldDistrict(game) {
     for (let j = 0; j < 40; j++) {
       let x = -73 + j * .55,
         z = -8.6 + 2.66 * Math.sin(j * .16);
-      game.box(0xe2daca, x, .019, z, .85, .095, 2.44, 0, 0, -Math.atan(.77 * Math.cos(j * .16)));
+      game.box(0xffdda3, x, .019, z, .85, .095, 2.44, 0, 0, -Math.atan(.77 * Math.cos(j * .16)));
       if (j % 5 === 2) {
         tree(x, z - 3.8);
         game.block(x, z - 3.8, .37, .37);
