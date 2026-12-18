@@ -9,10 +9,9 @@ export function registerCoreBounds(game) {
   }
   function allowed13(x, z) {
     // Sidewalks, courts, house garden, public road junctions. Boundary prevents walking into lake and outside compound.
-    if(z<=-38||x>10&&z< -25){
+    if(z<=-38||x>=4.5){
       if(x>=0&&game.onCauseway11(x,z))return true
       if(x>=-14&&x<.4&&[-44,-64,-84].some(road=>Math.abs(z-road)<1.23))return true
-      if(x>=11.3&&x<12.8&&Math.abs(z+74)<1.5)return true
     }
     if (x >= 4.5 && x < 7.66 && z > -21.12 && z < -16.6) return true;
     if (x >= -95 && x <= -58 && z > -92.2 && z < -85) return true;

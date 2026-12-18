@@ -57,6 +57,10 @@ export function registerCoreNavigation(game) {
         for(let x=-12;x<=-1;x++)game.box(0xc7bba2,x,.058,z,.025,.006,2.74)
       }
       game.buildCauseway11()
+      game.buildPavilion14()
+      game.buildBanks15()
+      game.buildTerrace15()
+      game.buildStrollers15()
       game.buildMarina11()
     }
     if(l===0||l===4)game.parkedCar11()

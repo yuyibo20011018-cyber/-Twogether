@@ -5,15 +5,28 @@ module.exports=(g,run)=>{
  for(const [level,id] of [[3,'fruit'],[1,'pier19'],[2,'bread'],[1,'aid'],[1,'parcel']]){
   g.go(level)
   g.quick13(id)
-  let history=new Set(), frames=0
+  let history=new Set(), frames=0, crossed=false, rode=false
   for(;frames<1700 && g.E13.running && !g.E13.paused;frames++){
     history.add(g.level)
     run()
+    if(id==='pier19'&&g.level===4){
+      const {x,z}=g.cat.position
+      if(x>=103&&x<=109&&Math.abs(z+33)<2)crossed=true
+      if(g.E13.props?.riding){
+        assert(crossed,'wheel started before reaching the island')
+        rode=true
+      }
+    }
     assert(g.cat.visible)
     assert(Number.isFinite(g.cat.position.y))
   }
   console.log('Route',id,[...history],frames,g.level,g.E13.summary,g.cat.position.toArray())
   assert(!g.E13.running)
+  if(id==='pier19'){
+    assert(rode,'missed the wheel ride')
+    assert(Math.hypot(g.cat.position.x-91,g.cat.position.z+58)<.5,'wrong landing')
+    assert(g.free(g.cat.position.x,g.cat.position.z))
+  }
   assert(history.has(id==='pier19'?4:7))
   assert.equal(g.level,id==='pier19'?4:1)
  }

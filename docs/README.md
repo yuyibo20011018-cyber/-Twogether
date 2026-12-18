@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-[Beta 12 长堤与廊桥](TEAM12.md) 记录本版分工和试玩入口。运行版本以 [package.json](../package.json) 为准。
+[Beta 15 李公堤的夏天](TEAM15.md) 记录本版分工和试玩入口。运行版本以 [package.json](../package.json) 为准。
 
 ## 设计参考
 
@@ -12,7 +12,7 @@
 
 ## 版本记录
 
-[Beta 11 北岸与家庭出游](TEAM11.md) · [Beta 10 活动与晚餐](TEAM10.md) · [Beta 9 背包与乐园](TEAM9.md) · [Beta 1 场景合并](archive/INTEGRATION.md) · [街坊小铺旧交接](archive/HANDOFF.md) · [早期渲染优化](archive/RENDERING.md)
+[Beta 12 长堤与廊桥](TEAM12.md) · [Beta 11 北岸与家庭出游](TEAM11.md) · [Beta 10 活动与晚餐](TEAM10.md) · [Beta 9 背包与乐园](TEAM9.md) · [Beta 1 场景合并](archive/INTEGRATION.md) · [街坊小铺旧交接](archive/HANDOFF.md) · [早期渲染优化](archive/RENDERING.md)
 
 旧文档中的基线、入口和缺失功能只描述当时的版本。
 

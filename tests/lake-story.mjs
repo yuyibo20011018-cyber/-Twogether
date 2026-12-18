@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict'
+const {registerLakeStory}=await import('../src/world/lake-story.js')
+let today='day1',cash=0,visit=-1,count=0,options,saved
+const game={data:{},day:()=>today,dialog:{open:false},save(){saved=JSON.stringify(this.data)},cash19(x){cash+=x;this.save()},show(t,w,a){count++;options=a},visitQuay13:i=>visit=i,dinner10:()=>visit=6}
+const click=(i=0)=>options[i][1]()
+const restore=()=>{game.data=JSON.parse(saved);registerLakeStory(game);game.lakeStory13()}
+registerLakeStory(game)
+for(let i of [0,4,5])assert(game.lakeEvent13(i))
+for(let i of [0,4,5,7,-1,2.7,'3'])assert(!game.lakeEvent13(i))
+assert.equal(count,0)
+restore()
+click()
+assert.equal(visit,3)
+today='day2'
+game.lakeEvent13(3)
+restore();click();click();click();click();click();click()
+assert.equal(visit,6)
+game.lakeEvent13(6)
+restore()
+const stale=options[0][1]
+click()
+stale()
+assert.equal(cash,12)
+click();click();click()
+assert.equal(visit,1)
+game.lakeEvent13(1)
+restore();click();click()
+assert.equal(visit,2)
+game.lakeEvent13(2)
+restore();click();click();click()
+assert.equal(cash,24)
+restore();click();click();click(1)
+assert.equal(cash,24)
+assert.equal(game.data.lakeStory13.stamps[0],'day1')
+console.log('Lake story, cross-day restore and both endings passed')

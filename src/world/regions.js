@@ -26,7 +26,7 @@ export function registerWorldRegions(game) {
     if (geometry === game.tube) coarse = tube ??= new game.T.CylinderGeometry(.5,.5,1,10);
     const center = bounds.getCenter(game.v(0,0,0));
     const half = bounds.getSize(game.v(0,0,0)).multiplyScalar(.5);
-    records.push({geometry, coarse, material:glow ? material : game.neutral,
+    records.push({geometry, coarse, material:glow ? material : center.x>5 ? game.lakeMaterial15() : game.neutral,
       matrices, colors, count, center, half, mesh:null, low:false});
     game.regionStats.total += count;
   }

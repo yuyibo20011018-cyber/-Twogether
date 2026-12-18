@@ -2,6 +2,7 @@ export function registerCoreControls(game) {
   function resetView(){
     if(game.E13.running||game.playing9||game.mini10)return
     if(game.wide11)game.overview11()
+    if(game.level===4&&game.zoom>2.05)game.zoom=1.15
     if(game.opts.view)game.preferredView()
     else{
       game.manualView=false;game.shopStreet7=null
@@ -10,13 +11,19 @@ export function registerCoreControls(game) {
     }
   }
   game.resetView=resetView
-  const zoom=v=>game.wide11?game.zoom:game.T.MathUtils.clamp(v,game.level===7?.83:.66,game.level===7?1.55:game.level===4?2.05:1.62)
+  const zoom=v=>game.wide11?game.zoom:game.T.MathUtils.clamp(v,game.level===7?.83:.66,game.level===7?1.55:game.level===4?(game.cat.position.x>3?4.5:2.05):1.62)
   function tap(e) {
     if (game.playing9 || game.walk10 || game.E13.running) return;
     game.ray.setFromCamera({
       x: 2 * e.clientX / innerWidth - 1,
       y: 1 - 2 * e.clientY / innerHeight
     }, game.cam);
+    if(game.level===4&&game.zoom===7){
+      const hit=game.ray.ray.intersectPlane(game.plane,game.v())
+      resetView()
+      if(hit&&game.allowed13(hit.x,hit.z))game.move(hit.x,hit.z)
+      return
+    }
     if(game.wide11&&game.level===4){
       const hit=game.ray.ray.intersectPlane(game.plane,game.v())
       game.overview11()

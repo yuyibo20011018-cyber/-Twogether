@@ -159,6 +159,7 @@ export function registerDinner10(game){
       for(const [label,fn] of options)button(buttons,label,fn)
     }
     function finish(story){
+      game.lakeEvent13(6)
       p.wide=true
       const first=game.data.dinnerDay10!==game.day()
       if(first){
@@ -170,7 +171,7 @@ export function registerDinner10(game){
         game.stats()
         game.event9?.('dinner')
       }
-      say(4,'呼噜噜……'+(first?'四位家人好感各加 2，饱腹和心情得到照顾。':'今天已经领过奖励，再陪大家坐一会儿吧。'),[['收好小碗',game.closeDinner10]])
+      say(4,'呼噜噜……'+(first?'四位家人好感各加 2，饱腹和心情得到照顾。':'今天已经领过奖励，再陪大家坐一会儿吧。'),[['收好小碗',game.closeDinner10],...(game.quayCount13()?[['翻开湖畔相册',()=>{game.closeDinner10();game.lakeStory13()}]]:[])])
     }
     function toast(story){
       say(1,'小碗里那份是清蒸的，刺都挑好啦。慢慢吃，今天谁也不急着走。',[['蹭蹭妈妈的手',()=>finish(story)]])

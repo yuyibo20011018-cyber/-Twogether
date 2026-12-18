@@ -25,6 +25,7 @@ export function registerCoreFrame(game) {
     game.walk = false;
     if(!dx&&!dz)game.heldHeading=null;else if(game.heldHeading==null)game.heldHeading=game.rot
     if (dt && !game.E13.running && (dx || dz)) {
+    if(game.level===4&&game.zoom>2.05)game.resetView()
     step = Math.min(step*game.opts.speed, .32);
     if(game.opts.reverse)dz=-dz
     const tank=game.opts.direction===2

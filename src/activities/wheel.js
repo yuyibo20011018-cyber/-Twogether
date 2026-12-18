@@ -10,10 +10,10 @@ export function registerWheel(game) {
         lamp.material=lamps
       }
     },pivot)
-    // The north pier ends at x=11.5. Follow the outside of the A-frame to the open cabin door.
+    // The west entrance meets the boarding deck 8.5 m before the axle. Follow the outside of the A-frame to the open cabin door.
     const {x,z}=pivot.position
     for(let j=0;j<17;j++){
-      game.box(j%2?0xdcb686:0xd4a874,x-8.25+j*.5,-.016,z,.49,.142,7.8)
+      game.box(j%2?0xdcb686:0xd4a874,x-8.25+j*.5,.0015,z,.49,.142,7.8)
     }
     for(let side of [-1,1]){
       game.box(0x876248,x,.83,z+side*3.84,16.6,.09,.105)
@@ -53,9 +53,7 @@ export function registerWheel(game) {
     view.onclick=()=>{
       p.wide=!p.wide
       view.textContent=p.wide?'看 Lion':'望李公堤'
-      const pos=game.cat.position
-      if(p.wide)game.focus.set(20,10,-61)
-      else game.focus.set(pos.x,pos.y+.6,pos.z)
+      game.updateCamera(game.cat.position,3)
     }
     game.$('#wheelPhoto').onclick=()=>{
       if(!p.riding)return game.speak('上舱后就能拍照啦')
@@ -106,7 +104,7 @@ export function registerWheel(game) {
         game.cat.rotation.y=Math.atan2(leg.dx,leg.dz)+(u>.5?Math.PI:0)
         game.feet.forEach((f,i)=>f.position.y=.22+.094*Math.max(0,Math.sin(t*16+(i%2)*Math.PI)))
       }
-      game.E13.summary=u<.18?'沿栈桥登舱':u>.82?'走下吊舱，回到湖畔':u<.46?'缓缓升空':u<.54?'到最高点啦，拍张照片吧':'从高处望向李公堤'
+      game.E13.summary=u<.18?'穿过望湖角检票口':u>.82?'走下吊舱，回到望湖角':u<.46?'缓缓升空':u<.54?'到最高点啦，拍张照片吧':'从高处望向李公堤'
     }
     p.play(0)
   }

@@ -143,7 +143,8 @@ export function registerBuilderTour(game) {
       let b = game.btn('#nav10', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>', game.panel13, 'd11 task13');
       b.title = '安排活动';
       b.setAttribute('aria-label', '安排活动');
-      if(game.shop7==='park')game.dock11('乐园导览','wide',game.parkGuide9)
+      if(game.inQuay13())game.dock11('逛小店','wide',game.quayIndex13)
+      else if(game.shop7==='park')game.dock11('乐园导览','wide',game.parkGuide9)
       else if(game.shop7==='bath')game.dock11('调汤温','wide',game.tub9)
       else game.dock11(game.shop7==='mall'?'导览图':game.buddy8?'同行中':'找伙伴', 'wide', game.shop7==='mall'?game.overview11:game.invite8);
       game.dock11('更多', 'more', game.more13);
