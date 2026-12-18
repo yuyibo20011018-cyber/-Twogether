@@ -20,10 +20,23 @@ module.exports=(g,run)=>{
  g.go(1)
  const before=g.purse.fish.length
  g.quick13('fish',true)
- let misses=0,successes=0
+ let misses=0,successes=0,losses=0
  for(let i=0;i<1200 && g.E13.running && !g.E13.paused;i++){
    run()
    const p=g.E13.props
+   if(p?.stage==='fight'){
+     const f=p.fight,btn=g.$('#hookNow')
+     const hold=losses===0 || (losses>=2&&f.tension<.51&&!f.run)
+     if(hold)btn.onpointerdown({button:0,pointerId:1,isPrimary:true,preventDefault(){}})
+     else btn.onpointerup()
+     assert.equal(f.held,hold)
+   }
+   if(p?.stage==='miss'&&/断线|太松/.test(p.reason)){
+     assert.equal(g.purse.fish.length,before)
+     assert.match(p.reason,losses===0?/断线/:/太松/)
+     losses++
+     g.$('#hookNow').onclick()
+   }
    if(p?.stage==='bite' && p.hooked==null && (misses===0 || g.clock-p.t>.9)){
      g.$('#hookNow').onclick()
      if(p.hooked) successes++
@@ -31,10 +44,11 @@ module.exports=(g,run)=>{
    }
  }
  assert.equal(misses,1)
- assert(successes>0)
+ assert.equal(losses,2)
+ assert(successes>losses)
  assert(!g.E13.running)
- assert.equal(g.purse.fish.length,before+successes)
+ assert.equal(g.purse.fish.length,before+successes-losses)
  assert(g.$('#fishControls').hidden)
- console.log('Manual fishing passed',successes,misses)
+ console.log('Manual fishing passed, landed, line failures, mistimed strikes',successes-losses,losses,misses)
  g.r.render=render
 }

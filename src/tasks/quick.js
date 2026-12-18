@@ -1,5 +1,5 @@
 export function registerTasksQuick(game) {
-  function quick13(id, manual = false) {
+  function quick13(id, manual = id==='fish') {
     if (game.E13.running) game.stop13();
     game.E13.queue.unshift({
       id,

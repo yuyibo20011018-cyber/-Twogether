@@ -51,6 +51,7 @@ export function registerHouseholds(game){
       const tail=game.makeObj13(()=>{for(let j=0;j<5;j++)e(dog?white:j%2?ink:base,0,j*.13,-.18*Math.sin(j*.68),dog||t===2?.36:.17,.27,dog?.37:.21)},g)
       tail.position.set(0,.49,-.45);tail.name='Tail'
       if(dog||t===2)for(let j=0;j<10;j++)e(white,.33*Math.cos(j*.63),.64+.28*Math.sin(j*.63),.38,.36,.4,.42)
+      const face=game.makeObj13(()=>{
       e(base,0,.9,.42,t===3?1:.9,.81,.77)
       for(const s of [-1,1]){
         e(t===2?ink:base,s*.29,1.2,.37,.27,.5,.22,s*-.43)
@@ -63,6 +64,16 @@ export function registerHouseholds(game){
       }
       e(dog?0x35282a:0xa75851,0,.84,.877,.13,.089,.074)
       if(!dog&&t!==2)for(let j=-1;j<=1;j++)e(ink,j*.106,1.167,.702,.056,.194,.065,j*.23)
+      for(const s of [-1,1]){
+        e(0xeea28a,s*.263,.827,.725,.104,.042,.029)
+        e(ink,s*.18,1.045,.772,.103,.024,.019,s*.16)
+        e(0x583123,s*.038,.74,.86,.091,.017,.023,s*.4)
+        if(!dog)for(let k=0;k<2;k++)e(0x7a5140,s*.285,.754+k*.04,.787,.208,.009,.013,s*(k?.15:-.13))
+      }
+      if(dog)e(0xf49080,0,.68,.822,.109,.141,.055)
+      },g)
+      face.name='Muzzle9';face.position.set(0,.84,.39)
+      for(const part of face.children)part.position.sub(face.position)
       g.scale.setScalar(dog?1.07:.82)
     })
   }
@@ -70,7 +81,18 @@ export function registerHouseholds(game){
   game.roam8=(n,pet,side,fn)=>{
     for(let j=0;j<=(game.extra8(n)?1:0);j++){
       const t=j?(type(n)+2)%5:type(n),o=model(t),name=j?game.extra8(n):pet
-      const play=j?()=>{game.petPlayUntil=game.clock+4;game.speak(''+name+'甩甩尾巴，跑了过来！')}:fn
+      const play=j?()=>open():fn
+      const open=()=>game.meet9(o,name,breeds[t]||'黑柴',true,j?()=>{game.petPlayUntil=game.clock+4;game.speak(name+'开心地跳起来！')}:fn,game.homePets9[1-j]?.open)
+      game.homePets9.push({o,open})
+      game.makeObj13(()=>{
+        const e=game.egg,col=[0x609397,0xe08841,0x6892c7,0x598975,0xbb6060,0x7bad38][t]
+        for(const s of [-1,1]){
+          e(col,.088*s,.52,.568,.205,.128,.082,s*.37)
+          e(0xffd473,.102*s,.54,.605,.034,.034,.021)
+        }
+        e(0xffbf51,0,.492,.621,.127,.132,.097)
+        e(0x875226,0,.467,.668,.058,.016,.014)
+      },o)
       const target=[o,0,0,play];game.targets.push(target)
       game.mark(name+' · '+(breeds[t]||'黑柴'),0,1.76,0,play,10)
       const pin=game.pins.at(-1),legs=[0,1,2,3].map(k=>o.getObjectByName('Shin'+k)),tail=o.getObjectByName(t===5?'Curl':'Tail')
@@ -79,11 +101,12 @@ export function registerHouseholds(game){
         const play=game.petPlayUntil>game.clock,time=game.clock*(t===5?1.46:.78)+n+j*3
         const x=side*(.46+2.31*Math.sin(time)),z=(j?-.38:1.91)+.47*Math.cos(time*2)
         const p=o.position,dx=x-p.x,dz=z-p.z,dist=Math.hypot(dx,dz),step=Math.min(dist,(play?5:t===5?3.65:1.95)*(game.dt8||.016))
-        if(dist>.01){
+        if(dist>.01&&!game.inShot9(o)){
           const angle=Math.atan2(dx,dz)-o.rotation.y;o.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*.27
           const u=p.x+dx*step/dist,v=p.z+dz*step/dist
           if(Math.hypot(u-game.cat.position.x,v-game.cat.position.z)>.8&&game.free(u,v)){p.x=u;p.z=v}
         }
+        if(game.inShot9(o)){legs.forEach(leg=>leg.rotation.x=0);tail.rotation.y=Math.sin(game.clock*8)*.66;return}
         p.y=.104+Math.abs(Math.sin(game.clock*8))*(play?.37:.056)
         tail.rotation.y=Math.sin(game.clock*9)*.94
         legs.forEach((leg,k)=>leg.rotation.x=Math.sin(game.clock*11+(k===1||k===2?Math.PI:0))*.49)

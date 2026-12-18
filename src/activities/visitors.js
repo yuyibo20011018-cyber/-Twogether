@@ -27,11 +27,8 @@ export function registerActivitiesVisitors(game) {
     game.show('星邮差阿遥', '「我在' + game.places20[m.guest][2] + '附近，带着一件有故事的东西。找找地图上的金色星星吧。」', [['去找阿遥', () => game.quick13('guest20')], ['我自己找', () => game.speak('点地图上的星星，或点戴紫帽的邮差。')]]);
   }
   function bag() {
-    let m = game.m20;
     spawn20();
-    if (game.E13.running) return game.show('随身背包', '活动结束后可以使用道具。\n金币 ' + game.purse.cash + ' · 鱼获 ' + game.purse.fish.length + ' · 罐头 ' + game.purse.food[0] + ' · 冻干 ' + game.purse.food[1], []);
-    let msg = '金币 ' + game.purse.cash + '  ·  正穿着「' + game.suits19[game.purse.wear][0] + '」\n' + game.seeds19.map(([n], i) => n + ' × ' + game.purse.veg[i]).join('    ');
-    game.show('Lion 的背包', msg, [['礼物袋与邀约', () => game.openGifts()], [m.item != null ? '✦ 使用 ' + game.tales20[m.item][0] : m.guest != null ? '✦ 寻找星邮差 · ' + game.places20[m.guest][2] : '✦ 下次奇遇', guest20], ['来喜罐头 × ' + game.purse.food[0], () => game.quick13(game.purse.food[0] ? 'can19' : 'store19')], ['冻干 × ' + game.purse.food[1], () => game.quick13(game.purse.food[1] ? 'dry19' : 'store19')], ['衣橱 · ' + game.purse.owned.length + ' 套', () => game.closet19()], ['鱼篓 · ' + game.purse.fish.length + ' 尾', () => game.show('鱼篓', game.purse.fish.map(f => f.name + ' · ' + f.len + ' cm · ' + f.price + ' 币').join('\n') || '还没有鱼获', [[game.purse.fish.length ? '去卖鱼 · ' + game.fishVal19() + ' 币' : '湖边钓鱼', () => game.quick13(game.purse.fish.length ? 'sell19' : 'fish')]])], ['菜篮 · ' + game.vegVal19() + ' 币', () => game.vegVal19() ? game.quick13('market19') : game.farm19()], ['爸爸的礼物 · ' + game.data.gifts.length, game.oldBag20], ['纪念册 · ' + m.collection.length + ' / 6', () => game.show('奇遇纪念册', (m.collection.join('、') || '星邮差会带来第一件道具。') + '\n\n' + m.history.join('\n'), [['回背包', bag]])], ['金币账本', game.ledger19]]);
+    game.inventory9();
   }
   function visitorBuild20() {
     let a = game.resident15(3, 1.03, {

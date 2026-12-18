@@ -342,3 +342,9 @@ section a[href*="open-meteo"]{display:block;font-size:12px;color:#266758;margin:
 dialog section.dialogue7{text-align:left;padding:10px}
 dialog .dialogue7 p{font:500 19px/1.88 LionSerif,"Songti SC",serif;letter-spacing:.04em;color:#3c473e;border-left:4px solid #e4aa53;background:#fbf3de;padding:14px 18px;border-radius:4px 16px 16px 4px}
 dialog .dialogue7 h2{font:700 24px LionSerif,serif;color:#225846}
+
+.road9 :is(#nav10,#destinations,#doorLights,#pins,#bag20,#wallet19,#straight,#say,#pcTools){display:none!important}
+#drive9{position:fixed;inset:0;z-index:55;text-align:center;pointer-events:none;color:#fff7da}
+#drive9 div{display:inline-grid;gap:4px;background:#16473ceb;padding:12px 22px;margin-top:calc(16px + env(safe-area-inset-top));border-radius:19px;box-shadow:0 4px 12px #1233}
+#drive9 footer{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));width:100%;display:flex;justify-content:center;gap:12px}
+#drive9 button{background:#fffaeb;color:#225944;padding:14px 20px;border:none;border-radius:28px;pointer-events:auto;font-weight:bold;box-shadow:0 3px #ce915c}

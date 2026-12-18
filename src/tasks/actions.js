@@ -76,7 +76,7 @@ export function registerTasksActions(game) {
       }
       if (p?.type === 'tennis') game.rally14(p, delta);
       if (p?.play) p.play(game.E13.elapsed);
-      if (game.E13.elapsed >= q.seconds && !(p?.type === 'fish' && (['bite', 'lift', 'land', 'release', 'miss', 'inspect', 'bait'].includes(p.stage) || p.stage === 'cast' && p.recast))) {
+      if (game.E13.elapsed >= q.seconds && !(p?.type === 'fish' && (['fight','bite', 'lift', 'land', 'release', 'miss', 'inspect', 'bait'].includes(p.stage) || p.stage === 'cast' && p.recast))) {
         if (p?.type === 'district') return game.end17(p);
         if (q.id === 'shop') return game.groceries14(p);
         if (q.id === 'tennis' || q.id === 'walk') return game.drink14(q.id === 'tennis');
@@ -135,7 +135,7 @@ export function registerTasksActions(game) {
     game.cat.rotation.x = up && game.action !== 'nap' && game.action !== 'eat' ? -.67 : 0;
   }
   function more13() {
-    game.show('更多', '', [['口袋小镇', game.town19], ['家人', () => game.show('和谁一起玩？', '', game.names.slice(0, 4).map((n, i) => [n, () => game.family14(i)]))], ['邻居簿',()=>game.directory()], [game.hideLabels ? '显示互动提示' : '收起互动提示', () => {
+    game.show('更多', '', [['故事委托',game.quest9],['口袋小镇', game.town19], ['家人', () => game.show('和谁一起玩？', '', game.names.slice(0, 4).map((n, i) => [n, () => game.family14(i)]))], ['邻居簿',()=>game.directory()], [game.hideLabels ? '显示互动提示' : '收起互动提示', () => {
       game.hideLabels = !game.hideLabels;
       game.labels();
     }], ['湖畔手记', game.journal12], ['成就墙', game.wall9], ['鱼获记录', () => {

@@ -106,7 +106,7 @@ export function registerLife(game){
     if(d>5)return stop()
     if(d>.19){b.last=[p.x,p.z];path.push(b.last);b.total+=d}
     if(b.total>=30&&!b.done){
-      b.done=true
+      b.done=true;game.event9?.('walk')
       const days=game.data.walkDays8??={}
       if(days[name]!==game.day()){days[name]=game.day();game.memory12(name,'沿着小区的小路散步',2);game.save();game.speak(name+' · 好感 +2')}
     }
@@ -134,6 +134,7 @@ export function registerLife(game){
     game.$('#where').textContent=id==='spa'?'泡泡宠物美容':'北岸宠物医院'
     game.$('#hint').textContent='点接待员选择服务'
     game.hideLabels=false
+    if(id==='clinic')game.event9?.('clinic')
   }
   game.buildCare8=()=>{
     const spa=game.shop7==='spa',c=spa?0xba7393:0x2d918d,f=0xfff6de,{box:b,egg:e,cyl:d,block}=game

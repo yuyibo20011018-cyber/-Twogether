@@ -95,6 +95,7 @@ export function registerCoreFrame(game) {
       game.prop.position.lerp(game.v(p.x + .97, 1.37 + .18 * Math.sin(game.clock * 3), p.z - .23), .18);
       game.prop.rotation.y += dt * 2;
     }
+    game.driveTick9(dt)
     let active = game.level;
     if (game.lastFloorHD !== active) {
       game.lastFloorHD = active;
@@ -104,6 +105,7 @@ export function registerCoreFrame(game) {
     game.pairFrame(dt);
     game.follow8(dt)
     const ratio = game.updateCamera(p, dt);
+    game.portraitFrame9?.(dt)
     let stage = game.E13.props;
     if (stage?.type === "fish" && !stage.near) {
       game.fishLandscape(stage,ratio);
@@ -129,6 +131,7 @@ export function registerCoreFrame(game) {
     if (game.firstFrame) {
       game.firstFrame = false;
       lionDone();
+      game.afterStart9?.()
     }
     game.drawMap16();game.weatherFrame();
     game.sample(time);

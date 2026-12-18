@@ -38,6 +38,8 @@ export function registerNeighbors(game){
     }
     const rows=stage===2?[]:[[stage?'再聊聊':pet?'聊聊'+pet:'聊聊你的家',()=>talk(n,stage?0:1)],[today?'重温今天的手记':action,finish]]
     rows.unshift(['听你的故事 · 好感 '+(game.social12().ties[name]||0),()=>game.story8(n,name)])
+    rows.unshift(['近景互动',()=>game.meet9(game.host9,name,theme,false,()=>talk(n,stage))])
+    if(n===24&&game.quest9)rows.push(['霖霖的委托',()=>game.quest9()])
     if(pet&&stage!==2)rows.push(['和'+pet+'打招呼',()=>petTalk(n)])
     rows.push(['先逛逛',()=>{}])
     game.show(name+'  ·  '+n+' 幢',pages[stage],rows)
@@ -45,7 +47,7 @@ export function registerNeighbors(game){
   }
   function petTalk(n){
     const [,name,pet]=resident(n)
-    game.show(pet+'  ·  '+name+'家',pet+'把鼻尖凑过来，轻轻碰了碰 Lion。',[['陪它玩一会儿',()=>{game.petPlayUntil=game.clock+4;game.speak(pet+'开心地蹦了起来！')}],['和'+name+'聊天',()=>talk(n)],['稍后再来',()=>{}]])
+    game.show(pet+'  ·  '+name+'家',pet+'把鼻尖凑过来，轻轻碰了碰 Lion。',[['近看'+pet,game.petPortrait9],['陪它玩一会儿',()=>{if(n===24)game.event9?.('play');game.petPlayUntil=game.clock+4;game.speak(pet+'开心地蹦了起来！')}],['和'+name+'聊天',()=>talk(n)],['稍后再来',()=>{}]])
   }
   game.neighborMenu=(n)=>{
     const [,name,pet,k]=resident(n)
@@ -73,6 +75,7 @@ export function registerNeighbors(game){
     game.$("#where").textContent=n+" 幢 · "+resident(n)[1]+"家";game.$("#hint").textContent="点主人聊天，走到地垫离开"
     game.hideLabels=false;game.rot=0;game.tilt=.78;game.zoom=1;game.preferredView()
     game.focus.set(0,.55,-.7);game.cat.rotation.y=Math.PI
+    if(n===24)game.event9?.('home24')
     game.speak(n+' 幢 · '+resident(n)[1]+'家，点主人聊天',3)
   }
   game.exitHouse=then=>{
@@ -192,7 +195,7 @@ export function registerNeighbors(game){
     const tx=side*4.94
     if(pet){
       d(c,tx,.22,1.46,2.17,.43);d(f,tx,.44,1.46,1.94,.11)
-      game.roam8(n,pet,side,()=>petTalk(n))
+      game.homePets9=[];game.roam8(n,pet,side,()=>petTalk(n))
       block(tx,1.46,2.12,2.12)
       for(let i of [-1,1]){d(i===1?a:c,tx+i*.42,.16,3,.67,.31);d(i===1?0x875439:0x89bccf,tx+i*.42,.32,3,.53,.03)}
       block(tx,3,1.52,.65)
@@ -203,6 +206,20 @@ export function registerNeighbors(game){
     const seed=name.charCodeAt(1),i=seed%4
     const host=n===24?game.people[4].clone():households.some(h=>h[0]===n)?game.vary7(game.resident15(i,.88,{}),i,seed):game.inkPerson(n%8,true)
     if(n===24){game.world.add(host);host.visible=true;host.rotation.set(0,0,0);host.scale.setScalar(1);host.getObjectByName('gear')?.removeFromParent()}
+    game.host9=host
+    // Enamel flower pin in house colours and miniature front pocket.
+    const fine=!!host.getObjectByName('Wave'),pinY=fine?.91:1.052,depth=fine?.265:.329
+    game.makeObj13(()=>{
+      const x=n%2?.137:-.137
+      b(c,x,pinY-.098,depth,.199,.168,.042,.018)
+      b(f,x,pinY-.045,depth+.021,.191,.027,.014)
+      for(let j=0;j<5;j++)e(n===24?0xf3805f:a,x+.053*Math.sin(j*1.257),pinY+.039+.053*Math.cos(j*1.257),depth+.03,.067,.067,.053)
+      e(0xffdd7b,x,pinY+.039,depth+.055,.055,.055,.048)
+      if(n===24){
+        for(let j=0;j<6;j++)e(0xffc87e,.413+.068*Math.sin(j*1.047),2.066+.068*Math.cos(j*1.047),.371,.087,.087,.062)
+        e(0xdb7153,.413,2.066,.391,.073,.073,.052)
+      }
+    },host)
     host.position.set(1,.09,-1.65);block(1,-1.65,1,1)
     game.motions.push(()=>host.rotation.y=Math.atan2(game.cat.position.x-1,game.cat.position.z+1.65))
     game.targets.push([host,.75,-.44,()=>talk(n)])

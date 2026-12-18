@@ -114,7 +114,7 @@ export function registerStateJournal(game) {
   }
   function fish12() {
     let s = social12();
-    game.show('湖边钓鱼', '选一种钓法。观察浮漂或咬钩信号，出现绿色区间时收竿。', [['台钓 · 浮漂', () => timing12('float')], ['路亚 · 拟饵', () => timing12('lure')], ['查看鱼获图鉴', journal12]]);
+    game.show('湖边钓鱼', '手动搏鱼要控制线的松紧，也可选两种短局练习。', [['湖畔搏鱼 · 手动',()=>game.quick13('fish',true)],['台钓 · 浮漂', () => timing12('float')], ['路亚 · 拟饵', () => timing12('lure')], ['查看鱼获图鉴', journal12]]);
   }
   function shot12() {
     timing12('shot');

@@ -127,6 +127,12 @@ export function registerCoreBoot(game) {
     if (["#mall","#soft-mall"].includes(location.hash))game.jumpTo("mall")
     if (["#fish","#soft-fish"].includes(location.hash)) {game.jumpTo("lake");game.quick13("fish",true)}
     if(demo==='#market'){game.summerDay=true;game.go(4,-11.85,9.15);game.rot=-.53;game.tilt=.56;game.zoom=.94;game.preferredView()}
+    if(demo==='#bag')game.afterStart9=game.bag
+    if(demo==='#story')game.afterStart9=game.quest9
+    if(demo==='#portrait'){game.enterHouse(24);game.petPortrait9?.()}
+    if(demo==='#drive')game.jumpTo('park')
+    if(demo==='#park')game.arrive9('park')
+    if(demo==='#bath')game.jumpTo('bath')
     if(demo==='#lin')game.enterHouse(24)
     if(demo==='#carry')game.go(4,-102.9,28.6)
     if(demo==='#cars')game.go(4,-51.6,28.6)
