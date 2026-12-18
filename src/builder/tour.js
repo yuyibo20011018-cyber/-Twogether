@@ -143,6 +143,8 @@ export function registerBuilderTour(game) {
       let b = game.btn('#nav10', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>', game.panel13, 'd11 task13');
       b.title = '安排活动';
       b.setAttribute('aria-label', '安排活动');
+      const journal=game.btn('#nav10','<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>',()=>game.book17(),'d11 journal17')
+      journal.title='任务手账';journal.setAttribute('aria-label','手账')
       if(game.inQuay13())game.dock11('逛小店','wide',game.quayIndex13)
       else if(game.shop7==='park')game.dock11('乐园导览','wide',game.parkGuide9)
       else if(game.shop7==='bath')game.dock11('调汤温','wide',game.tub9)

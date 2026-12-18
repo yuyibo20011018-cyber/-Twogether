@@ -150,7 +150,7 @@ export function registerInventory(game) {
   }
   game.inventory9=()=>{
     const busy=game.E13.running||game.playing9
-    game.show('Lion 的背包','',busy?[]:[['礼物袋与邀约',()=>game.openGifts()],['金币账本',game.ledger19]])
+    game.show('Lion 的背包','',busy?[]:[['拾物藏品',()=>game.book17('items')],['礼物袋与邀约',()=>game.openGifts()],['金币账本',game.ledger19]])
     const panel=game.$('section'),root=el('div')
     root.id='pack9';el('style',root,css)
     panel.insertBefore(root,panel.querySelector('button'))

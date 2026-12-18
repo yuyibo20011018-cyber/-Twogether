@@ -135,7 +135,7 @@ export function registerTasksActions(game) {
     game.cat.rotation.x = up && game.action !== 'nap' && game.action !== 'eat' ? -.67 : 0;
   }
   function more13() {
-    game.show('更多', '', [['故事委托',game.quest9],['口袋小镇', game.town19], ['家人', () => game.show('和谁一起玩？', '', game.names.slice(0, 4).map((n, i) => [n, () => game.family14(i)]))], ['邻居簿',()=>game.directory()], [game.hideLabels ? '显示互动提示' : '收起互动提示', () => {
+    game.show('更多', '', [['任务手账',()=>game.book17()],['智能手机',game.phone16],['爸爸的车库',()=>game.garage17()],['故事委托',game.quest9],['口袋小镇', game.town19], ['家人', () => game.show('和谁一起玩？', '', game.names.slice(0, 4).map((n, i) => [n, () => game.family14(i)]))], ['邻居簿',()=>game.directory()], [game.hideLabels ? '显示互动提示' : '收起互动提示', () => {
       game.hideLabels = !game.hideLabels;
       game.labels();
     }], ['湖畔手记', game.journal12], ['成就墙', game.wall9], ['渔获图鉴',()=>game.atlas10()], ['小区巧遇',()=>game.encounter10()], ['团圆晚餐',()=>game.dinner10()], ['四季与时间', () => {

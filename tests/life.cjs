@@ -29,8 +29,11 @@ module.exports=(g,run)=>{
  for(let i=0;i<80;i++)run()
  g.enterHouse(24);run()
  const dog=g.targets.find(([o])=>o.getObjectByName('Curl'))[0],pos=dog.position.clone()
- for(let i=0;i<14;i++)run()
- assert(dog.position.distanceTo(pos)>.25)
+ // A pet can walk back to its start. Measure the largest excursion within the original window.
+ let excursion=0
+ for(let i=0;i<14;i++){run();excursion=Math.max(excursion,dog.position.distanceTo(pos))}
+ console.log('Laixi peak and final displacement',excursion,dog.position.distanceTo(pos))
+ assert(excursion>.25)
  g.r.render=draw
  console.log('Care rooms, camera, companion, weather transition and Laixi passed')
 }

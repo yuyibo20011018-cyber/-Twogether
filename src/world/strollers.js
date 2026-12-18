@@ -135,10 +135,17 @@ export function registerStrollers(game){
           game.show(name,k===1?endA:endB,[['再见啦',()=>{}]])
         }
         const remembered=book[i]?'上次，'+(book[i]===1?endA:endB)+'　这次呢？':line
-        game.show(name,(game.raining()?'雨点落在伞上，噼啪响。':game.night?'水面映着一溜灯笼。':'')+remembered,[[a,()=>reply(1)],[b,()=>reply(2)],['挥挥爪子',()=>game.speak('明天还来呀！')]])
+        game.show(name,(game.raining()?'雨点落在伞上，噼啪响。':game.night?'水面映着一溜灯笼。':'')+remembered,[[a,()=>reply(1)],[b,()=>reply(2)],game.bondOption17(i),['挥挥爪子',()=>game.speak('明天还来呀！')]])
       }
       const target=[actor.root,x,z,talk]
       game.targets.push(target)
+      game.bondProp17(i,target,k=>{
+        if(i===2)bounce=game.clock+2
+        game.action=i===2?'hop':i===1&&k?'nap':'eat'
+        game.end=game.clock+2
+        game.idle=game.clock
+        game.speak(['阿桥伯把钓箱往边上挪了挪。','阿绫换了支细笔，开始描你的胡须。','麦芽高兴得跳了起来。'][i])
+      })
       game.mark(name+' · '+label,actor.root.position.x,2.56,actor.root.position.z,()=>game.move(target[1],target[2],talk),4)
       return [target,game.pins.at(-1).point]
     }
@@ -158,7 +165,7 @@ export function registerStrollers(game){
       artist.arms[1].rotation.z=-.26+.11*sin(t*5)
       canvas.rotation.x=.021*sin(t*.8)
       const pos=walker.root.position,cat=game.cat.position
-      const wait=game.done===target[3]||Math.hypot(pos.x-cat.x,pos.z-cat.z)<2||game.dialog.open
+      const wait=game.done?.follow17===target||game.done===target[3]||Math.hypot(pos.x-cat.x,pos.z-cat.z)<2||game.dialog.open
       if(!wait)phase+=dt*.28
       pos.x=53+6.25*sin(phase)
       walker.root.rotation.y=Math.atan(11*cos(phase))

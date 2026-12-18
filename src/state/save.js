@@ -26,5 +26,7 @@ export function registerStateSave(game) {
         return true;
       } catch { return false; }
     };
+    game.smart16.restore(game.data.smart16);
+    game.data.smart16 = game.smart16.state;
   };
 }

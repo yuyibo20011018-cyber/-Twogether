@@ -81,6 +81,11 @@ export function registerHouseholds(game){
   game.roam8=(n,pet,side,fn)=>{
     for(let j=0;j<=(game.extra8(n)?1:0);j++){
       const t=j?(type(n)+2)%5:type(n),o=model(t),name=j?game.extra8(n):pet
+      if(n===17&&!j){
+        let bell
+        game.makeObj13(()=>{bell=game.egg(0xffc64b,0,.41,.51,.17,.17,.17);bell.userData.dynamic=true},o)
+        game.motions.push(()=>bell.visible=!!game.data.duet17)
+      }
       const play=j?()=>open():fn
       const open=()=>game.meet9(o,name,breeds[t]||'黑柴',true,j?()=>{game.petPlayUntil=game.clock+4;game.speak(name+'开心地跳起来！')}:fn,game.homePets9[1-j]?.open)
       game.homePets9.push({o,open})
@@ -99,7 +104,8 @@ export function registerHouseholds(game){
       o.position.set(side*2.6,.11,j?-.3:1.87)
       game.motions.push(()=>{
         const play=game.petPlayUntil>game.clock,time=game.clock*(t===5?1.46:.78)+n+j*3
-        const x=side*(.46+2.31*Math.sin(time)),z=(j?-.38:1.91)+.47*Math.cos(time*2)
+        const stride=n===17?Math.sin(game.clock*1.3-(j?.68:0))*1.55:2.31*Math.sin(time)
+        const x=side*(.46+stride),z=(j?-.38:1.91)+.47*Math.cos(time*2)
         const p=o.position,dx=x-p.x,dz=z-p.z,dist=Math.hypot(dx,dz),step=Math.min(dist,(play?5:t===5?3.65:1.95)*(game.dt8||.016))
         if(dist>.01&&!game.inShot9(o)){
           const angle=Math.atan2(dx,dz)-o.rotation.y;o.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*.27
