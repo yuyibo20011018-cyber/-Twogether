@@ -1,6 +1,7 @@
 export function registerCorePathfinding(game) {
   function cull16() {
     if (game.level !== 4) return;
+    const lakeView=game.northVista12()
     let d = game.v(Math.sin(game.rot), 0, Math.cos(game.rot));
     for (let {
       g,
@@ -8,6 +9,7 @@ export function registerCorePathfinding(game) {
       z,
       h
     } of game.towers16) {
+      if(lakeView&&x<0){g.visible=false;continue}
       let a = x - game.cat.position.x,
         b = z - game.cat.position.z,
         along = a * d.x + b * d.z;

@@ -8,6 +8,7 @@ export function registerPortals(game) {
       game.wake();game.resetKeys()
       game.$('#district').classList.remove('large')
       const [x,z]=place==='wheel'?[3,-74]:place==='north'?[2.5,-44]:[6,-19]
+      if(place==='north'&&game.level===4&&game.onCauseway11(game.cat.position.x,game.cat.position.z))return game.causeway11()
       if(game.level!==4||Math.hypot(game.cat.position.x-x,game.cat.position.z-z)>3){
         game.shop7=game.keeper7=null
         game.go(4,x,z)

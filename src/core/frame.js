@@ -81,6 +81,7 @@ export function registerCoreFrame(game) {
       }
     }
     let napTime = game.updateLionPose(p, dt);
+    if(game.level===4&&!napTime)p.y+=game.bridgeRise12(p.x,p.z)
     game.familyTick(p);
     game.companions14(dt);
     game.activityTick13(dt);

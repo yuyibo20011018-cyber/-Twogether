@@ -67,9 +67,12 @@ export function registerUiMinimap(game) {
     bg += rect(-23.6,12,8,6,'#30695b',2)+txt(-23.6,13,'车','#fff6d9',3.6)
     bg += rect(2.4,-61,4.8,46,'#d2ad81')
     for(const z of [-44,-64,-84])bg+=rect(-6,z,13,3,'#fff5df')
-    for(const z of [-46,-59,-74])bg+=rect(11,z,18,3,'#d2ad81')
-    bg += rect(19.5,-52.5,16,21,'#bdd89b',3)+rect(20,-53,13,5,'#fdf2cc',1)
-    bg += txt(20,-58,'李公堤一期','#30534b',3.4)+txt(20,-52,'茶馆','#994921',3)+txt(19,-45,'双桥','#30534b',3)
+    for(const [z,end] of game.spans12)bg+=rect((end+5)/2,z,end-5,3.7,'#f6dfae')
+    for(const [l,r,a,b] of game.quays12)bg+=rect((l+r)/2,(a+b)/2,r-l,a-b,'#bdd69d',0)
+    bg+='<path d="M15 -27 L18 -33 V-50 L17 -58 L17 -64 L23 -67" stroke="#fff8df" stroke-width="1.65" fill="none"/>'
+    for(const [x,z,w] of [[15,-31,3],[20,-35,3],[21,-43,4],[21,-50,4],[22,-61,6],[26,-65,3]])
+      bg+=rect(x,z,w,2.3,'#52606a')
+    bg+=txt(21,-54,'李公堤一期','#30534b',3.25)+txt(22,-57.5,'茶街','#994921',2.6)+txt(9,-45,'廊桥','#813f24',2.7)+txt(18,-30,'听潮埠','#30534b',3)
     bg += '<circle cx="20" cy="-74" r="6" fill="#fff5df" stroke="#e4694c" stroke-width="1.2"/>'
     for(let i=0;i<8;i++)bg+='<path d="M20 -74l'+6*Math.cos(i*Math.PI/4)+' '+6*Math.sin(i*Math.PI/4)+'" stroke="#e4694c" stroke-width=".55"/>'
     bg += txt(20,-82,'摩天轮','#813f24',3.5)
@@ -102,7 +105,7 @@ export function registerUiMinimap(game) {
       area.classList.remove('large');
       grow.innerHTML = game.ICON7.plus;
       if(x>0&&Math.abs(z+74)<6)return game.jumpTo('wheel')
-      if(x>0&&z<=-41&&z>=-64)return game.jumpTo('north')
+      if((x>4.8&&z<=-26&&z>=-68)||(x>0&&z<=-41&&z>=-64))return game.jumpTo('north')
       if(Math.hypot(x+24,z-12)<4)return game.jumpTo('park')
       const addr=game.homes16.find(([n,a,b])=>Math.abs(a-x)<4.4&&Math.abs(b-z)<3.8)
       if(addr)return game.neighborMenu(addr[0])
@@ -157,7 +160,7 @@ export function registerUiMinimap(game) {
     let map = game.$("#localMap");
     if (map.getAttribute("viewBox") !== vb) map.setAttribute("viewBox", vb);
     game.$('#walk16').setAttribute('points', game.level === 4 && game.moving.length ? [[x, z], ...game.moving.filter((p, i) => i % 5 === 0), game.moving.at(-1)].map(a => a.join(',')).join(' ') : '');
-    game.$('#where16').textContent = game.level === 0 ? '庭院' : game.level !== 4 ? game.level + ' 楼' : z > 20 ? '南门街' : x < -132 ? '幼儿园' : x < -106 ? '西区' : x>=0&&z<-66?'北岸摩天轮':x>=0&&z<-38?'李公堤':z < -41 ? '北区' : x < -49 ? z < -18 ? '儿童乐园' : '中心花园' : x > 0 ? '湖畔' : z < -6 ? '运动区' : '南区';
+    game.$('#where16').textContent = game.level === 0 ? '庭院' : game.level !== 4 ? game.level + ' 楼' : z > 20 ? '南门街' : x < -132 ? '幼儿园' : x < -106 ? '西区' : x>=0&&z<-68?'北岸摩天轮':x>=0&&(z<-38||x>11&&z<=-26)?'李公堤':z < -41 ? '北区' : x < -49 ? z < -18 ? '儿童乐园' : '中心花园' : x > 0 ? '湖畔' : z < -6 ? '运动区' : '南区';
   }
   Object.assign(game, {
     initMap16,

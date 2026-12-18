@@ -1,9 +1,19 @@
 export function registerCauseway(game) {
   const bridges = [-46,-59,-74]
-  // Use the same footprints for manual controls and the district routing grid.
-  game.onCauseway11 = (x,z) => x>=0 && z>=-86 && z<=-38 && (
-    x<=4.8 || x<=12 && bridges.some(c=>Math.abs(z-c)<=(c===-74?1.6:1.45)) ||
-    x>=11.5 && x<=27.5 && z>=-63 && z<=-42
+  // Shared shoreline slices for paving, navigation and the district map.
+  const strips=game.quays12=[
+    [13,18,-26,-29],[12,20,-29,-33],[13,22,-33,-37],[15,21,-37,-39],
+    [17,20,-39,-42],[15,24,-42,-44],[15,27,-44,-48],[15,24,-48,-51],
+    [14,23,-51,-55],[15,25,-55,-58],[16,28,-58,-63],[16,28,-63,-66],[20,26,-66,-68]
+  ]
+  const spans=game.spans12=[[-46,15],[-59,16],[-74,11.5]]
+  game.bridgeRise12=(x,z)=>Math.abs(z+46)<1.95&&x>5&&x<15?1.04*Math.sin(Math.PI*(x-5)/10):0
+  game.onCauseway11=(x,z)=>x>=0&&(
+    (x<=4.8&&z>=-86&&z<=-38)||
+    spans.some(([c,end])=>x<=end+.5&&Math.abs(z-c)<=1.43)||
+    strips.some(([l,r,a,b])=>x>=l+.34&&x<=r-.34&&z<=a&&z>=b&&
+      (z<=a-.3||strips.some(([u,v,,t])=>t===a&&x>=u+.34&&x<=v-.34))&&
+      (z>=b+.3||strips.some(([u,v,t])=>t===b&&x>=u+.34&&x<=v-.34)))
   )
 
   const tour = [
@@ -35,13 +45,39 @@ export function registerCauseway(game) {
   function goTo(i){
     const [name,x,z]=tour[i]
     game.resetKeys()
-    game.move(x,z,()=>visit(i))
+    walkTo(x,z,()=>visit(i))
     game.speak('沿堤漫步 · '+name,2)
+  }
+  game.northVista12=()=>game.level===4&&!game.wide11&&!game.E13.running&&!game.playing9&&
+    game.zoom>2.1&&game.tilt<.4&&Math.abs(game.rot+1.16)<.15&&
+    game.onCauseway11(game.cat.position.x,game.cat.position.z)
+  game.northView12=()=>{
+    game.rot=-1.16;game.tilt=.275;game.zoom=2.46;game.manualView=true
+    game.focus.set(game.cat.position.x+6,7.7,game.cat.position.z-3)
+  }
+  function walkTo(x,z,done){
+    game.rot=-.42;game.tilt=.74;game.zoom=1.22
+    game.move(x,z,done)
+  }
+  function mooring(){
+    game.show('听潮埠 · 船夫的暗号','船夫收起竹篙。小波蹲在石阶上，指了指乌篷船。“还记得桥洞下那三声吗？”',[
+      ['用爪子敲三下',()=>game.show('一长两短','船里传来三声回应。一只花猫从竹帘后探出头，原来它才是船长。',[['去水上码头划船',()=>game.jumpTo('marina')],['继续沿堤走',guide]])],
+      ['沿堤往北',()=>walkTo(23,-67,lookout)],['去码头钓鱼或划船',()=>game.jumpTo('marina')]
+    ])
+  }
+  function lookout(){
+    game.show('望湖台 · 两座塔','姐姐把相机递给你。“左边那座像一支铅笔，右边那座呢？”',[
+      ['把两座塔框成猫耳朵',()=>{game.northView12();game.speak('姐姐笑着按下快门。整座城市都变成了猫。',4)}],
+      ['回廊桥',()=>walkTo(14,-46,guide)]
+    ])
   }
   function guide(){
     const book=album()
-    game.show('李公堤 · 北岸漫游','从双桥走上湖心小岛，穿过月洞门，在水榭歇歇脚。每处留下一个选择，集满四枚游印得 18 金币。',[
+    game.show('李公堤 · 北岸漫游','从廊桥上堤，往南走到听潮埠，往北穿月门、过茶街，到堤头看湖。每处留下一个选择，集满四枚游印得 18 金币。',[
       ...tour.map(([name],i)=>[(book[i]?'✓ ':'')+name,()=>goTo(i)]),
+      ['远眺湖城',game.northView12],['沿街近景',()=>{game.rot=-.36;game.tilt=.71;game.zoom=1.08}],
+      ['南堤 · 听潮埠',()=>walkTo(15,-27.5,mooring)],
+      ['北堤 · 望湖台',()=>walkTo(23,-67,lookout)],
       ['北端摩天轮',()=>game.move(3,-74,()=>game.speak('到码头了，看看附近的摩天轮。'))],
       ['自由散步',()=>{}]
     ])
@@ -77,31 +113,67 @@ export function registerCauseway(game) {
       B(stone,4.97,1.08,z,.23,.11,.23)
       for(const h of [.43,.87])B(beam,4.97,h,z,.09,.082,1.01)
     }
-    for(const z of bridges){
-      const wood=z===-74
-      B(wood?beam:stone,8.25,-.12,z,6.5,.31,4)
-      for(let i=0;i<13;i++)B(wood?[0xcea075,0xc59362][i%2]:[0xeee7d2,0xe0d9c8][i%2],5.25+.5*i,.049,z,.486,.018,3.95)
-      for(const s of [-1,1]){
-        const Z=z+s*1.93
-        for(let i=0;i<=8;i++){
-          const x=5+i*.81,h=wood?.9:.75+.42*Math.sin(i*Math.PI/8)
-          B(wood?beam:stone,x,h/2,Z,.18,h,.18)
-          E(wood?gold:rice,x,h+.06,Z,.23,.21,.23)
-          if(i===8)break
-          const slope=wood?0:.42*Math.sin((i+1)*Math.PI/8)+.75-h
-          for(const y of [.23,h-.14])B(wood?beam:stone,x+.405,y+slope/2,Z,.84,.12,.16,0,Math.atan2(slope,.81))
+    // A five-bay rising gallery. Deck, paws and railings use the same height.
+    for(const [z,end] of spans){
+      const wood=z===-74,covered=z===-46,n=Math.round((end-5)*2)
+      for(let i=0;i<n;i++){
+        const x=5+i*.5,mid=x+.25,h=game.bridgeRise12(mid,z)
+        const slope=Math.atan2(game.bridgeRise12(x+.5,z)-game.bridgeRise12(x,z),.5)
+        B(wood?0xbd916c:0xe8deca,mid,h-.034,z,.515,.18,3.9,0,slope)
+        for(const side of [-1,1]){
+          const u=z+side*1.86
+          if(i%2===0){
+            const y=game.bridgeRise12(x,z)
+            B(stone,x,y+.42,u,.15,.84,.15)
+            B(rice,x,y+.87,u,.23,.12,.23)
+          }
+          for(const y of [.29,.69])B(wood?beam:stone,mid,h+y,u,.53,.09,.12,0,slope)
+          if(covered){
+            const k=i%4,depth=(k===0||k===3)?.41:.18
+            B(stone,mid,h-.11-depth/2,u,.52,depth,.24,0,slope)
+            if(k===0){
+              const y=game.bridgeRise12(x,z)
+              B(ink,x,(y-.39)/2,u,.22,y+.4,.5)
+              if(i>=4){
+                C(beam,x,2.15+y*.5,u,.15,4.3-y)
+                lantern(x,3.56,u+side*.16)
+              }
+            }
+          }
         }
       }
     }
-    // Low stone quay, bonded paving and a tree-lined courtyard.
-    B(0x908d84,19.5,-.20,-52.5,16.9,.46,21.9)
-    for(let i=0;i<11;i++)for(let j=0;j<8;j++)
-      B([0xd8d6c7,0xddd9c8,0xe2ddcf][(i+2*j)%3],12.15+2.1*j,.04,-42.55-1.99*i,2.086,.04,1.98)
-    for(const z of [-41.65,-63.36])B(stone,19.5,.17,z,16.85,.28,.22)
-    for(const x of [11.13,27.84])for(let j=0;j<22;j++){
-      const z=-42-j
-      if(x<12&&bridges.some(c=>Math.abs(c-z)<=2))continue
-      B(stone,x,.18,z,.19,.3,1)
+    // Roof over the centre only. Fade as Lion walks underneath.
+    const canopy=game.makeObj13(()=>{
+      for(const side of [-1,1]){
+        B(beam,10,4.23,-46+side*1.82,6.6,.18,.24)
+        B(tile,10,4.68,-46+side*1.12,7,.19,2.43).rotation.x=side*.36
+        for(let i=0;i<=24;i++)B(ink,6.52+i*.29,4.8,-46+side*1.12,.07,.08,2.43).rotation.x=side*.36
+        B(ink,10+side*3.51,5.37,-46,1.1,.16,.2,0,side*.4)
+      }
+      B(ink,10,5.21,-46,7,.24,.25)
+    })
+    game.batch(canopy)
+    game.motions.push(()=>{canopy.visible=Math.abs(game.cat.position.z+46)>3||Math.abs(game.cat.position.x-10)>3.5})
+    for(const [l,r,a,b] of strips){
+      const w=r-l,u=(r+l)/2
+      B(0x868177,u,-.19,(a+b)/2,w,.44,a-b)
+      for(let z=b;z<a;z++){
+        B(z%2?0xdedbcd:0xe4decb,u,.042,z+.5,w,.027,.985)
+        for(const x of [l+.13,r-.13])B(stone,x,.063,z+.5,.26,.074,.985)
+        if(b!==-42)B(0xc4b9a0,u,.059,z+.5,.05,.01,.985)
+      }
+    }
+    // Vegetated revetment follows the stone edge, keeping both landing zones open.
+    for(const [l,r,a,b] of strips){
+      if(b===-42)continue
+      for(let z=b+.35;z<a;z+=.73)for(const x of [l,r]){
+        if(x===l&&bridges.some(t=>Math.abs(t-z)<2.32)||x===27&&Math.abs(z+46)<2)continue
+        const u=x+(x===l?-.14:.14)
+        E(0x8e9282,u,-.15,z,1.12,.42,1.55)
+        E([0x54845c,0x7a9d52,0x476f52][Math.abs(Math.floor(5*z))%3],u,.12,z,.83,.65+.24*Math.sin(z*6),1.05)
+        if(Math.cos(5*z)>.42)E(0xffce86,u,.45,z,.21,.14,.23)
+      }
     }
     function willow(x,z){
       C(0x6d5139,x,1.52,z,.36,3)
@@ -113,7 +185,7 @@ export function registerCauseway(game) {
         E(0x83a957,u+.57*Math.cos(j*.63),2.37,v+.57*Math.sin(j*.63),.27,1.48+j%3*.38,.24)
       }
     }
-    for(const [x,z] of [[13,-43.35],[26.3,-53.45],[13.1,-55.4]])willow(x,z)
+    for(const [x,z] of [[15.9,-43.1],[23.3,-49],[14.9,-54.5],[12.9,-29.7],[20.2,-38],[27.1,-62.2],[20.4,-65.05],[21,-34]])willow(x,z)
     // Two distinct waterfront halls, with stepped gables and tiled, upturned eaves.
     function hall(x,z,w,d,h){
       game.block(x,z,w+.25,d+.72)
@@ -134,6 +206,10 @@ export function registerCauseway(game) {
             B(rice,x+s*w*.5,y,z,.23,.68,d+.38-j*.98)
             B(ink,x+s*w*.5,y+.35,z,.32,.12,d+.55-j*.98)
           }
+          const side=x+s*(w*.5+.025)
+          B(beam,side,1.7,z,.08,1.6,d*.55)
+          B(game.night?gold:0x659298,side+s*.055,1.7,z,.06,1.4,d*.49)
+          for(let j=-2;j<=2;j++)B(beam,side+s*.1,1.7,z+d*j*.093,.06,1.45,.05)
           const r=d*.5+.54
           const pitch=Math.atan2(1.12,r)
           B(tile,x,h+.6,z+s*r*.5,w+.38,.2,Math.hypot(r,1.12)).rotation.x=s*pitch
@@ -148,8 +224,56 @@ export function registerCauseway(game) {
       game.batch(building)
       game.towers16.push({g:building,x,z,h:h+1.8})
     }
-    hall(21.55,-60.33,8.1,4.12,3.82)
-    hall(22.1,-50.27,5.4,3.79,3.17)
+    hall(21.9,-60.76,6.4,3.5,3.82)
+    hall(25.9,-64.71,2.82,2.12,3.12)
+    hall(14.8,-31.35,3.45,2.52,3.23)
+    hall(19.64,-35.1,3.45,2.63,2.96)
+    hall(21.33,-43.42,4.22,2.19,3.05)
+    hall(21.05,-50.27,4.08,3.56,3.17)
+    // Across the open water the skyline has a pair of staggered glass towers.
+    const horizon=game.makeObj13(()=>{
+      const palette=game.night?[0x7a6981,0x2e436a]:[0xffdaa6,0xaccce3]
+      for(let i=0;i<24;i++){
+        const color=new game.T.Color(palette[0]).lerp(new game.T.Color(palette[1]),Math.min(i/16,1)).getHex()
+        const band=B(color,56,i-.25,-54,.1,1.03,130)
+        band.castShadow=band.receiveShadow=false
+      }
+    })
+    horizon.visible=false
+    game.motions.push(()=>{horizon.visible=game.northVista12()})
+    B(0x70978d,48,-.07,-48,5,.51,88)
+    for(let i=0;i<22;i++){
+      const z=-9-i*3.72,x=48+(i%3)*1.53,h=i===12?12.6:i===14?9.7:1.4+Math.sin(i*4.7)*2+i%5
+      const glass=[0x7295ad,0x8eb0c2,0x71899d,0xaeacae][i%4]
+      B(glass,x,h/2,z,3.2,h,2.51+i%3*.22)
+      for(let j=-1;j<=1;j++){
+        E(0x46725f,45.8,.57,z+j*1.22,1.4,.95+.34*Math.cos(i*7+j),1.75)
+        if(i%3!==1)B(0x7fb2ba,42.3+j*1.38,-.25,z+j*.25,.13,.014,2.26)
+      }
+      B(0xded6bf,x,h+.1,z,3,.19,3)
+      for(let y=1;y<h;y+=1.24)B(game.night&&((i+Math.floor(y))%3)?gold:0xb7ced6,x-1.61,y,z,.05,.12,2.48+i%3*.22)
+      if(h>9){
+        for(let j=-1;j<=1;j++)B(0xedd5af,x-1.64,h/2,z+j*1.48,.09,h,.086)
+        B(glass,x,h+.53,z,2.7,1,2.4)
+        C(0xbfcacc,x,h+1.34,z,.05,.84)
+      }
+    }
+    for(let i=0;i<90;i++){
+      const x=29+(i*3.63)%16,z=-24-(i*7.3)%47
+      B(i%3?0x96ced2:0xe8caa5,x,-.25,z,.045,.016,.52+i%5*.19).castShadow=false
+    }
+    for(const [x,z] of [[11,-28],[26,-52],[30,-62]]){
+      const boat=game.makeObj13(()=>{
+        E(0x492d27,0,0,0,1.4,.56,4.3)
+        B(0xb37d4f,0,.17,0,1.12,.12,3.24)
+        for(let i=-3;i<=3;i++){
+          const a=i*.42
+          B(i%2?ink:tile,.6*Math.sin(a),.44+.6*Math.cos(a),0,.28,.09,1.88,0,-a)
+        }
+        B(beam,0,.45,1.22,1.99,.065,.075,0,.12)
+      })
+      game.motions.push(()=>{boat.position.set(x,-.11+.045*Math.sin(game.clock*1.7+x),z);boat.rotation.y=.42*Math.sin(x)+.04*Math.sin(game.clock)})
+    }
     // Circular passage opens onto the north teahouse.
     for(const s of [-1,1]){
       const x=17+s*2.17
@@ -164,7 +288,7 @@ export function registerCauseway(game) {
       B(game.night?0x64909e:0xbce2da,x,-.249,z,.47+i%6*.24,.014,.045).castShadow=false
     }
     for(let i=0;i<19;i++){
-      const x=28.3+(i%3)*.55,z=-43-i*.62
+      const x=27.66+(i%3)*.55,z=-43-i*.62
       E(i%2?0x548858:0x6b9b50,x,-.214,z,.91,.11,.73)
       if(i%3===0)game.flower(x,-.082,z,1.3,3)
     }
@@ -175,18 +299,21 @@ export function registerCauseway(game) {
     })
     game.motions.push(()=>{
       const t=game.clock*.72
-      carp.position.set(28.47+.4*Math.cos(t),-.22,-46+1.1*Math.sin(t))
+      carp.position.set(27.56+.4*Math.cos(t),-.22,-46+1.1*Math.sin(t))
       carp.rotation.y=Math.atan2(-.4*Math.sin(t),1.1*Math.cos(t))
     })
     function sign(x,z,label,fn){
       game.item(label,x,2.05,z,fn,()=>{
-        C(beam,x-.85,.77,z,.11,1.48)
-        B(0x32594e,x-.85,1.31,z,.92,.57,.11)
-        B(gold,x-.85,1.31,z+.067,.48,.065,.034)
-        B(ink,x-.85,1.68,z,1.15,.12,.46)
+        C(beam,x-.85,.77+game.bridgeRise12(x-.85,z),z,.11,1.48)
+        B(0x32594e,x-.85,1.31+game.bridgeRise12(x-.85,z),z,.92,.57,.11)
+        B(gold,x-.85,1.31+game.bridgeRise12(x-.85,z),z+.067,.48,.065,.034)
+        B(ink,x-.85,1.68+game.bridgeRise12(x-.85,z),z,1.15,.12,.46)
       },x,z,7)
       game.block(x-.85,z,.33,.28)
     }
+    sign(15,-27.5,'听潮埠',mooring)
+    sign(23,-67,'望湖台',lookout)
+    game.item('北岸漫游',14,2.1,-46,()=>game.causeway11(),()=>{},14,-46,5)
     tour.forEach(([name,x,z],i)=>sign(x,z,name,()=>visit(i)))
   }
 }
