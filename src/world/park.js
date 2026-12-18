@@ -109,7 +109,7 @@ export function registerPark(game){
     <g stroke="#f7e3b4" fill="#f7e3b4" stroke-linecap="round" stroke-linejoin="round">${L.WALK.filter(s=>s.t!=='exit').map(shape).join('')}</g>
     <g stroke="#c89a63" fill="#d7ae78" stroke-linecap="round">${L.BRIDGE.map(shape).join('')}</g>
     <g fill="#e98c74"><circle cx="${px(HUB[0])}" cy="${pz(HUB[1])}" r="38" fill="#f2c9a5"/>${[0,1,2,3].map(i=>'<ellipse cx="'+px(HUB[0]+2.4*Math.cos(i*tau/4+.785))+'" cy="'+pz(HUB[1]+2.4*Math.sin(i*tau/4+.785))+'" rx="12" ry="8" transform="rotate('+(i*90+45)+' '+px(HUB[0]+2.4*Math.cos(i*tau/4+.785))+' '+pz(HUB[1]+2.4*Math.sin(i*tau/4+.785))+')"/>').join('')}</g>
-    <g transform="translate(${px(HUB[0])} ${pz(HUB[1])})"><path d="M-11 9V-14L0 -32L11 -14V9Z" fill="#fff4d6" stroke="#9a5a37" stroke-width="3"/><circle cy="-12" r="6" fill="#ffd772" stroke="#9a5a37" stroke-width="2"/><path d="M0 -32V-40M-4 -36H4" stroke="#9a5a37" stroke-width="3"/></g>
+    <g transform="translate(${px(HUB[0])} ${pz(HUB[1])})"><path d="M-11 9V-14L0 -32L11 -14V9Z" fill="#fff4d6" stroke="#9a5a37" stroke-width="3"/><circle cy="-12" r="6" fill="#ffd772" stroke="#9a5a37" stroke-width="2"/><path d="M0 -32V-41" stroke="#9a5a37" stroke-width="3"/><path d="M1 -41L9 -38.5L1 -36Z" fill="#3f8f86"/><path d="M-4 -14V-4M4 -14V-4" stroke="#c0704a" stroke-width="2"/></g>
     <g fill="#e9b07c" stroke="#9a5a37" stroke-width="2">${[-1,1].map(s=>[0,1,2,3].map(j=>'<rect x="'+px(s>0?2.6:-6.4)+'" y="'+pz(-5.2+j*2.05)+'" width="'+3.8*MAP.k+'" height="'+1.9*MAP.k+'" rx="3"/>').join('')).join('')}</g>
     <g fill="#8b5d47">${[-8,-4,0,4].map((x,i)=>'<rect x="'+px(x-1.6)+'" y="'+pz(-33)+'" width="'+3.2*MAP.k+'" height="'+1.8*MAP.k+'" rx="3" fill="'+['#c35a4a','#e3a13d','#3f8a7c','#7a62a6'][i]+'"/>').join('')}<path d="M${px(-3.4)} ${pz(-34.2)}Q${px(-1)} ${pz(-37.6)} ${px(1.4)} ${pz(-34.2)}Z" fill="#6b4a6e"/></g>
     <g fill="#295b50" font-size="15" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fffbe9" stroke-width="4">
@@ -135,7 +135,7 @@ export function registerPark(game){
     #windMap11 .list{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
     #windMap11 .list button{margin:0;padding:7px 4px;font-size:clamp(11px,3vw,14px);background:#fffbed;color:#244c42;box-shadow:0 2px 0 #55412d42}
     #windMap11 .list button.won{background:#226458;color:white}
-    @media(max-width:480px){#windMap11 .map button span{display:none}#windMap11 .map button{padding:3px}#windMap11 .list{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:480px){#windMap11 .map button span{display:none}#windMap11 .map button{padding:3px}#windMap11 .map button b{width:26px;height:26px;font-size:14px}#windMap11 .list{grid-template-columns:repeat(2,1fr)}}
     </style><div class="map">${mapSvg()}</div><div class="list"></div>`
     game.$('section').append(map)
     STATIONS.forEach((s,i)=>{
@@ -208,7 +208,11 @@ export function registerPark(game){
     tick()
   }
   game.buildPark9=()=>{
-    const {box:b,egg:e,cyl:d,block,twig,v,hoop}=game
+    const {box:b,block,twig,v}=game
+    // park-local primitives with fewer segments than the global smooth ones (the park has thousands)
+    const e=(c,...q)=>game.mesh(game.geo.orb12??=new game.T.SphereGeometry(.5,12,7),c,...q)
+    const d=(c,x,y,z,w,h,dd=w)=>game.mesh(game.geo.tube12??=new game.T.CylinderGeometry(.5,.5,1,14),c,x,y,z,w,h,dd)
+    const hoop=(c,x,y,z,rad,t)=>{const o=game.mesh(game.geo['hp'+rad+','+t]??=new game.T.TorusGeometry(rad,t,6,40),c,x,y,z,1,1,1);o.rotation.x=Math.PI/2;return o}
     const P=game.parkLayout12,night=game.night,dusk=game.phase===2
     const sky=game.scene.children.find(o=>o.isHemisphereLight)
     // Daytime keeps the warm park light; dusk and night keep the global time-of-day light and add lamps.
@@ -252,12 +256,46 @@ export function registerPark(game){
         b(0xa98f6c,(a+x)/2,.3,(c0+z)/2,.35,.6,len,0,0,Math.atan2(x-a,z-c0))
       }
       b(teal,0,.037,4,2.6,.056,1.75)
+      zoneForecourt()
+    }
+    // ── south of the gate: a paved forecourt, the park bus stop and the loop road the family arrives on ──
+    function zoneForecourt(){
+      b(0x9ccc7c,0,-.155,9,58,.27,2.2)
+      b(0xe9d4a8,0,.004,7.3,20,.02,5.6);b(0xd2a874,0,.001,7.3,20.3,.02,5.9)
+      for(let x=-9;x<=9;x+=1.5)b(0xf4e3c0,x,.016,7.3,.08,.012,5.4)
+      b(0x6b6f76,0,.006,12.4,58,.02,4.2);b(0xcfc6b4,0,.03,10.15,58,.06,.3);b(0xcfc6b4,0,.03,14.65,58,.06,.3)
+      for(let x=-27;x<=27;x+=3)b(0xf6efe0,x,.02,12.4,1.4,.012,.12)
+      // zebra crossing straight into the gate
+      for(let k=-2;k<=2;k++)b(0xf6efe0,k*.62,.022,12.4,.36,.012,3.6)
+      // bus shelter with a roof shaped like a chime cap and a route sign (stands east, out of the gate sightline)
+      const sx=6.2,sz=9.2
+      for(const q of [-1,1])b(0x37504f,sx+q*1.3,1.1,sz-.3,.08,2.2,.08)
+      b(0x37504f,sx,1.1,sz-.62,2.7,1.9,.04)
+      b(teal,sx,2.28,sz-.2,3.0,.12,1.3);b(cream,sx,2.38,sz-.2,2.6,.08,1.0)
+      b(0xc0704a,sx,.48,sz-.4,2.2,.08,.4);for(const q of [-1,1])b(0x7c4a32,sx+q*.9,.24,sz-.4,.08,.48,.3)
+      d(0x37504f,sx+1.9,1.25,sz+.3,.06,2.5);b(teal,sx+1.9,2.6,sz+.3,.62,.62,.05);d(cream,sx+1.9,2.6,sz+.34,.42,.03).rotation.x=Math.PI/2
+      block(sx,sz-.3,2.9,1.0)
+      // the little park shuttle waiting at the kerb
+      const bus=game.group(),P0=game.holder;game.holder=bus
+      b(0xf7f0de,0,1.05,0,7.2,1.6,2.3);b(teal,0,.42,0,7.24,.36,2.34);b(teal,0,1.95,0,7.0,.2,2.2)
+      for(let k=-3;k<=2;k++)b(night||dusk?0xfff1c4:0x8fc8d6,k*1.08+.35,1.32,1.16,.86,.62,.02)
+      b(0x37504f,-3.1,1.0,1.16,.7,1.3,.03)
+      b(night||dusk?0xfff1c4:0x8fc8d6,3.61,1.32,0,.02,.7,1.9)
+      for(const wx of [-2.3,2.3])for(const wz of [-1.1,1.1]){const w=d(0x2f2f33,wx,.38,wz,.76,.26);w.rotation.x=Math.PI/2;d(0xcfc6b4,wx,.38,wz*1.05,.36,.08).rotation.x=Math.PI/2}
+      for(let k=0;k<4;k++)e([0xff9db8,0xffd56a,0x7cc6d9,0xf27b6b][k],-1.6+k*1.1,2.22,0,.34,.34,.34)
+      game.holder=P0;bus.position.set(-6,0,12.6);game.batch(bus)
+      // flower beds and benches framing the forecourt
+      for(const s of [-1,1]){
+        b(0xc9a77f,s*7.6,.15,6.4,2.6,.3,1.2);b(0x5d9a4e,s*7.6,.32,6.4,2.4,.06,1.0)
+        for(let k=0;k<6;k++)e([0xff9db8,0xffd56a,0xffffff,0xf27b6b,0xc79bf0,0xff9e6b][k],s*7.6-1+k*.4,.45,6.4+(k%2?.25:-.25),.28,.24,.28)
+        b(0x7c4a32,s*4.6,.44,8.8,1.6,.08,.42);b(0x7c4a32,s*4.6,.72,8.98,1.6,.36,.06);for(const q of [-1,1])b(0x37504f,s*4.6+q*.7,.22,8.8,.06,.44,.42)
+      }
     }
     // ── Zone: crescent lake, boardwalk, lantern platform and the viewing deck ──
     function zoneLake(){
       // low-poly primitives keep this zone's triangle budget small; E and D are the smooth originals for big shapes
       const E=game.egg,D=game.cyl
-      const e=(c,x,y,z,w,h,dd,rz=0,ry=0)=>game.mesh(game.geo.leaf12??=new game.T.SphereGeometry(.5,10,7),c,x,y,z,w,h,dd,rz,ry)
+      const e=(c,x,y,z,w,h,dd,rz=0,ry=0)=>game.mesh(game.geo.leaf12??=new game.T.SphereGeometry(.5,8,5),c,x,y,z,w,h,dd,rz,ry)
       const d=(c,x,y,z,w,h,dd=w)=>game.mesh(game.geo.rod12??=new game.T.CylinderGeometry(.5,.5,1,12),c,x,y,z,w,h,dd)
       const hoop=(c,x,y,z,r,t)=>{const o=game.mesh(game.geo['hl'+r+','+t]??=new game.T.TorusGeometry(r,t,5,36),c,x,y,z,1,1,1);o.rotation.x=Math.PI/2;return o}
       const lit=night||dusk,L=P.LAKE,n=L.length
@@ -322,7 +360,7 @@ export function registerPark(game){
         const ix=22.4,iz=-21.5
         D(0xe3cf9f,ix,.05,iz,3.3,.1);E(0x86ba6f,ix,.1,iz,2.8,.55,2.4);e(0x9ccc7c,ix-.3,.26,iz+.2,1.8,.35,1.5)
         for(const [dx,dz,s] of [[1.4,.6,.6],[-1.3,.8,.5],[.9,-1.1,.7],[-1,-.9,.45],[1.6,-.3,.4]])e(0xa89c86,ix+dx,.14,iz+dz,s,s*.6,s*.8,0,dx)
-        const orb=game.geo.leaf12??=new game.T.SphereGeometry(.5,10,7),cone=game.geo.pine12??=new game.T.ConeGeometry(1,1,9,1)
+        const orb=game.geo.leaf12??=new game.T.SphereGeometry(.5,8,5),cone=game.geo.pine12??=new game.T.ConeGeometry(1,1,9,1)
         const leaf=[[0xffb6c8,0xf59ab4],[0x74ae62,0x5a9a5a],[0xe98a3c,0xd9612f],[0x8fb0a0,0x6c9484]][season]
         d(0x7a4b34,ix+.5,1,iz-.5,.24,2);for(let j=0;j<3;j++)game.mesh(orb,leaf[j%2],ix+.5+(j-1)*.45,2.3+.3*(j%2),iz-.5+.15*j,1.6,1.5,1.5)
         d(0x7a4b34,ix-.7,.8,iz-.3,.2,1.6);for(let q=0;q<3;q++)game.mesh(cone,q?0x3e7d5a:0x2f6a4f,ix-.7,1.4+q*.62,iz-.3,1-q*.25,1.1,1-q*.25)
@@ -416,7 +454,7 @@ export function registerPark(game){
       const glass=glow?0xfff1c4:0xbfe6ee,stone=0xe4d2b0,iron=0x3d3532,wood2=0x7c4a32
       const M=(g,c,x,y,z,sx,sy,sz,rz=0,ry=0)=>game.mesh(g,c,x,y,z,sx,sy,sz,rz,ry)
       const shade=c=>((c>>16&255)*.78<<16)+((c>>8&255)*.78<<8)+((c&255)*.78|0)
-      const bead=game.geo.bead12??=new game.T.SphereGeometry(.5,8,6),pb=(c,...r)=>M(bead,c,...r)
+      const bead=game.geo.bead12??=new game.T.SphereGeometry(.5,6,4),pb=(c,...r)=>M(bead,c,...r)
       const cone=game.geo.cone12??=new game.T.ConeGeometry(.5,1,12)
       const pyr=game.geo.pyr12??=new game.T.ConeGeometry(.5,1,4).rotateY(Math.PI/4)
       const oct=game.geo.oct12??=new game.T.CylinderGeometry(.5,.5,1,10)
@@ -489,11 +527,13 @@ export function registerPark(game){
         [0xf6c08f,0x8b3b2f,'tower',4.6,'paw',red]
       ]
       const goodsC=[0xff9db8,0xffd56a,0x7cc6d9,0xf27b6b,0xb79be0,0x8fd17c]
+      // everything above the shopfronts goes into one cut-away group per side
+      const upper={'-1':game.group(),'1':game.group()}
       for(const s of [-1,1])for(let j=0;j<4;j++){
-        const n=j+(s>0?4:0),[wall,trim,crown,h,ic,aw]=shops[n]
+        const n=j+(s>0?4:0),[wall,trim,crown,h,ic,aw]=shops[n],c0=game.holder.children.length
         const zc=-.15-j*1.8,x=s*4.5,F=o=>s*(2.62-o),south=zc+.87
         // body, plinth, cornice
-        b(wall,x,h/2,zc,3.8,h,1.74)
+        b(wall,x,1.15,zc,3.8,2.3,1.74);b(wall,x,(h+2.3)/2,zc,3.8,h-2.3,1.74)
         b(stone,x,.16,zc,3.86,.32,1.8)
         b(trim,x,h+.06,zc,3.94,.12,1.84);b(cream,x,h+.15,zc,3.86,.06,1.8)
         for(const k of [-1,1])b(cream,F(.04),1.3,zc+k*.8,.1,2.6,.13)
@@ -601,8 +641,14 @@ export function registerPark(game){
           M(cone,trim,tx,th+.8,tz,1.18,1.5,1.18);d(gold,tx,th+1.7,tz,.04,.5)
           pb(gold,tx,th+1.6,tz,.12,.12,.12);b(aw,tx+s*.14,th+1.84,tz,.26,.15,.02)
         }
+        for(const o of game.holder.children.slice(c0))if(o.isMesh&&o.position.y>2.3)upper[s].add(o)
       }
-      for(const s of [-1,1])block(s*4.5,-2.85,3.6,7.4)
+      for(const s of [-1,1]){block(s*4.5,-2.85,3.6,7.4);game.batch(upper[s])}
+      // Lion behind a row (on the plaza or the south ring) cuts away that row's upper floors
+      game.motions.push(()=>{
+        const p=game.cat.position
+        for(const s of [-1,1])upper[s].visible=!(Math.cos(game.rot)>.7&&p.z<-6.3&&p.z>-13.5&&p.x*s>1.9&&p.x*s<7.2)
+      })
       // lamps sit on the shop frontage line, inside the shop collision strip
       for(let j=0;j<4;j++)for(const s of [-1,1]){
         const z=.7-j*1.8
@@ -615,7 +661,7 @@ export function registerPark(game){
     function zoneHub(){
       // low-poly primitives keep this zone's triangle budget small; E and D are the smooth originals for big shapes
       const E=game.egg,D=game.cyl
-      const e=(c,x,y,z,w,h,dd,rz=0,ry=0)=>game.mesh(game.geo.leaf12??=new game.T.SphereGeometry(.5,10,7),c,x,y,z,w,h,dd,rz,ry)
+      const e=(c,x,y,z,w,h,dd,rz=0,ry=0)=>game.mesh(game.geo.leaf12??=new game.T.SphereGeometry(.5,8,5),c,x,y,z,w,h,dd,rz,ry)
       const d=(c,x,y,z,w,h,dd=w)=>game.mesh(game.geo.rod12??=new game.T.CylinderGeometry(.5,.5,1,12),c,x,y,z,w,h,dd)
       const hoop=(c,x,y,z,r,t)=>{const o=game.mesh(game.geo['hl'+r+','+t]??=new game.T.TorusGeometry(r,t,5,36),c,x,y,z,1,1,1);o.rotation.x=Math.PI/2;return o}
       const [hx,hz]=HUB
@@ -1192,7 +1238,7 @@ export function registerPark(game){
     pavilion(5,1.4,1.4,()=>{
       // low-poly primitives keep this zone's triangle budget small; E and D are the smooth originals for big shapes
       const E=game.egg,D=game.cyl
-      const e=(c,x,y,z,w,h,dd,rz=0,ry=0)=>game.mesh(game.geo.leaf12??=new game.T.SphereGeometry(.5,10,7),c,x,y,z,w,h,dd,rz,ry)
+      const e=(c,x,y,z,w,h,dd,rz=0,ry=0)=>game.mesh(game.geo.leaf12??=new game.T.SphereGeometry(.5,8,5),c,x,y,z,w,h,dd,rz,ry)
       const d=(c,x,y,z,w,h,dd=w)=>game.mesh(game.geo.rod12??=new game.T.CylinderGeometry(.5,.5,1,12),c,x,y,z,w,h,dd)
       const hoop=(c,x,y,z,r,t)=>{const o=game.mesh(game.geo['hl'+r+','+t]??=new game.T.TorusGeometry(r,t,5,36),c,x,y,z,1,1,1);o.rotation.x=Math.PI/2;return o}
       const [x,z]=STATIONS[5].at,lit=night||dusk
@@ -1343,7 +1389,9 @@ export function registerPark(game){
           }
           if(ride?.i===i&&a===0){
             const angle=rotor.rotation.y
-            game.cat.position.set(x+r*Math.sin(angle),y+(i?.14:.48),z+r*Math.cos(angle))
+            // sit forward of the chair back / carousel pole (seat-local +z)
+            const k=i?.27:.17,q=angle+Math.PI/2
+            game.cat.position.set(x+r*Math.sin(angle)+k*Math.sin(q),y+(i?.14:.48),z+r*Math.cos(angle)+k*Math.cos(q))
             game.cat.rotation.y=angle+Math.PI/2
           }
         }
@@ -1352,42 +1400,112 @@ export function registerPark(game){
     // ── Zone: woodland belts, garden shrubs and the northern ridge ──
     // Trees never stand within a sightline south of a walkable cell, so Lion stays in view.
     function zoneForest(){
-      const trees=[],reserved=[[-7.6,7.6,-6.4,3.4],[-16.6,-7.4,-14,-4.6],[7.2,16.4,-14,-4.6],[-12,9,-38,-30.2],[13,18.4,-32.4,-27.2],[-22,-17.6,-25,-22]]
+      const trees=[],reserved=[[-7.6,7.6,-6.4,3.4],[-16.6,-7.4,-14,-1.2],[7.2,16.4,-14,-1.2],[-12,9,-38,-30.2],[13,18.4,-32.4,-27.2],[-22,-17.6,-25,-22]]
       const walkNear=(x,z,r)=>{for(let a=0;a<8;a++){const u=x+r*Math.cos(a*tau/8),w=z+r*Math.sin(a*tau/8);if(P.onWalk(u,w)||P.onBridge(u,w))return true}return P.onWalk(x,z)}
       const hidesWalk=(x,z,h)=>{for(let k=.8;k<h*1.35;k+=.7)for(const dx of [-1,0,1])if(P.onWalk(x+dx,z-k)||P.onBridge(x+dx,z-k))return true;return false}
+      const nearWater=(x,z,r)=>{for(let a=0;a<6;a++)if(P.onWater(x+r*Math.cos(a*tau/6),z+r*Math.sin(a*tau/6)))return true;return false}
       const big=P.OUTLINE.map(([x,z])=>[x*1.22,(z+16)*1.18-16])
-      const leaf=[[0xffb6c8,0x8cc069,0x5f9b5a],[0x74ae62,0x5a9a5a,0x3f7f52],[0xe98a3c,0xd9612f,0xa9a04a],[0x8fb0a0,0x6c9484,0x557a6c]][season]
-      const orb=game.geo.leaf12??=new game.T.SphereGeometry(.5,10,7)
-      for(let gx=-34;gx<=34;gx+=2.05)for(let gz=-46;gz<=9;gz+=2.05){
-        const x=gx+(hash(gx,gz)-.5)*1.4,z=gz+(hash(gz,gx)-.5)*1.4
-        if(z>5.5&&Math.abs(x)<6)continue
-        if(!P.onWalk(x,z)&&!walkNear(x,z,1.35)&&!P.onWater(x,z)&&!P.onWater(x+1,z)&&!P.onWater(x-1,z)&&(x<16||!P.onWater(x-2,z))&&inPoly(x,z,big)&&!reserved.some(([a,c,f,g])=>x>a&&x<c&&z>f&&z<g)){
-          const r=hash(x*3,z*5),pine=z<-24&&x>8||x<-20&&z<-14||r<.18
-          let h=pine?4.6+r*2.4:3.6+r*2
-          if(hidesWalk(x,z,h)){
-            // low garden shrub with blossoms instead of a tall tree
-            if(r<.6){game.mesh(orb,leaf[2],x,.42,z,1.3,.9,1.2);if(r<.3)game.mesh(orb,season===3?0xf4f8fa:leaf[0],x+.2,.86,z,.3,.24,.3)}
-            continue
-          }
-          d(0x7a4b34,x,h*.22,z,.32,h*.44)
-          if(pine){const cone=game.geo.pine12??=new game.T.ConeGeometry(1,1,9,1);for(let q=0;q<3;q++)game.mesh(cone,q?0x3e7d5a:0x2f6a4f,x,h*.42+q*h*.2,z,1.6-q*.38,h*.38,1.6-q*.38)}
-          else{for(let j=-1;j<=1;j++)game.mesh(orb,leaf[(j+1+(r>.7?0:1))%3],x+j*.6,h*.62+.5*Math.cos(j+r*3),z+.2*j,2.2,2.3+r*.6,2.1)
-            if(season===3)game.mesh(orb,0xf4f8fa,x,h*.62+1.05,z,1.8,.7,1.7)}
-          trees.push([x,z,pine?1.4:2])
+      // low-poly kit: ~56-tri crowns, 6-sided trunks, 7-sided cones
+      const crown=game.geo.crown12??=new game.T.SphereGeometry(.5,7,5)
+      const stem=game.geo.stem12??=new game.T.CylinderGeometry(.42,.5,1,6,1)
+      const spire=game.geo.spire12??=new game.T.ConeGeometry(1,1,7,1)
+      const droop=game.geo.droop12??=new game.T.ConeGeometry(1,1,8,1,true)
+      const C=(c,x,y,z,w,h,dd,rz=0,ry=0)=>game.mesh(crown,c,x,y,z,w,h,dd,rz,ry)
+      const winter=season===3,snow=0xf2f6f8
+      // species palettes per season [spring, summer, autumn, winter]
+      const pal={
+        oak:[[0x8cc069,0x7bb35e,0x9fcf74],[0x5a9a5a,0x4e8f55,0x6aa862],[0xd9912f,0xc9a04a,0xb5763a],[0x6c9484,0x7c9f8c,0x5d8576]],
+        maple:[[0xa04a5a,0xb35a62],[0x9b4a52,0xb8574a],[0xe0502f,0xf0752f],[0x8a5a50,0x9a6a5a]],
+        blossom:[[0xffb6c8,0xffc9d6],[0x7cb860,0x8cc069],[0xe98a3c,0xf0a850],[0xf28aa8,0xffd0dc]],
+        poplar:[[0x6aa25a],[0x4f8a4e],[0xe3c04a],[0x5f7f6a]],
+        pine:[[0x3e7d5a,0x2f6a4f],[0x3e7d5a,0x2f6a4f],[0x3e7d5a,0x2f6a4f],[0x3e7d5a,0x2f6a4f]],
+        birch:[[0xb6d672,0xc6e08a],[0x9cc86a,0xa9d47a],[0xf2d04a,0xe6b83a],[0xc9d2b8,0xd8ddc8]],
+        willow:[[0xa9d47a],[0x8cc069],[0xc9c060],[0x9fb98a]]
+      }
+      const pick=(k,r)=>{const l=pal[k][season];return l[Math.floor(r*l.length)%l.length]}
+      const species=(x,z,r)=>{
+        if(nearWater(x,z,3.2))return r<.45?'willow':r<.7?'birch':'oak'
+        if(x>8&&z<-23)return r<.6?'pine':r<.8?'oak':'maple'
+        if(x<-13&&z<-13)return r<.4?'pine':r<.65?'poplar':r<.85?'oak':'birch'
+        if(z>-11)return r<.38?'blossom':r<.58?'poplar':r<.85?'oak':'maple'
+        return r<.42?'oak':r<.6?'maple':r<.74?'poplar':r<.86?'pine':'birch'
+      }
+      const plant=(k,x,z,s,r)=>{
+        const lean=(r-.5)*.08
+        if(k==='pine'){
+          const h=(4.4+r*2.6)*s
+          game.mesh(stem,0x6a4330,x,h*.14,z,.26*s,h*.28,.26*s)
+          for(let q=0;q<3;q++){const w=(1.5-q*.38)*s;game.mesh(spire,q?pal.pine[0][0]:pal.pine[0][1],x,h*(.38+q*.2),z,w,h*.34,w,0,r*q)}
+          if(winter)game.mesh(spire,snow,x,h*.86,z,.42*s,h*.14,.42*s)
+          return h
         }
+        if(k==='poplar'){
+          const h=(4.8+r*2)*s
+          game.mesh(stem,0x7a4b34,x,h*.12,z,.22*s,h*.24,.22*s)
+          C(pick(k,r),x,h*.56,z,1.15*s,h*.82,1.1*s,lean)
+          C(pick(k,1-r),x+.12*s,h*.42,z+.1,1.0*s,h*.4,1.0*s)
+          return h
+        }
+        if(k==='birch'){
+          const h=(3.6+r*1.6)*s
+          game.mesh(stem,0xf1efe6,x,h*.32,z,.2*s,h*.64,.2*s,lean)
+          for(const y of [.2,.38,.52])b(0x3a3530,x,h*y,z+.1*s,.21*s,.05,.02)
+          C(pick(k,r),x-.35*s,h*.72,z,1.2*s,1.4*s,1.1*s);C(pick(k,1-r),x+.38*s,h*.82,z+.1,1.0*s,1.2*s,1.0*s)
+          return h
+        }
+        if(k==='willow'){
+          const h=(3.4+r*1.2)*s
+          game.mesh(stem,0x6d4a36,x,h*.3,z,.34*s,h*.6,.34*s,lean)
+          C(pick(k,r),x,h*.86,z,2.2*s,1.1*s,2.1*s)
+          game.mesh(droop,pick(k,1-r),x,h*.56,z,1.25*s,h*.72,1.2*s,Math.PI)
+          return h
+        }
+        // round crowns: oak, maple and the blossom trees (plum blossom in winter)
+        const h=(k==='blossom'?3.2+r*1.2:3.8+r*2)*s,n=k==='oak'&&r>.45?3:2
+        game.mesh(stem,k==='blossom'?0x5a3a32:0x7a4b34,x,h*.24,z,.3*s,h*.48,.3*s,lean)
+        if(k==='blossom')for(const q of [-1,1])b(0x5a3a32,x+q*.32*s,h*.5,z,.07,h*.36,.07,0,q*.6)
+        for(let j=0;j<n;j++){
+          const a=r*7+j*2.4,o=n===3?.62:.48
+          C(pick(k,(r+j*.37)%1),x+o*s*Math.cos(a),h*(.66+.06*j),z+.35*o*s*Math.sin(a),(2.0-.25*j)*s,(1.9+r*.5)*s,(1.9-.2*j)*s,0,a)
+        }
+        if(winter&&k!=='blossom')C(snow,x,h*.66+1.0*s,z,1.5*s,.5*s,1.4*s)
+        return h
+      }
+      // jittered cells with noise clearings, so groves and glades replace the old grid
+      for(let gx=-34;gx<=34;gx+=1.9)for(let gz=-46;gz<=9;gz+=1.9){
+        const n=hash(Math.floor(gx/7),Math.floor(gz/7))*.6+hash(gx*.37,gz*.53)*.4
+        if(n<.3)continue
+        const x=gx+(hash(gx,gz)-.5)*1.7,z=gz+(hash(gz,gx)-.5)*1.7
+        if(z>4.4&&Math.abs(x)<11.5||z>9.4&&z<15.6)continue
+        if(P.onWalk(x,z)||walkNear(x,z,1.35)||P.onWater(x,z)||nearWater(x,z,.9)||!inPoly(x,z,big)||reserved.some(([a,c,f,g])=>x>a&&x<c&&z>f&&z<g))continue
+        const r=hash(x*3,z*5),k=species(x,z,hash(z*7,x*2)),s=.75+hash(x*11,z*13)*.6
+        const est=(k==='pine'?6:k==='poplar'?6.4:k==='blossom'?4:5)*s
+        if(hidesWalk(x,z,est)){
+          // low garden shrubs and flowering bushes instead of a tall tree
+          if(r<.65){
+            C(pick('oak',r),x,.4,z,1.2+r*.5,.8+r*.3,1.1+r*.4)
+            if(r<.35)for(let q=0;q<3;q++)C(winter?pal.blossom[3][q%2]:[0xff9db8,0xffd56a,0xffffff][q],x+.4*Math.cos(q*2.1+r*5),.78,z+.3*Math.sin(q*2.1+r*5),.22,.18,.22)
+          }
+          continue
+        }
+        plant(k,x,z,s,r)
+        trees.push([x,z,k==='pine'||k==='poplar'?1.3:1.9*s])
       }
       game.parkTrees12=trees
-      // the ridge beyond the north edge
+      // the ridge beyond the north edge: layered low-poly hills with a fringe of distant firs
+      const hill=game.geo.hill12??=new game.T.SphereGeometry(.5,12,5,0,tau,0,Math.PI/2)
       for(let k=0;k<14;k++){
-        const x=k*6.2-40,h=9+5*Math.sin(k*1.7)+3*Math.cos(k*.6)
-        e([0x5f8f68,0x6f9e6c,0x7aa874][k%3],x,0,-48-2*Math.sin(k),15,h,11)
+        const x=k*6.2-40,h=9+5*Math.sin(k*1.7)+3*Math.cos(k*.6),z=-48-2*Math.sin(k)
+        game.mesh(hill,[0x5f8f68,0x6f9e6c,0x7aa874][k%3],x,0,z,15,h*2,11)
+        game.mesh(hill,[0x86b07a,0x7aa874,0x92ba84][k%3],x+3,0,z+6,9,h*.9,7)
+        for(let q=0;q<3;q++)game.mesh(spire,0x3f6f55,x-4+q*3.6,h*(.55+.1*Math.sin(q+k)),z+2.4,.9,2.2,.9)
       }
     }
     // ── Lamps: along every path, on the outer edge, plus a few warm point lights after dusk ──
     function zoneLights(){
       // low-poly primitives keep this zone's triangle budget small; E and D are the smooth originals for big shapes
       const E=game.egg,D=game.cyl
-      const e=(c,x,y,z,w,h,dd,rz=0,ry=0)=>game.mesh(game.geo.leaf12??=new game.T.SphereGeometry(.5,10,7),c,x,y,z,w,h,dd,rz,ry)
+      const e=(c,x,y,z,w,h,dd,rz=0,ry=0)=>game.mesh(game.geo.leaf12??=new game.T.SphereGeometry(.5,8,5),c,x,y,z,w,h,dd,rz,ry)
       const d=(c,x,y,z,w,h,dd=w)=>game.mesh(game.geo.rod12??=new game.T.CylinderGeometry(.5,.5,1,12),c,x,y,z,w,h,dd)
       const hoop=(c,x,y,z,r,t)=>{const o=game.mesh(game.geo['hl'+r+','+t]??=new game.T.TorusGeometry(r,t,5,36),c,x,y,z,1,1,1);o.rotation.x=Math.PI/2;return o}
       let n=0
@@ -1433,5 +1551,28 @@ export function registerPark(game){
       return n
     }
     zoneForest();zoneLights()
+    // Spatial batching: the global pass would merge every copy of a shape across the whole park into
+    // one instanced mesh whose bounds cover everything, so nothing could be frustum-culled. Bucket the
+    // heavier static meshes into 16 m cells (ground slabs and cheap shapes in one shared batch) and batch each cell on its own.
+    const cells={},W=game.world
+    for(const o of [...W.children]){
+      if(!o.isMesh||o.userData.dynamic)continue
+      const geo=o.geometry,tris=(geo.index?geo.index.count:geo.attributes.position.count)/3
+      // cheap shapes (boxes, small cones) stay in one park-wide batch: splitting them costs calls, saves nothing
+      const big=Math.max(o.scale.x,o.scale.z)>9||tris<50
+      const k=big?'big':Math.floor((o.position.x+48)/16)+','+Math.floor((o.position.z+60)/16)
+      ;(cells[k]??=game.group(W)).add(o)
+    }
+    for(const g of Object.values(cells)){
+      game.batch(g)
+      // tiny trims (beads, bolts, slats) add nothing to the shadow map: keep them out of the shadow pass
+      for(const m of g.children)if(m.isInstancedMesh&&m.castShadow){
+        m.geometry.boundingSphere||m.geometry.computeBoundingSphere()
+        let big=0;const M=new game.T.Matrix4()
+        for(let i=0;i<m.count;i++){m.getMatrixAt(i,M);big=Math.max(big,M.getMaxScaleOnAxis())}
+        if(big*m.geometry.boundingSphere.radius<.16)m.castShadow=false
+      }
+    }
+    game.parkCells12=Object.keys(cells).length
   }
 }
