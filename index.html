@@ -6515,7 +6515,7 @@ function stray12(name,coat,x,z,id){
 }
 function outdoorPerson12(name,kind,x,z,id){
  let g=people[id%4].clone();g.getObjectByName('gear')?.removeFromParent();g.position.set(x,.08,z);g.rotation.set(0,id*.72,0);g.visible=true;g.scale.setScalar(.88+(id%3)*.06);for(let k of ['RLeg','LLeg'])g.getObjectByName(k+id%4).rotation.x=0;
- g.traverse(o=>{if(o.material?.color&&o.isMesh){o.material=o.material.clone();if(['648ca7','f6a455'].includes(o.material.name))o.material.color.setHex([0x567f89,0x88995e,0xbf826e][id%3])}});world.add(g);
+ vary7(g,id%4,id*7+name.length);world.add(g);
  let fn=()=>encounter12(name,kind);mark(name,x,2.5,z,()=>move(x+.8,z+.5,fn),7);targets.push([g,x+.8,z+.5,fn]);
  let a=g.getObjectByName('Right'+id%4),b=g.getObjectByName('Left'+id%4);
  if(kind==='angler'){let old=holder;holder=g;twig(v(.4,1,.35),v(1.8,2.1,.4),.032,0x654532);twig(v(1.8,2.1,.4),v(2,.06,.4),.009,0xbec4b4);holder=old}
@@ -6637,11 +6637,12 @@ function villa20(x,z){
  for(let k of [-1,1]){
  for(let i=0;i<2;i++){
  let X=x+k*(2.26+i*1.6),Z=z+4.39
- cyl(wood,X,.9,Z,.16,1.8)
+ cyl(wood,X,.9,Z,.16,1.8);block(X,Z,.3,.3)
  for(let j=0;j<9;j++)egg([0xf5c3bd,0xd96277,0xffe2c6][j%3],X+.5*Math.sin(j*2.4),1.85+j%3*.22,Z+.32*Math.cos(j*2.4),.7,.59,.61)
  }
- box(0x6c985f,x+k*3.32,.45,z+5.39,3.82,.77,.64,.13)
- box(c,x+k*3.53,.59,z+5.87,3.98,1.14,.29);box(r,x+k*3.53,1.19,z+5.87,4.12,.12,.37)
+ // Front hedge + low wall stop at the villa's side walls so the street lane stays clear; both are solid now.
+ box(0x6c985f,x+k*3.07,.45,z+5.39,2.95,.77,.64,.13)
+ box(c,x+k*3.07,.59,z+5.87,3.06,1.14,.29);box(r,x+k*3.07,1.19,z+5.87,3.2,.12,.37);block(x+k*3.07,z+5.55,3.06,.95)
  box(stone,x+k*1.41,1.56,z+5.72,.22,3.1,.22);light20(egg(0xffdead,x+k*1.41,2.49,z+5.98,.43,.54,.4))
  }
  for(let i=0;i<7;i++)box(0x885c43,x,3.13,z+4.76+i*.24,3.54,.18,.155)
@@ -6978,14 +6979,16 @@ function dress19(){
 }
 const glass19=new T.MeshStandardMaterial({color:0xdaf6ff,transparent:true,opacity:.2,roughness:.15,depthWrite:false})
 function closet19(shop=false){
- show(shop?'桃桃的宠物店':'Lion 的衣橱','余额 '+purse.cash+' 金币 · '+(shop?'购买后自动穿上':'去南门宠物店解锁新装扮'),[
- ...(shop?[['买罐头 · 5 金币（有 '+purse.food[0]+'）',()=>buy(0,5)],['买冻干 · 3 金币（有 '+purse.food[1]+'）',()=>buy(1,3)]]:[]),
+ // Goods are shown as cards with small rendered models instead of text-only buttons.
+ let items=[
+ ...(shop?[{img:thumb7('can'),name:'来喜罐头',sub:'5 金币 · 有 '+purse.food[0],fn:()=>buy(0,5)},{img:thumb7('dry'),name:'鸡肉冻干',sub:'3 金币 · 有 '+purse.food[1],fn:()=>buy(1,3)}]:[]),
  ...suits19.flatMap(([name,cost],i)=>{let own=purse.owned.includes(i)
  if(!own&&!shop)return []
- return [[(i===purse.wear?'✓ ':'')+name+(own?' · 换上':' · '+cost+' 金币'),()=>{
+ return [{img:thumb7('suit'+i),name,on:i===purse.wear,sub:i===purse.wear?'✓ 穿着':own?'换上':cost+' 金币',fn:()=>{
  if(!own){if(!cash19(-cost,name))return speak('金币不够，再做几个任务吧');purse.owned.push(i)}
- purse.wear=i;dress19();save();speak('换上了'+name)
- }]]}),...(!shop?[['去宠物店',()=>quick13('store19')]]:[])])
+ purse.wear=i;dress19();save();speak('换上了'+name);closet19(shop)
+ }}]})]
+ cards7(shop?'桃桃的宠物店':'Lion 的衣橱','余额 '+purse.cash+' 金币 · '+(shop?'点一下就能买，衣服买下后自动穿上':'去南门宠物店解锁新装扮'),items,!shop?[['去宠物店',()=>quick13('store19')]]:[])
  function buy(i,price){if(!cash19(-price,i?'冻干':'罐头'))return speak('金币不足');purse.food[i]++;save();closet19(true)}
 }
 function care19(){
@@ -7111,7 +7114,7 @@ function build19(){
  box(0x59b8ae,0,.57,0,.69,.28,1.92,.1);box(0x398878,0,.8,-.39,.73,.54,1.07,.13);box(wood,0,1.12,-.4,.77,.17,1.21,.07)
  box(0x83d4c0,0,1,.72,.69,.95,.28,.11);egg(0xffed9c,0,1.34,.91,.38,.38,.2);twig(v(-.55,1.43,.71),v(.55,1.43,.71),.092,dark)
  box(0xdfab64,0,1.13,1.28,.95,.58,.87,.08);box(0xdfab64,0,1.1,-1.23,1.06,.47,.86,.06)
- });batch(scoot)
+ });batch(scoot);block(-94.2,13.05,3.3,.95)
  let swing=P.swing=makeObj13(()=>{for(let k of [-1,1])cyl(0x966039,k*.73,-1.4,0,.06,2.8);box(0xee9360,0,-2.8,0,1.72,.17,1.32,.06);box(0xf9b766,0,-2.38,-.58,1.72,.84,.13)})
  swing.position.set(-56,3.6,-26)
  for(let k of [-1,1])for(let j of [-1,1])twig(v(-56+k*1.39,0,-26+j*1.2),v(-56+k*1.39,3.66,-26),.17,teal)
@@ -7129,7 +7132,7 @@ function build19(){
  box(c,a,3.43,b-1.87*k,w,.96,.48)
  if(id==='vet19'){box(white,a,7.34,Z+2.7,4.5,4.55,.2);box(c,a,7.34,Z+2.88,3.37,.91,.16);box(c,a,7.34,Z+2.88,.91,3.37,.16)}
  else for(let j=-3;j<=3;j++)box(j%2?c:cream,a+j,2.79,b-k*1.57,1,.16,1.48)
- label17(title,a,3.49,b-1.5*k,6)
+ label17(title+(shops7[id]?' · 进店':''),a,3.49,b-1.5*k,6)
  if(north){let o=P[id]=resident15(i,.92,{ef9266:0xe2faf8,'648ca7':c,e78795:c});o.position.set(a-.72,.09,b-1.17*k);o.rotation.y=north?.55:2.63
  motions.push(()=>{o.visible=wide11||o.position.distanceToSquared(cat.position)<600});let fn=id==='vet19'||id==='bath19'?care19:()=>quick13(id)
  targets.push([o,a,b,fn])}else P[id]=null
@@ -7303,9 +7306,8 @@ function life17(){
  box(0x597777,x,1.51,30.74,7.9,2.56,.13)
  for(let j=-3;j<=3;j++)box(0xede4d1,x+j*1.13,1.56,30.65,.076,2.44,.11)
  box(0x534d43,x,3.97,33,8.78,.21,4.78)
- box(c,x,3.37,30.61,8.56,1.04,.33);label17(name,x,3.39,30.37,5.94)
+ box(c,x,3.37,30.61,8.56,1.04,.33);label17(name+' · 进店',x,3.39,30.37,5.94)
  for(let j=0;j<14;j++)box(j%2?0xfff3d7:c,x-3.91+j*.6,2.67,30.1,.6,.14,1.33)
- box(0x8c603c,x,.49,29.34,2.65,.86,.61);box(0xe7bf83,x,.97,29.34,2.8,.1,.73);block(x,29.34,2.65,.7)
  // Shopfront: the stall moved indoors (walk-in), the street side keeps window displays.
  for(let k of [-1,1]){
  let X=x+k*2.55
@@ -7355,11 +7357,14 @@ function life17(){
  person('flowers',1,-65,-4.85,0x72965a,.95)
  for(let j=0;j<8;j++){let x=-64+j*.37;cyl(0xa06941,x,.26,-5.1,.36,.5);cyl(green,x,.64,-5.1,.046,.42);egg(j%2?0xff8e87:0xffcb57,x,.89,-5.1,.35,.33,.36)}
  for(let [n,x,z,d,vertical] of [['春',-72,-20,19,false],['禾',-72,-15.55,16,false],['枫',-120,-43.4,36,false],['秋',-119,-38.6,32,false],['雪',-106,13.64,28,false],['山',-70,18.42,20,false],['海',-78.44,-61,18,true],['橙',-73.63,-61,19,true],['杉',-56,-85,22,false],['夏',-86,27.8,18,false],['冬',-105,3.45,25,false],['云',-120,-66.35,33,false]]){
- let i=n.charCodeAt(0)%4,o=person(null,i,x,z,[0x357d8a,0xbc745a,0x8c97b3,0xd3924d][i],0,.84+i*.034),start=rand()*2*Math.PI
+ let i=n.charCodeAt(0)%4,o=vary7(person(null,i,x,z,null,0,.88),i,n.charCodeAt(0)),start=rand()*2*Math.PI
  let target=[o,x,z,()=>show('散步的邻居','今天去哪里逛逛？',[['去南门取快递',()=>quick13('parcel')],['找霖霖',()=>quick13('lin')],['打招呼',()=>effect('邻居笑着挥了挥手。','mood',3)]])]
  targets.push(target)
+ // The stroll lane is trimmed (once everything is built) to its longest stretch clear of walls, hedges and parked cars.
+ let lo=0,span=0,clear=k=>{let px=x+(vertical?0:k),pz=z+(vertical?k:0);return !blocks.some(([a,b,w,h])=>Math.abs(px-a)<w+.14&&Math.abs(pz-b)<h+.14)}
  motions.push(()=>{
- let a=clock*1.65/d+start,t=(.5+.49*Math.sin(a))*d,s=Math.tanh(Math.cos(a)*7)
+ if(span===0){span=-1;let from=null;for(let k=0;k<=d+1e-6;k+=.25){if(!clear(k)){from=null;continue}from??=k;if(k-from>span){span=k-from;lo=from}}span=Math.max(span,.01)}
+ let a=clock*1.65/Math.max(span,6)+start,t=lo+(.5+.49*Math.sin(a))*span,s=Math.tanh(Math.cos(a)*7)
  o.position.set(x+(vertical?0:t),.09,z+(vertical?t:0));o.rotation.y=vertical?(1-s)*1.57:s*1.57
  target[1]=o.position.x;target[2]=o.position.z+.68
  o.visible=wide11||o.position.distanceToSquared(cat.position)<530
@@ -7393,7 +7398,7 @@ function life17(){
  let autoRide=world19.ridePhase
  let sc=world19.scoot
  if(sc){
- sc.visible=true;sc.position.set(-103.5,.08,12.16);sc.rotation.y=1.12
+ sc.visible=true;sc.position.set(-94.2,.08,13.05);sc.rotation.y=1.57
  if(autoRide){motor19(-94,16.4,(clock%85)/20);t[1]=t2[1]=lin17.position.x;t[2]=t2[2]=lin17.position.z;leash.visible=false;return}
  if(E13.props?.id==='ride19'){leash.visible=false;return}
  if(E13.props?.id?.startsWith('dog')){leash.visible=false;lin17.position.set(-102.18,.09,6.86);return}
@@ -7433,13 +7438,14 @@ function traffic17(){
  g.position.set(x,.06,z);g.rotation.y=yaw;batch(g);return g
  }
  let i=0
- for(let [x,z] of [[-101,-84],[-96,-84],[-88,-84],[-116,-15],[-110,-15],[-95, -15],[-69,-67],[-63,-67],[-57,-67],[-69,13],[-59,13],[-114,4],[-109,4],[-116,27.8],[-107,27.8],[-48,27.8]]){
+ for(let [x,z] of [[-101,-84],[-96,-84],[-88,-84],[-116,-15],[-110,-15],[-95, -15],[-69,-67],[-63,-67],[-69,13],[-59,13],[-114.6,3.6],[-109.5,3.6],[-116,27.8],[-107,27.8],[-48,27.8]]){
  let g=auto(i++,x,z,1.57);block(x,z,3.28,1.63)
  }
  let loops=[
- [[-125,-86],[-77,-86],[-77,-42],[-125,-42]],
- [[-105,-17],[-77,-17],[-77,15],[-105,15]],
- [[-48,-86],[-14,-86],[-14,-42],[-48,-42]],
+ // Lanes checked against every collision box: they skirt the villa, street trees and parked cars.
+ [[-126.4,-86],[-75.9,-86],[-75.9,-42],[-126.4,-42]],
+ [[-106.8,-17.6],[-75.9,-17.6],[-75.9,15],[-106.8,15]],
+ [[-49.4,-87.4],[-12.6,-87.4],[-12.6,-42],[-49.4,-42]],
  [[-135,-90],[-135,23],[-4,23],[-4,25],[-137,25],[-137,-90]]]
  for(let [k,path] of loops.entries()){
  let convoy=[],n=k===3?5:3
@@ -7779,6 +7785,52 @@ function resident15(i,scale,colors){
  for(let n of ['Right','Left','RLeg','LLeg'])o.getObjectByName(n+i).rotation.set(0,0,0)
  o.traverse(m=>{if(m.isMesh&&colors[m.material.name]){m.material=m.material.clone();m.material.color.setHex(colors[m.material.name])}})
  world.add(o);return o
+}
+// Street variety: each passer-by gets their own hair, skin, clothes, height and accessories (seeded, so it stays stable between visits).
+const hairs7=['483337','673f34','53312c','804936','292432'],shirts7=['648ca7','ef9266','efb63f','e78795','95cdeb'],pants7=['3e4957','c46242','397886','b65f76','3d465e']
+let heads7={}
+function head7(i){
+ if(heads7[i])return heads7[i]
+ let f=people[i].getObjectByName('Face'+i),R=0,c=v(),top=-9,front=0,best=0
+ for(let m of f.children){if(!m.isMesh)continue;m.geometry.computeBoundingBox();let b=m.geometry.boundingBox,lo=b.min.clone().applyMatrix4(m.matrix),hi=b.max.clone().applyMatrix4(m.matrix)
+ let w=Math.abs(hi.x-lo.x)/2
+ if(['ffcc9e','ffcfad'].includes(m.material.name)&&w>best){best=w;R=w;c.set((lo.x+hi.x)/2,(lo.y+hi.y)/2,(lo.z+hi.z)/2);front=Math.max(lo.z,hi.z)}
+ if(m.material.name===hairs7[i])top=Math.max(top,lo.y,hi.y)}
+ return heads7[i]={R,c,top:Math.max(top,c.y+R),front}
+}
+function vary7(o,i,n){
+ let r=k=>{let s=Math.sin(n*12.9898+k*78.233)*43758.5453;return s-Math.floor(s)},pick=(a,k)=>a[Math.floor(r(k)*a.length)%a.length]
+ let hair=pick([0x1f1a1c,0x2d2320,0x4a3328,0x6d4630,0x9a6a3e,0xc9a56e,0xb9b4ae,0x7d2f2a],1),skin=pick([0xffdcbd,0xffcc9e,0xf2bb8f,0xdca277,0xb87d58,0x94603f],2)
+ let shirt=pick([0x4f86c6,0xe06a5a,0x6fb28a,0xf2c14e,0x8e6fbf,0xf29eb8,0x3e5a6e,0xe8e1d0,0xd9823b,0x5bb6c4,0x9c3d4f,0x7d8b3a],3),pant=pick([0x2f3a4a,0x4b5a73,0x6b5b4b,0x2b2b2e,0x8a7356,0x3f6b5b,0xc9bfa8,0x5a4a6b],4),shoe=pick([0x804d3b,0x2b2b2e,0xf3efe6,0xc0563e,0x3f5f86],5)
+ let map={[hairs7[i]]:hair,ffcc9e:skin,ffcfad:skin,[shirts7[i]]:shirt,[pants7[i]]:pant,'804d3b':shoe,'378d87':shirt,'31847c':pant},mats={}
+ o.traverse(m=>{if(!m.isMesh)return;let k=m.material.name
+ if(i===1&&k==='fff1ce'&&m.parent===o){m.visible=r(6)<.3;return}
+ if(map[k]!=null){m.material=mats[k]??=m.material.clone();m.material.color.setHex(map[k])}})
+ o.scale.multiplyScalar(.9+r(7)*.2)
+ let face=o.getObjectByName('Face'+i),h=head7(i),{R,c,top,front}=h,dark7=0x2c2a2e
+ let hat=Math.floor(r(8)*7),hatC=pick([0xe8d6a8,0x2f3a4a,0xd9564a,0x5b8bd0,0xf4f0e6,0x6f9b6a,0xe9b44c],9)
+ if(i===2&&hat<4)hat=9 // the boy keeps his own cap, recoloured
+ for(let m of face.children)if(i===2&&hat!==9&&m.isMesh&&['378d87','31847c','ffbf41'].includes(m.material.name))m.visible=false
+ makeObj13(()=>{
+ if(hat===0){egg(hatC,c.x,top-.18*R,c.z-.04*R,2.16*R,1.25*R,2.16*R);hoop(hatC,c.x,top-.42*R,c.z-.04*R,1.02*R,.11*R);egg(white,c.x,top+.42*R,c.z-.04*R,.42*R,.42*R,.42*R)}
+ if(hat===1){cyl(0xe4c98c,c.x,top-.3*R,c.z,3*R,.06*R);cyl(0xe4c98c,c.x,top-.05*R,c.z,1.9*R,.55*R);cyl(hatC===0xe8d6a8?0xc0563e:hatC,c.x,top-.18*R,c.z,1.94*R,.14*R)}
+ if(hat===2){egg(hatC,c.x,top-.22*R,c.z-.02*R,2.12*R,1.1*R,2.12*R);box(hatC,c.x,top-.42*R,c.z+1.05*R,1.25*R,.07*R,.85*R,.03*R)}
+ if(r(10)<.32){let y=c.y+.05*R,z=front+.05*R
+ for(let k of [-1,1]){let g=hoop(dark7,c.x+k*.36*R,y,z,.22*R,.035*R);g.rotation.x=0}
+ box(dark7,c.x,y+.04*R,z,.26*R,.05*R,.04*R)}
+ if(hat>=5&&hat<7&&r(11)<.6){mesh(geo.arc7??=new T.TorusGeometry(1,.06,8,28,Math.PI),dark7,c.x,c.y,c.z,1.1*R,(top-c.y+.08*R),1.1*R);for(let k of [-1,1])cyl(hatC,c.x+k*1.06*R,c.y-.05*R,c.z,.42*R,.38*R).rotation.z=1.57}
+ },face)
+ let kit=Math.floor(r(12)*6),bagC=pick([0x7a5236,0xd9a441,0x34495e,0xc0563e,0x6f9b6a,0xe8e1d0],13)
+ makeObj13(()=>{
+ if(kit===0){box(bagC,0,1.03,-.36,.56,.62,.26,.07);box(bagC,0,.86,-.5,.42,.24,.06,.03);for(let k of [-1,1])box(dark7,k*.2,1.22,-.2,.06,.42,.1,0,k*.08)}
+ if(kit===1){box(bagC,.4,.74,.04,.12,.34,.42,.04);twig(v(.36,.92,.04),v(-.2,1.32,.06),.025,bagC)}
+ if(kit===2){hoop(pick([0xc0563e,0xe9b44c,0x5b8bd0,0xf4f0e6],14),0,1.3,0,.25,.075);box(pick([0xc0563e,0xe9b44c,0x5b8bd0],14),.12,1.08,.25,.13,.36,.05,.02,.1)}
+ },o)
+ if(kit===3||kit===4){let arm=o.getObjectByName('Right'+i);o.updateMatrixWorld(true);let p=arm.worldToLocal(o.localToWorld(v(.47,.5,.06)))
+ let g=makeObj13(()=>{if(kit===3){box(pick([0xf4f0e6,0xe9c07a,0x9fd0c0],15),0,-.16,0,.1,.34,.32,.02);twig(v(0,.02,-.08),v(0,.12,0),.012,0x8c6a4a);twig(v(0,.12,0),v(0,.02,.08),.012,0x8c6a4a);egg(0x8bb65a,0,.02,.04,.1,.12,.1)}
+ else{box(0x3c3a40,0,-.2,0,.06,.24,.08);cyl(0x3c3a40,0,-.5,0,.04,.6)}},arm)
+ g.position.copy(p);g.scale.setScalar(1/arm.getWorldScale(v()).x*o.getWorldScale(v()).x)}
+ return o
 }
 function market15(){
  let vendor=resident15(1,.93,{ef9266:0x82b994,c46242:0x31695b,'673f34':0x342922})
@@ -8215,7 +8267,7 @@ function district16(road){
  if(i===1){tree(a,b,4);block(a,b,.36,.36)}
  }
  }
- for(let [x,z] of [[-104,-34],[-78,-16],[-119,2.6],[-47,-55],[-33,-85],[-67,-85],[-15,-70],[-58,-65.9]]){
+ for(let [x,z] of [[-104,-34],[-78,-15.2],[-119,2.6],[-47,-55],[-33,-85],[-67,-85],[-15,-70],[-58,-65.9]]){
  box(0x35494b,x,.54,z,1.63,.88,3.08,.2);box(0x829fa6,x,1.16,z,1.43,.71,1.93,.14);box(0xe6dbc7,x,1.55,z,1.51,.13,1.86,.06)
  for(let k of [-1,1]){box(0xf4c674,x+.49*k,.61,z+1.53,.35,.18,.12);for(let j of [-1,1]){let wheel=cyl(0x434444,x+k*.78,.4,z+j*.98,.69,.18);wheel.rotation.z=1.57}}
  block(x,z,1.75,3.16)
@@ -8485,7 +8537,6 @@ function doors7(){
  })
  batch(g)
  targets.push([g,x,30.15,()=>goShop7(id)])
- label17(s.name+' · 进店',x,2.85,z-.3,4)
  }
  motions.push(()=>{
  if(level!==4)return
@@ -8756,6 +8807,44 @@ function city7(){
  for(let [x,z] of [[-36,13],[-30,13],[-46,-12],[-58,4],[-88,-4],[-118,-12],[-96,-46],[-60,-58]])if(ok(x,z,1))planter(x,z,2)
 }
 
+// ---- Shop cards with rendered item thumbnails ----
+let thumbs7={},redraw7=0
+function thumb7(key){
+ if(thumbs7[key])return thumbs7[key]
+ let s=new T.Scene,g=new T.Group,y=.62,h=.82;s.background=new T.Color(0xfff1d8);lights(s);s.add(g)
+ let old=holder;holder=g
+ if(key==='can'){
+ // Dog-food can: steel rims, printed label with a bone, and an open twin showing the food.
+ for(let [x,open] of [[-.3,false],[.42,true]]){
+ cyl(0xc9ced2,x,.42,0,.62,.74);cyl(open?0xf28a4b:0x4f9bc7,x,.42,0,.635,.5)
+ hoop(0xe6eaec,x,.79,0,.31,.025);hoop(0xe6eaec,x,.05,0,.31,.025)
+ if(open){cyl(0xb7744a,x,.8,0,.55,.02);for(let j=0;j<6;j++)egg(j%2?0xc98352:0xa9643f,x+.16*Math.sin(j*2.1),.83,.16*Math.cos(j*2.1),.16,.09,.14)}
+ else{cyl(0xdfe3e6,x,.8,0,.6,.015);let ring=hoop(0xb9bfc3,x+.12,.82,.08,.07,.016);box(white,x,.44,.31,.3,.1,.02,.01);for(let k of [-1,1])egg(white,x+k*.15,.44,.31,.1,.1,.03)}
+ }
+ } else if(key==='dry'){
+ // Stand-up pouch of freeze-dried chicken with a few cubes on a dish.
+ box(0x8fd0bd,-.12,.62,0,.72,1.04,.3,.08);box(0x6db7a3,-.12,1.12,0,.74,.08,.31,.02);box(white,-.12,.6,.16,.48,.42,.02,.04)
+ for(let j=0;j<3;j++)box(0xe0a565,-.24+j*.12,.6,.18,.09,.08,.04,.02)
+ cyl(0xf6efe2,.42,.06,.18,.62,.08);for(let j=0;j<6;j++)box([0xe8b77a,0xd99c5c,0xf0c88e][j%3],.42+.17*Math.sin(j*2.3),.15+.04*(j%2),.18+.13*Math.cos(j*2.3),.11,.09,.1,.02,0,j)
+ } else {
+ holder=old
+ let i=+key.slice(4),keep=purse.wear;purse.wear=i;dress19();let m=cat.clone();purse.wear=keep;dress19()
+ m.visible=true;m.position.set(0,0,0);m.rotation.set(0,.5,0);m.scale.setScalar(1);g.add(m);y=.76;h=1.02
+ }
+ holder=old
+ let c=new T.OrthographicCamera(-h,h,h,-h,.01,30);c.position.set(1.6,y+2.2,5);c.lookAt(0,y,0)
+ r.setSize(128,128);r.render(s,c);thumbs7[key]=canvas.toDataURL()
+ if(!redraw7){redraw7=1;requestAnimationFrame(()=>{redraw7=0;resize();if(world)r.render(scene,cam)})}
+ return thumbs7[key]
+}
+function cards7(title,msg,items,extra=[]){
+ if(!$('#cards7css')){let st=document.createElement('style');st.id='cards7css';st.textContent='#cards7{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin:12px 0 6px}#cards7 button{display:flex;flex-direction:column;align-items:center;gap:3px;margin:0;padding:7px 4px 8px;border-radius:18px;background:#fffaf0;border:2px solid #f1dfbb;color:#254d40;font-weight:700;font-size:14px;line-height:1.2}#cards7 button.on{border-color:#377665;background:#eef7f0}#cards7 img{width:84px;height:84px;border-radius:14px}#cards7 small{font-weight:600;color:#86704c;font-size:12px}#cards7 button.on small{color:#377665}';document.head.append(st)}
+ let el=$('section');el.innerHTML='';let hd=document.createElement('h2'),p=document.createElement('p');hd.textContent=title;p.textContent=msg
+ let grid=document.createElement('div');grid.id='cards7'
+ for(let it of items){let b=document.createElement('button');b.className=it.on?'on':'';let im=new Image;im.src=it.img;im.alt=it.name;let n=document.createElement('span');n.textContent=it.name;let sm=document.createElement('small');sm.textContent=it.sub;b.append(im,n,sm);b.onclick=()=>{ding();dialog.close();it.fn()};grid.append(b)}
+ el.append(hd,p,grid);extra.forEach(([n,f])=>btn('section',n,()=>{dialog.close();f()}))
+ if(!dialog.open)dialog.showModal()
+}
 boot11().catch(lionFail)
 function software(){
  const domElement=document.createElement('canvas'),ctx=domElement.getContext('2d'),shadow=new Float32Array(1024*1024),M=new T.Matrix4(),inst=new T.Matrix4(),color=new T.Color(),D=v(-.408,.816,.408)
