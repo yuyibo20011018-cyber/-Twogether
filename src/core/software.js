@@ -218,7 +218,7 @@ export function registerCoreSoftware(game) {
         s.traverseVisible(pass);
       }
       ctx.putImageData(pixels, 0, 0);
-      if (w > 120 && game.phase !== 1) {
+      if (s === game.scene && w > 120 && game.phase !== 1) {
         ctx.save();
         ctx.fillStyle = ['#ffb59324', '', '#e6a76b26', '#101b5487'][game.phase];
         ctx.fillRect(0, 0, w, h);

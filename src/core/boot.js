@@ -114,6 +114,7 @@ export function registerCoreBoot(game) {
     game.run.disabled = false;
     game.$('#load').remove();
     game.speak(game.purse.check.Lion && Date.now() - game.purse.check.Lion >= 604800000 ? 'Lion 该去北区复查啦' : game.purse.check['来喜'] && Date.now() - game.purse.check['来喜'] >= 604800000 ? '来喜该去北区复查啦' : '点「小镇」试试摩天轮、手动钓鱼和街坊小铺', 5);
+    if (["#fish","#soft-fish"].includes(location.hash)) {game.jumpTo("lake");game.quick13("fish",true)}
     requestAnimationFrame(game.tick);
     setInterval(() => {
       if (document.hidden || game.dialog.open || game.playing9 || game.level >= 5) return;

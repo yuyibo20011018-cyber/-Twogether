@@ -4,7 +4,7 @@
     bar = document.getElementById('startMeter'),
     retry = document.getElementById('retryLion'),
     hint = document.getElementById('renderState');
-  window.lionSoft = location.hash === '#soft';
+  window.lionSoft = location.hash.startsWith('#soft');
   let stopped = false,
     ready = false;
   retry.textContent = lionSoft ? '以普通模式重试' : '兼容模式启动';

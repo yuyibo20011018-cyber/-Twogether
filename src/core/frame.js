@@ -53,6 +53,7 @@ export function registerCoreFrame(game) {
       game.action = '';
       f();
     }
+    game.crossDoor();
     if (game.action && game.clock > game.end && game.action !== 'play') game.wake();
     if (!game.E13.running && !game.auto10 && !game.playing9 && game.level === 1 && !game.helpingActive() && !game.moving.length && !game.done && !game.stepNo && !game.action && !game.walk && game.clock - game.idle > 7 && game.clock > game.nextAuto && (game.data.water <= 35 || game.data.food <= 35)) {
       game.nextAuto = game.clock + 15;
@@ -92,7 +93,9 @@ export function registerCoreFrame(game) {
     game.pairFrame(dt);
     const ratio = game.updateCamera(p, dt);
     let stage = game.E13.props;
-    if (stage?.room) {
+    if (stage?.type === "fish" && !stage.near) {
+      game.fishLandscape(stage,ratio);
+    } else if (stage?.room) {
       let h = Math.max(stage.span, stage.span * 1.08 / ratio),
         w = h * ratio;
       Object.assign(game.cam, {
@@ -118,6 +121,7 @@ export function registerCoreFrame(game) {
     game.drawMap16();
     game.sample(time);
     game.map15();
+    game.drawDoors();
     if ((game.level < 5 || game.level === 7) && !game.mini10 && !game.hideLabels && !game.E13.running) game.labels();
     let b = game.$('#say');
     if (b.hidden !== game.clock > game.until) b.hidden = game.clock > game.until;

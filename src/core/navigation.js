@@ -66,6 +66,7 @@ export function registerCoreNavigation(game) {
     game.zoom = 1;
     game.focus.set(x, .71, z);
     game.locate();
+    game.setupDoors();
   }
   function visit(i) {
     if (game.spots[i][0] < 0) return game.detail(i);

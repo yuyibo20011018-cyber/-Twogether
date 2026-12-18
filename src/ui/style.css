@@ -272,3 +272,19 @@ body>canvas{cursor:grab}body>canvas:active{cursor:grabbing}
 #castPin{position:absolute;height:17px;top:-4px;width:4px;background:#fff;border-radius:4px}
 #hookNow{background:#fff0bf;border:0;color:#1f4543;border-radius:19px;width:100%;padding:9px;font-weight:bold}
 #hookNow:disabled{opacity:.6}
+#destinations,#fishView{position:fixed;z-index:19;background:#276952;color:#fffbea;padding:11px 18px;font-size:15px;border-radius:22px;box-shadow:0 3px 13px #182e2430;border:1px solid #fffc}
+#destinations{top:20px;left:255px}
+#fishView{top:22%;right:12px}
+#doorLights{position:fixed;inset:0;pointer-events:none;z-index:13;overflow:hidden}
+.stepGate{pointer-events:auto;position:absolute;left:0;top:0;white-space:nowrap;padding:7px 13px;background:#174e41ed;border:1px solid #fff6cf;color:#fffdeb;font-weight:650;font-size:14px;border-radius:22px;box-shadow:0 3px 8px #102c2928}
+.stepGate:after{content:"";position:absolute;top:calc(165% - 11px);left:50%;transform:translateX(-50%);width:58px;height:20px;border-radius:100%;border:2px solid #fff8c6;background:#ffca5438;box-shadow:0 0 10px #ffd165,inset 0 0 10px #ffdd70}
+.stepGate:before{content:"";position:absolute;top:100%;left:calc(50% - 5px);border:5px solid transparent;border-top-color:#fff6cf}
+#destinations[hidden],#fishView[hidden],.stepGate[hidden]{display:none!important}
+@media(max-width:940px){#destinations{left:10px;top:108px;font-size:14px;padding:9px 13px}}
+@media(max-width:940px) and (orientation:landscape){#destinations{left:206px;top:9px}}
+#summerBank{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+body.summerView{background:transparent}
+body.summerView #district,body.summerView #fold18,body.summerView #pins,body.summerView #nav10,body.summerView #home15{display:none!important}
+body.summerView #fishControls:not([hidden]){bottom:max(4%,env(safe-area-inset-bottom));width:min(248px,62vw);padding:10px 16px}
+body.summerView #fishView{top:16%;font-size:14px}
+.stepGate{transition:none}

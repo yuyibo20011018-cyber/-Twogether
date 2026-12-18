@@ -189,6 +189,7 @@ Object.assign(global, {
   require("./town.cjs")(runtime);
   Object.defineProperty(performance,"now",{value:()=>t,configurable:true});
   require("./routes.cjs")(runtime,()=>runtime.tick(t+=160));
+  require("./portals.cjs")(runtime,()=>runtime.tick(t+=100));
   process.exit(0);
 })().catch(e => {
   console.error(e.stack.slice(-900));

@@ -91,6 +91,7 @@ export function registerActivitiesFishing(game) {
     p.line = seg;
     p.z = z;
     p.fish = null;
+    game.initFishingView(p);
     game.cat.rotation.y = Math.PI / 2;
     game.E13.summary = '抛竿，观察鱼漂';
   }
