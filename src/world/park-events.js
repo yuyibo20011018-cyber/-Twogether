@@ -154,9 +154,11 @@ export function registerParkEvents(game){
     c.wait=(sec,fn)=>c.timers.push({at:game.clock+sec,fn})
     c.say=(t,s=3)=>game.speak(t,s)
     // dialog rows run only while this event is still the current one
+    // closing the dialog without a choice (the x or Escape) puts the last pin back once Lion steps away (see tick)
     c.ask=(title,text,rows)=>{
       c.phase='ask';c.until=game.clock+20
-      game.show(title,text,rows.map(([label,fn])=>[label,()=>{if(c.ok())fn()}]))
+      const q=c.asked={again:c.lastGo,fired:false}
+      game.show(title,text,rows.map(([label,fn])=>[label,()=>{q.fired=true;if(c.ok())fn()}]))
     }
     // walk somewhere: floating pin + glowing ring, Lion arrives when within r
     c.go=(x,z,label,fn,r=1.05)=>{
@@ -165,7 +167,8 @@ export function registerParkEvents(game){
       game.mark(label,x,1.55,z-.3,()=>game.move(x,z,()=>{}),13)
       const pin=game.pins.at(-1)
       game.targets.push([ring,x,z,()=>{}])
-      c.walk={x,z,r,fn,ring,pin,label}
+      c.walk={x,z,r,fn,ring,pin,label,armed:true}
+      c.lastGo=[x,z,label,fn,r]
       c.phase='walk';c.until=game.clock+WALK_T
     }
     // things follow Lion: 'carry' rides above his back, 'trail' walks a step behind
@@ -611,10 +614,12 @@ export function registerParkEvents(game){
     }
     if(c.closing&&t>c.closing){dispose(c);return}
     const p=game.cat.position,free=!game.dialog?.open
-    // followers
-    const fy=game.cat.rotation.y
+    // followers: hidden while Lion is on a ride or at the restaurant table (his position is then a ride seat)
+    const fy=game.cat.rotation.y,away=game.action==='ride9'
     for(const f of c.follow){
       const o=f.o
+      if(away){o.visible=false;f.hid=true;continue}
+      if(f.hid){f.hid=false;o.visible=true}
       if(f.mode==='carry'){o.position.set(p.x-Math.sin(fy)*.12,f.y+.03*Math.sin(t*6),p.z-Math.cos(fy)*.12);o.rotation.y=fy}
       else{
         const gx=p.x-Math.sin(fy)*f.gap,gz=p.z-Math.cos(fy)*f.gap,dx=gx-o.position.x,dz=gz-o.position.z,d=Math.hypot(dx,dz)
@@ -629,12 +634,18 @@ export function registerParkEvents(game){
       const o=e.o,a=o.userData.arms
       if(a&&!c.posed&&!c.follow.some(f=>f.o===o))a[1].rotation.z=c.phase==='meet'?2.3+.35*Math.sin(t*6+e.x):.08
       // camera cut: something tall standing just south of Lion would hide him
-      if(e.h>.6){const dz=o.position.z-p.z,dx=Math.abs(o.position.x-p.x);o.visible=!(dz>0&&dz<4&&dx<.9&&e.h>.6+.76*dz)}
+      if(e.h>.6&&!(away&&c.follow.some(f=>f.o===o))){const dz=o.position.z-p.z,dx=Math.abs(o.position.x-p.x);o.visible=!(dz>0&&dz<4&&dx<.9&&e.h>.6+.76*dz)}
     }
     if(c.closing)return
     if(free)for(const tm of [...c.timers])if(t>=tm.at&&c.ok()){c.timers.splice(c.timers.indexOf(tm),1);tm.fn()}
+    if(c.phase==='ask'&&c.asked&&!free)c.asked.seen=true
+    else if(c.phase==='ask'&&free&&c.asked?.seen&&!c.asked.fired&&c.asked.again){
+      const [x,z,label,fn,r]=c.asked.again;c.asked=null
+      c.go(x,z,label,fn,r);c.walk.armed=Math.hypot(p.x-x,p.z-z)>=r
+    }
     const w=c.walk
-    if(w&&free&&game.action!=='ride9'&&Math.hypot(p.x-w.x,p.z-w.z)<w.r){clearWalk(c);w.fn()}
+    if(w&&!w.armed&&Math.hypot(p.x-w.x,p.z-w.z)>=w.r+.3)w.armed=true
+    if(w&&w.armed&&free&&game.action!=='ride9'&&Math.hypot(p.x-w.x,p.z-w.z)<w.r){clearWalk(c);w.fn()}
     else if(t>c.until&&!game.dialog?.open&&c.ok()&&!c.timers.length){
       c.say(c.phase==='meet'?c.def.name+'的事，好像已经有别人帮忙了。':'Lion 有点走累了，'+c.def.name+'只好下次再说。',2.8)
       close(c,'timeout')

@@ -104,6 +104,35 @@ module.exports=g=>{
  assert.equal(root().children.length,0)
  // a rebuild (scene change) drops the running event without leaking
  g.parkEvent12('balloon');g.clock+=10;g.arrive9('park');assert.equal(E.cur(),null,'rebuild clears the event')
+ // closing a choice dialog with the x puts the meeting pin back; stepping away and back reopens the choice
+ {
+  const dlg0=g.dialog,fake={open:false,close(){this.open=false}}
+  g.dialog=fake
+  g.show=(title,text,rows)=>{dlg={title,text,rows};fake.open=true}
+  dlg=null
+  g.clock+=10;g.arrive9('park');g.dialog=fake
+  assert(g.parkEvent12('kitten'))
+  const c=E.cur(),[x,z]=[c.walk.x,c.walk.z]
+  at(x,z);tick(.2)
+  assert(dlg&&c.phase==='ask','kitten asks')
+  tick(.2);dlg=null;fake.close();tick(.3)
+  assert(c.walk&&c.phase==='walk'&&!c.closing,'pin back after closing the dialog')
+  assert(!dlg,'no instant reopen while Lion still stands on the pin')
+  tick(25);assert(!c.closing,'no timeout while the pin waits')
+  at(x+2,z);tick(.2);at(x,z);tick(.2)
+  assert(dlg&&c.phase==='ask','walking back reopens the choice')
+  // followers hide while Lion rides (his position is then a ride seat) and come back after
+  fake.close();const d=dlg;dlg=null;d.rows[0][1]()
+  assert(c.follow.length>0,'kitten trails Lion')
+  g.action='ride9';g.cat.position.set(30,4,-29);tick(.2)
+  assert(c.follow.every(f=>!f.o.visible),'followers hidden during a ride')
+  at(x,z);tick(.2)
+  assert(c.follow.every(f=>f.o.visible),'followers back after the ride')
+  c.closing=g.clock;tick(3.2)
+  assert.equal(E.cur(),null)
+  g.dialog=dlg0;dlg=null
+  g.show=(title,text,rows)=>{dlg={title,text,rows}}
+ }
  // random scheduler: nothing in the first 25 s, then at most five per visit, 45 s apart, never while busy
  g.show=show0
  g.clock+=10;g.arrive9('park')
