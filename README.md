@@ -1,6 +1,6 @@
-# Twogether 1.2.0 Beta 10
+# Twogether 1.2.0 Beta 11
 
-[本轮开发看板](docs/TEAM10.md) · [上轮分工](docs/TEAM9.md) · [来信剧本](docs/STORY9.md) · [玩法调研与后续提案](docs/DESIGN9.md)
+[本轮开发看板](docs/TEAM11.md) · [上轮分工](docs/TEAM10.md) · [来信剧本](docs/STORY9.md) · [玩法调研与后续提案](docs/DESIGN9.md)
 
 修改 src 下的模块后执行 npm test，发布前将 dist/index.html 同步至根目录 index.html。运行不依赖 CDN。不同网址的浏览器存档彼此独立。
 

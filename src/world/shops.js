@@ -1,7 +1,7 @@
 export function registerWorldShops(game) {
   function wheel19() {
     const x = 20,
-      z = -26;
+      z = -74;
     game.box(0x648975, x, -.52, z, 18, 1.04, 8, .35);
     for (let k of [-1, 1]) for (let j of [-1, 1]) game.twig(game.v(x + 6 * k, 0, z + j * 2), game.v(x, 14, z), .54, 0xf9e5bd);
     let pivot = game.makeObj13(() => {}),

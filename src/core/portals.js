@@ -3,6 +3,19 @@ export function registerPortals(game) {
   const distance=d=>Math.hypot(game.cat.position.x-d.x,game.cat.position.z-d.z)
   function jump(place) {
     if(game.E13.running||game.playing9)return game.speak('请先结束当前活动')
+    if(['north','wheel','marina'].includes(place)){
+      if(game.auto10)game.halt11()
+      game.wake();game.resetKeys()
+      game.$('#district').classList.remove('large')
+      const [x,z]=place==='wheel'?[3,-74]:place==='north'?[2.5,-44]:[6,-19]
+      if(game.level!==4||Math.hypot(game.cat.position.x-x,game.cat.position.z-z)>3){
+        game.shop7=game.keeper7=null
+        game.go(4,x,z)
+      }
+      if(place==='wheel')return game.quick13('pier19')
+      if(place==='marina')return game.marina11()
+      return game.causeway11()
+    }
     if(place==='park'||place==='bath')return game.travel9(place)
     if(['clinic','spa'].includes(place))return game.openCare8(place)
     if(place==='neighbors')return game.directory()
@@ -28,7 +41,7 @@ export function registerPortals(game) {
     else game.go(+place)
   }
   function choose(){
-    const rows=[['西郊游乐园 · 驾车','park'],['松风澡堂','bath'],['邻居簿 · 串门','neighbors'],['北岸宠物医院','clinic'],['泡泡宠物美容','spa'],['夏日花径','summer'],['庭院','yard'],['客厅','home'],['小区','town'],['湖边','lake'],['二楼','2'],['三楼','3'],['南门街','street'],
+    const rows=[['家门口 · 乘车去乐园','park'],['北岸 · 李公堤','north'],['北岸摩天轮','wheel'],['水上码头','marina'],['松风澡堂','bath'],['邻居簿 · 串门','neighbors'],['北岸宠物医院','clinic'],['泡泡宠物美容','spa'],['夏日花径','summer'],['庭院','yard'],['客厅','home'],['小区','town'],['湖边','lake'],['二楼','2'],['三楼','3'],['南门街','street'],
       ...Object.entries(game.shops7).map(([id,s])=>[s.name,id])]
     game.show('去哪里','点地点直接到达，也可以走上门口的光圈。',rows.map(([name,id])=>[name,()=>jump(id)]))
   }
@@ -37,8 +50,8 @@ export function registerPortals(game) {
     layer.replaceChildren()
     const l=level=game.level
     const entries=l===1?[['去庭院',...game.arrival13,'yard']]:
-      l===0?[['进客厅',...game.front13,'home'],['去小区',9.95,15.84,'town']]:
-      l===4?[['西郊游乐园 · 上车',-130,-36,'park'],['进医院',-85,-91.6,'clinic'],['进美容院',-66,-91.6,'spa'],['进庭院',...game.gate13,'gate'],...Object.entries(game.shops7).map(([id,s])=>[s.name,s.x,30.08,id])]:
+      l===0?[['乘车去乐园',7.83,13.51,'park'],['进客厅',...game.front13,'home'],['去小区',9.95,15.84,'town']]:
+      l===4?[['乘车去乐园',-23.45,12.72,'park'],['李公堤 · 导览',2.5,-44,'north'],['水上码头',6,-19,'marina'],['乘坐摩天轮',3,-74,'wheel'],['进医院',-85,-91.6,'clinic'],['进美容院',-66,-91.6,'spa'],['进庭院',...game.gate13,'gate'],...Object.entries(game.shops7).map(([id,s])=>[s.name,s.x,30.08,id])]:
       l===7&&game.shop7!=='drive'?[[game.shop7==='park'?'乘车回小区':game.shop7==='bath'?'回小区':game.visiting()?'离开邻居家':game.inCare8()?'回北街':'回南门街',0,4.84,'street']]:[]
     doors=entries.map(([name,x,z,to])=>{
       const button=document.createElement('button')
@@ -49,7 +62,7 @@ export function registerPortals(game) {
         if(game.E13.running||game.playing9)return
         if(game.auto10)game.halt11()
         const d={x,z}
-        if(distance(d)<.78)return jump(to)
+        if(to==='park'||distance(d)<.78)return jump(to)
         game.move(x,z,()=>{if(game.level===l&&distance(d)<.81)jump(to)})
       }
       layer.append(button)
@@ -66,7 +79,7 @@ export function registerPortals(game) {
     if(locked&&distance(locked)>1.08)locked=null
     if(!game.walk||!game.opts.doors)return
     for(const d of doors){
-      if(locked===d)continue
+      if(locked===d||['park','north','wheel','marina'].includes(d.to))continue
       const dx=Math.abs(game.cat.position.x-d.x),dz=Math.abs(game.cat.position.z-d.z)
       if(dx<.76&&dz<(level===7?.26:.59)&&(game.moving.length===0||Math.hypot(game.moving.at(-1)[0]-d.x,game.moving.at(-1)[1]-d.z)<.93)){
         jump(d.to)
@@ -93,7 +106,7 @@ export function registerPortals(game) {
       const v=game.v(d.x,.12,d.z).project(game.cam)
       const x=(v.x+1)*innerWidth*.5,y=(1-v.y)*innerHeight*.5
       d.button.hidden=!!(hide||game.wide11||distance(d)>10||x<38||x>innerWidth-38||y<64||y>innerHeight-20)
-      if(!d.button.hidden)d.button.style.transform='translate('+Math.round(x)+'px,'+Math.round(level===7?Math.min(y,innerHeight-92):y)+'px) translate(-50%,-165%)'
+      if(!d.button.hidden)d.button.style.transform='translate('+Math.round(x)+'px,'+Math.round(d.to==='park'?y-32:level===7?Math.min(y,innerHeight-92):y)+'px) translate(-50%,-165%)'
     }
   }
   Object.assign(game,{jumpTo:jump,setupDoors:setup,crossDoor:crossing,drawDoors:draw})

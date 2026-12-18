@@ -21,7 +21,7 @@ module.exports=function(g,step,photo){
   }
   g.E13.queue=[{id:'pier19',seconds:36}]
   g.E13.running=true
-  g.play19('pier19',3,-19)
+  g.play19('pier19',3,-74)
   let p=g.E13.props
   for(let n=0;n<=100;n++){
     p.play(n*.36)
@@ -38,7 +38,7 @@ module.exports=function(g,step,photo){
   p.play(18)
   g.stop13()
   assert(!g.world19.wheel.locked)
-  assert.equal(g.cat.position.z,-19)
+  assert.equal(g.cat.position.z,-74)
   assert.equal(g.cat.position.x,3)
   g.E13.queue=[]
   console.log('Store rooms and wheel passed')

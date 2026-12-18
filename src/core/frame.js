@@ -14,6 +14,7 @@ export function registerCoreFrame(game) {
     if (game.dialog.open || game.playing9 && game.paused9 || game.E13.paused) dt = 0;
     game.clock += dt;
     if (game.dialog.open) { game.resetTiming(); return requestAnimationFrame(tick); }
+    if(game.marinaFrame11(dt)){game.sample(time);return requestAnimationFrame(tick)}
     game.advance9(dt);
     if (!game.E13.running) game.tourTick10(dt);
     let p = game.cat.position,

@@ -10,14 +10,22 @@ export function registerWheel(game) {
         lamp.material=lamps
       }
     },pivot)
-    // A rising boardwalk from the existing pier, then a level boarding platform.
-    game.box(0xb38560,13.5,.29,-19,13.3,.16,2.2,0,.051)
-    game.box(0xb38560,20,.62,-22.1,2.2,.16,5.9)
-    for(let i=0;i<6;i++){
-      for(let side of [-1,1]){
-        game.cyl(0x75503a,8+i*2.1,.32+i*.107,-19+side,.11,1.24)
-        game.egg(0xffdf89,8+i*2.1,.98+i*.107,-19+side,.22,.22,.22)
+    // The north pier ends at x=11.5. Follow the outside of the A-frame to the open cabin door.
+    const {x,z}=pivot.position
+    for(let j=0;j<17;j++){
+      game.box(j%2?0xdcb686:0xd4a874,x-8.25+j*.5,-.016,z,.49,.142,7.8)
+    }
+    for(let side of [-1,1]){
+      game.box(0x876248,x,.83,z+side*3.84,16.6,.09,.105)
+      for(let j=0;j<9;j++){
+        game.cyl(0x785037,x-8+j*2,.46,z+side*3.84,.13,.9)
+        game.egg(0xffdf89,x-8+j*2,.97,z+side*3.84,.21,.24,.21)
       }
+    }
+    for(let j=0;j<5;j++){
+      const h=.129*(j+1)
+      game.box(0xbf8b63,x,.055+h/2,z+3.02-j*.42,2.44,h,.42)
+      game.box(0xffdb99,x,.052+h,z+3.20-j*.42,2.44,.018,.06)
     }
     wheel.place=angle=>{
       wheel.angle=angle
@@ -41,8 +49,14 @@ export function registerWheel(game) {
     q.seconds=Math.max(24,q.seconds)
     w.locked=true
     controls.hidden=false
-    view.textContent='看全景'
-    view.onclick=()=>{p.wide=!p.wide;view.textContent=p.wide?'看 Lion':'看全景'}
+    view.textContent='望李公堤'
+    view.onclick=()=>{
+      p.wide=!p.wide
+      view.textContent=p.wide?'看 Lion':'望李公堤'
+      const pos=game.cat.position
+      if(p.wide)game.focus.set(20,10,-61)
+      else game.focus.set(pos.x,pos.y+.6,pos.z)
+    }
     game.$('#wheelPhoto').onclick=()=>{
       if(!p.riding)return game.speak('上舱后就能拍照啦')
       try{
@@ -62,9 +76,18 @@ export function registerWheel(game) {
       game.focus.set(x,.7,z)
       game.rot=.19; game.tilt=.68; game.zoom=1
     }
+    const center=w.pivot.position
+    const route=[[x,z],[center.x-7.65,center.z],[center.x-7.65,center.z+3.05],[center.x,center.z+3.05],[center.x,center.z]]
+    let length=0
+    const legs=route.slice(1).map(([X,Z],i)=>{
+      const [A,B]=route[i], dx=X-A,dz=Z-B
+      const distance=Math.hypot(dx,dz), from=length
+      length+=distance
+      return {A,B,dx,dz,from,distance}
+    })
     p.play=t=>{
       const u=p.u=clamp(t/q.seconds), walk=clamp(Math.min(u,1-u)/.18)
-      const a=clamp(walk/.7), b=clamp((walk-.7)/.3)
+
       const angle=dock+tau*smooth(clamp((u-.18)/.64))
       w.place(u<.15?start+(dock-start)*smooth(u/.15):angle)
       p.riding=u>=.18&&u<=.82
@@ -74,12 +97,16 @@ export function registerWheel(game) {
         game.cat.rotation.y=.16+Math.sin(t)*.24
         game.head.rotation.x=-.15+.36*Math.sin(Math.PI*(u-.18)/.64)
       }else{
-        const X=x+(20-x)*a
-        game.cat.position.set(X,.16+.63*clamp((X-7)/13)+.035*Math.abs(Math.sin(16*t)),z+(-26-z)*b)
-        game.cat.rotation.y=(b>0?Math.PI:Math.PI/2)+(u>.5?Math.PI:0)
+        const at=walk*length
+        const leg=legs.find(l=>at<=l.from+l.distance)||legs.at(-1)
+        const f=clamp((at-leg.from)/leg.distance)
+        const X=leg.A+leg.dx*f,Z=leg.B+leg.dz*f
+        const rise=.645*clamp((3.23-(Z-center.z))/2.1)*clamp(X-center.x+1)
+        game.cat.position.set(X,.145+rise+.035*Math.abs(Math.sin(16*t)),Z)
+        game.cat.rotation.y=Math.atan2(leg.dx,leg.dz)+(u>.5?Math.PI:0)
         game.feet.forEach((f,i)=>f.position.y=.22+.094*Math.max(0,Math.sin(t*16+(i%2)*Math.PI)))
       }
-      game.E13.summary=u<.18?'沿栈桥登舱':u>.82?'走下吊舱，回到湖畔':u<.46?'缓缓升空':u<.54?'到最高点啦，拍张照片吧':'从高处望向家'
+      game.E13.summary=u<.18?'沿栈桥登舱':u>.82?'走下吊舱，回到湖畔':u<.46?'缓缓升空':u<.54?'到最高点啦，拍张照片吧':'从高处望向李公堤'
     }
     p.play(0)
   }

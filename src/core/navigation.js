@@ -51,6 +51,15 @@ export function registerCoreNavigation(game) {
       game.living();
     } else if (l === 2) game.dining();else game.beds();
     if (l) game.lightAt(x, 3.25, z, 1.31);
+    if(l===4){
+      for(const z of [-44,-64,-84]){
+        game.box(0xe7dcc0,-6.5,.023,z,13,.066,2.8)
+        for(let x=-12;x<=-1;x++)game.box(0xc7bba2,x,.058,z,.025,.006,2.74)
+      }
+      game.buildCauseway11()
+      game.buildMarina11()
+    }
+    if(l===0||l===4)game.parkedCar11()
     game.batch(game.world, l === 4);
     if (game.data.tidy === game.day()) game.crumbs.forEach(o => o.visible = false);
     if (l === 4) game.hideLabels = true;

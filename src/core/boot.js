@@ -127,6 +127,11 @@ export function registerCoreBoot(game) {
     if (["#mall","#soft-mall"].includes(location.hash))game.jumpTo("mall")
     if (["#fish","#soft-fish"].includes(location.hash)) {game.jumpTo("lake");game.quick13("fish",true)}
     if(demo==='#market'){game.summerDay=true;game.go(4,-11.85,9.15);game.rot=-.53;game.tilt=.56;game.zoom=.94;game.preferredView()}
+    if(demo==='#north'){game.go(4,2.5,-46);game.rot=-.68;game.tilt=.66;game.zoom=1.7;game.focus.set(9,1,-49)}
+    if(demo==='#wheel')game.afterStart9=()=>game.jumpTo('wheel')
+    if(demo==='#marina')game.afterStart9=()=>game.jumpTo('marina')
+    if(demo==='#car')game.go(4,-23.45,12.72)
+    if(demo==='#guide'){game.arrive9('park');game.afterStart9=()=>game.parkGuide9?.()}
     if(demo==='#plan')game.afterStart9=game.panel13
     if(demo==='#atlas')game.afterStart9=()=>game.atlas10()
     if(demo==='#dinner')game.afterStart9=()=>game.dinner10()
@@ -137,7 +142,7 @@ export function registerCoreBoot(game) {
     if(demo==='#bag')game.afterStart9=game.bag
     if(demo==='#story')game.afterStart9=game.quest9
     if(demo==='#portrait'){game.enterHouse(24);game.petPortrait9?.()}
-    if(demo==='#drive')game.jumpTo('park')
+    if(demo==='#drive')game.afterStart9=()=>game.jumpTo('park')
     if(demo==='#park')game.arrive9('park')
     if(demo==='#bath')game.jumpTo('bath')
     if(demo==='#lin')game.enterHouse(24)

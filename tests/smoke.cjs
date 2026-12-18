@@ -192,6 +192,7 @@ Object.assign(global, {
   require("./portals.cjs")(runtime,()=>runtime.tick(t+=100));
   require("./life.cjs")(runtime,()=>runtime.tick(t+=100));
   require("./supper.cjs")(runtime);
+  require("./north.cjs")(runtime);
   process.exit(0);
 })().catch(e => {
   console.error(e.stack.slice(-900));

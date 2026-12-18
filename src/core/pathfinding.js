@@ -16,12 +16,12 @@ export function registerCorePathfinding(game) {
   }
   function route16(X, Z, a, b) {
     // Rasterize static collision boundaries once per scene.
-    const W = 704,
+    const W = 816,
       H = 544,
       K = (x, z) => (z + 376) * W + x + 640;
     if (!game.grid16 || game.grid16.count !== game.blocks.length) {
       let pass = new Uint8Array(W * H);
-      for (let j = -369; j <= 152; j++) for (let i = -619; i <= 32; i++) pass[K(i, j)] = +game.allowed13(i / 4, j / 4);
+      for (let j = -369; j <= 152; j++) for (let i = -619; i <= 128; i++) pass[K(i, j)] = +game.allowed13(i / 4, j / 4);
       for (let [x, z, w, d] of game.blocks) for (let i = Math.floor((x - w) * 4) + 1; i < (x + w) * 4; i++) for (let j = Math.floor((z - d) * 4) + 1; j < (z + d) * 4; j++) pass[K(i, j)] = 0;
       // A second grid keeps one extra cell (.25) of clearance around solid objects so Lion's head
       // does not sink into walls, counters or tree trunks while walking past them.

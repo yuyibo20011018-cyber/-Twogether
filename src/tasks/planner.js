@@ -40,18 +40,19 @@ export function registerTasksPlanner(game) {
   }
   // Location groups are independent of the subsystem that happens to run the job.
   const places10=[
-    ['29 幢',['dinner','dad','mom','ball','dad19','eat','nap']],
+    ['29 幢',['park','dinner','dad','mom','ball','dad19','eat','nap']],
     ['庭院与院门',['garden','harvest19','food19','post19']],
-    ['湖畔栈道',['fish','atlas','pier19','walk','cycle','tale20']],
+    ['北岸李公堤',['north','pier19']],
+    ['湖畔栈道',['marina','fish','atlas','walk','cycle','tale20']],
     ['小区花园',['encounter','lin','kitten','puppy','flowers','clean','guest20']],
     ['24 幢',['visit19','can19','dry19','ride19']],
     ['球场与儿童乐园',['tennis','swing19']],
     ['菜市场',['shop','market19']],
     ['南门街',['store19','sell19','parcel','fruit','aid','bread']],
     ['北街宠物中心',['vet19','dogvet19','bath19','dogbath19']],
-    ['西门与西郊',['park','bath','school']]
+    ['西门',['bath','school']]
   ]
-  const colors10=['#fae7cf','#e4eed2','#d9eef0','#e2eddf','#f7e0d4','#f9e7bd','#fae2c5','#f6e1d8','#dae8ef','#ebe3f4']
+  const colors10=['#fae7cf','#dceee9','#e4eed2','#d9eef0','#e2eddf','#f7e0d4','#f9e7bd','#fae2c5','#f6e1d8','#dae8ef','#ebe3f4']
   const art10={
     pet:'<path fill="#fff4db" d="M10 26L12 8L25 17Q31 15 37 17L49 8L51 31Q51 48 30 48Q9 48 10 26Z"/><path d="M21 29V31M39 29V31M26 36Q30 41 34 36" stroke-width="3"/><path stroke="#e99277" d="M14 35H19M41 35H46" stroke-width="3"/>',
     home:'<path fill="#fff4da" d="M11 23H49V50H11Z"/><path fill="#e68b6b" d="M5 25L30 6L55 25L52 29L30 14L8 29Z"/><path fill="#8cc2a4" d="M18 50V33Q25 26 31 33V50ZM37 31H44V39H37Z"/>',
@@ -69,8 +70,8 @@ export function registerTasksPlanner(game) {
     car:'<path fill="#76bcb7" d="M6 28L14 13H44L52 28V43H6Z"/><path d="M11 26L17 17H41L46 26Z" fill="#fff9de"/><path d="M12 42V47H19V42M39 42V47H46V42" fill="#4f5850"/><circle cx="15" cy="34" r="4" fill="#ffe393"/><circle cx="43" cy="34" r="4" fill="#ffe393"/>'
   }
   const byIcon10={
-    home:'visit19 dad19 school post19',flower:'flowers garden clean walk',letter:'guest20 tale20 parcel',
-    bowl:'dinner eat food19 can19 dry19 bread',sleep:'nap',fish:'fish sell19',wheel:'pier19 swing19',ball:'ball tennis puppy',
+    home:'north visit19 dad19 school post19',flower:'flowers garden clean walk',letter:'guest20 tale20 parcel',
+    bowl:'dinner eat food19 can19 dry19 bread',sleep:'nap',fish:'fish marina sell19',wheel:'pier19 swing19',ball:'ball tennis puppy',
     bath:'bath bath19 dogbath19',vet:'aid vet19 dogvet19',basket:'shop market19 harvest19 fruit store19',book:'atlas',car:'park ride19 cycle'
   }
   function picture10(id,color){
@@ -136,7 +137,9 @@ export function registerTasksPlanner(game) {
       dinner:['团圆晚餐','和家人一起围桌吃饭',()=>game.dinner10()],
       encounter:['小区巧遇','出门找街坊，遇见一段新故事',()=>game.encounter10()],
       atlas:['渔获图鉴','看看湖里还有哪些鱼等你发现',()=>game.atlas10()],
-      park:['西郊乐园','从西门上车，去风铃乐园玩',()=>game.jumpTo('park')],
+      north:['李公堤漫游','逛双桥，去湖心岛走走',()=>game.jumpTo('north')],
+      marina:['水上码头','划船、桨板或去钓鱼',()=>game.jumpTo('marina')],
+      park:['西郊乐园','在家门口选家人，坐车去风铃乐园',()=>game.jumpTo('park')],
       bath:['松风澡堂','找苏姨，帮忙调一池热汤',()=>game.jumpTo('bath')]
     }
     const seconds=j=>{
