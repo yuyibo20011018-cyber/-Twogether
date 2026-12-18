@@ -21,7 +21,13 @@ module.exports=function(g,step,photo){
   }
   g.E13.queue=[{id:'pier19',seconds:36}]
   g.E13.running=true
-  g.play19('pier19',3,-74)
+  const wheel=g.world19.wheel
+  assert.equal(wheel.pivot.position.x,108)
+  assert.equal(wheel.pivot.position.z,-58)
+  assert.deepEqual(g.errands17.pier19.slice(3,5),[91,-58])
+  assert(g.free(91,-58))
+  g.play19('pier19',91,-58)
+  assert(wheel.locked&&!g.$('#wheelControls').hidden)
   let p=g.E13.props
   for(let n=0;n<=100;n++){
     p.play(n*.36)
@@ -31,15 +37,23 @@ module.exports=function(g,step,photo){
       assert(g.cat.position.y>23)
       g.E13.elapsed=18
       step();photo('ride')
-      p.wide=true
+      assert(p.riding)
+      assert(Math.hypot(g.cat.position.x-108,g.cat.position.z+58)<.6)
+      g.$('#wheelView').onclick()
+      assert(p.wide)
       for(let j=0;j<6;j++)g.updateCamera(g.cat.position,.33); step();photo('wide')
+      assert(g.focus.x>70,'wide view still aimed at the old wheel')
+      g.$('#wheelView').onclick()
+      assert(!p.wide)
     }
   }
   p.play(18)
   g.stop13()
   assert(!g.world19.wheel.locked)
-  assert.equal(g.cat.position.z,-74)
-  assert.equal(g.cat.position.x,3)
+  assert(g.$('#wheelControls').hidden)
+  assert.equal(g.$('#wheelView').onclick,null)
+  assert.equal(g.cat.position.z,-58)
+  assert.equal(g.cat.position.x,91)
   g.E13.queue=[]
   console.log('Store rooms and wheel passed')
 }

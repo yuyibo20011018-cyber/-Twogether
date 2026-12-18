@@ -52,7 +52,7 @@ export function registerWorldCommunity(game) {
     game.box(wood13, 2.5, -.13, -10, 5, .26, 59);
     for (let z = -39; z < 20; z += .5) game.box([0xb9936a, 0xd3af83, 0xc6a279][Math.floor(game.rand() * 3)], 2.5, .018, z, 4.94, .075, .487);
     for (let z = -38; z < 19; z += 2.2) {
-      if (Math.abs(z+19)>3.1 && ![-33, -9, 10].some(a => Math.abs(z - a) < 1.9)) {
+      if (Math.abs(z+1.5)>4.4 && Math.abs(z+19)>3.1 && ![-33, -9, 10].some(a => Math.abs(z - a) < 1.9)) {
         game.cyl(frame, 4.96, .58, z, .12, 1.13);
         game.box(0xa8bbb1, 4.96, .87, z, .09, .09, 2.25);
         game.box(0xa8bbb1, 4.96, .43, z, .07, .07, 2.25);

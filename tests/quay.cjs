@@ -4,9 +4,15 @@ module.exports=g=>{
  let actions
  g.show=(title,msg,options)=>actions=options
  const original=g.purse.cash
+ assert.equal(g.quayShops13.length,6)
+ assert.equal(new Set(g.quayShops13.map(row=>row.slice(1,3).join(','))).size,6)
  for(let i=0;i<6;i++){
   const [,x,z]=g.quayShops13[i]
+  const [left,right,north,south]=i===0?[62,82,-55,-39]:i<3?[21,41,-54,-39]:[71,115,-28,-5]
+  assert(x>=left&&x<=right&&z>=north&&z<=south,'wrong shop district '+i)
+  assert(g.onCauseway11(x,z)&&g.free(x,z),'blocked shop threshold '+i)
   g.visitQuay13(i)
+  assert(g.moving.every(([a,b])=>g.free(a,b)),'blocked approach '+i)
   const end=g.moving.at(-1)
   assert(end&&Math.hypot(end[0]-x,end[1]-z)<.45)
   g.cat.position.set(x,.09,z)

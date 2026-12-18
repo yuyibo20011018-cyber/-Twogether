@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-[Beta 13 湖畔相册](TEAM13.md) 记录本版分工和试玩入口。运行版本以 [package.json](../package.json) 为准。
+[Beta 14 金鸡湖长堤](TEAM14.md) 记录本版分工和试玩入口。运行版本以 [package.json](../package.json) 为准。
 
 ## 设计参考
 

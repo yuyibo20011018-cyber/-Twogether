@@ -127,9 +127,12 @@ export function registerCoreBoot(game) {
     if (["#mall","#soft-mall"].includes(location.hash))game.jumpTo("mall")
     if (["#fish","#soft-fish"].includes(location.hash)) {game.jumpTo("lake");game.quick13("fish",true)}
     if(demo==='#market'){game.summerDay=true;game.go(4,-11.85,9.15);game.rot=-.53;game.tilt=.56;game.zoom=.94;game.preferredView()}
-    if(demo==='#quay'||demo==='#album'){game.go(4,14,-46);game.afterStart9=demo==='#album'?game.lakeStory13:game.quayIndex13}
+    if(demo==='#quay'||demo==='#album'){game.go(4,23,-46);game.afterStart9=demo==='#album'?game.lakeStory13:game.quayIndex13}
     if(/^#quay[0-5]$/.test(demo))game.openQuayDemo13(+demo.slice(-1))
-    if(demo==='#north'){game.go(4,14,-46);game.northView12()}
+    if(demo==='#lake14'){game.go(4,50,-46);game.aerial14()}
+    if(demo==='#north'){game.go(4,50,-46);game.northView12()}
+    if(demo==='#overview14'){game.go(4,50,-46);game.afterStart9=()=>game.overview14()}
+    if(demo==='#pavilion')game.afterStart9=()=>game.jumpTo('pavilion')
     if(demo==='#wheel')game.afterStart9=()=>game.jumpTo('wheel')
     if(demo==='#marina')game.afterStart9=()=>game.jumpTo('marina')
     if(demo==='#car')game.go(4,-23.45,12.72)

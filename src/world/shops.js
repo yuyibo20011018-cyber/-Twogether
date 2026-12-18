@@ -1,7 +1,62 @@
 export function registerWorldShops(game) {
+  function wheelPlaza(x,z) {
+    const {box:b,cyl:c,egg:e,block}=game
+    const red=0xd35f44, cream=0xffefc9, jade=0x32766d, brass=0xe7aa52
+    // Keep the bridge landing and the west approach clear. The kiosk faces south.
+    const k=x-16, t=z-3.2
+    b(jade,k,1.16,t,3.15,2.25,2.2,.17)
+    b(cream,k,1.72,t+1.09,2.63,1.12,.08)
+    b(0x315058,k,1.73,t+1.15,2.39,.94,.07)
+    b(brass,k,1.71,t+1.2,.075,1,.07)
+    b(0xf2c27e,k,1.18,t+1.24,3.32,.13,.58,.045)
+    b(red,k,2.43,t,3.6,.34,2.64,.13)
+    for(let i=-4;i<=4;i++){
+      const color=i%2?red:cream
+      b(color,k+i*.39,2.36,t+1.45,.39,.12,.81).rotation.x=.32
+      b(color,k+i*.39,2.14,t+1.8,.39,.21,.09,.044)
+    }
+    c(brass,k,2.65,t,.75,.18)
+    const badge=game.hoop(cream,k,3.32,t,.68,.075)
+    badge.rotation.x=0
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4, X=k+.68*Math.cos(a),Y=3.32+.68*Math.sin(a)
+      game.twig(game.v(k,3.32,t),game.v(X,Y,t),.052,brass)
+      e(i%2?red:jade,X,Y,t,.25,.25,.25)
+    }
+    e(brass,k,3.32,t,.34,.34,.34)
+    block(k,t+.22,3.35,2.64)
+    // The axle and safety barriers remain inaccessible outside a supervised ride.
+    block(x,z,16.8,7.86)
+    for(let i=0;i<17;i++){
+      const X=x-16.75+i*.5
+      b(i%2?0xe3bf8e:0xd9ae7a,X,.049,z,.49,.047,2.65)
+      if(i%4===0)for(const s of [-1,1]){
+        c(jade,X,.43,z+s*1.38,.14,.77)
+        e(0xffdd8a,X,.89,z+s*1.38,.28,.32,.28)
+        block(X,z+s*1.38,.25,.25)
+      }
+    }
+    // Paired seating bays frame the clear sightline from the southern footbridge.
+    for(const side of [-1,1]){
+      const X=x-2+side*10, Z=z+15
+      for(const s of [-1,1]){
+        b(jade,X+s*.91,.31,Z,.12,.48,.66)
+        b(jade,X+s*.91,.68,Z-.29,.09,.86,.08)
+        const bx=X+s*2.12
+        b(cream,bx,.35,Z,1.16,.58,1.02,.1)
+        e(0x669655,bx,.7,Z,1.11,.56,.94)
+        for(let j=-1;j<=1;j++)game.flower(bx+j*.31,.94,Z+j*.13,.86,j+2)
+        block(bx,Z,1.15,1.02)
+      }
+      for(let j=0;j<3;j++)b(0xbb7546,X,.54,Z-.21+j*.21,2.42,.1,.19)
+      b(0xcc8755,X,.94,Z-.31,2.42,.31,.09)
+      block(X,Z,2.44,.73)
+    }
+  }
   function wheel19() {
-    const x = 20,
-      z = -74;
+    const x = 108,
+      z = -58;
+    wheelPlaza(x,z);
     game.box(0x648975, x, -.52, z, 18, 1.04, 8, .35);
     for (let k of [-1, 1]) for (let j of [-1, 1]) game.twig(game.v(x + 6 * k, 0, z + j * 2), game.v(x, 14, z), .54, 0xf9e5bd);
     let pivot = game.makeObj13(() => {}),
@@ -57,7 +112,7 @@ export function registerWorldShops(game) {
         game.cyl(game.wood, 0, 1.66, 0, .086, 3.4);
         game.mesh(game.cap16, k < 0 ? 0xf69572 : 0x65b4bd, 0, 1.78, 0, .25, 3.1, 2.84, 0, .78);
       });
-      game.motions.push(() => g.position.set(12 + 3 * k, .03 + .075 * Math.sin(game.clock * 2), k * 8 + 5 * Math.sin(game.clock * .15)));
+      game.motions.push(() => g.position.set(12 + 3 * k, .03 + .075 * Math.sin(game.clock * 2), (k < 0 ? -12 : 10) + 4 * Math.sin(game.clock * .15)));
     }
   }
   function build19() {

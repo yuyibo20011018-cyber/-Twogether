@@ -4,25 +4,20 @@ export function registerJinji(game){
     const {sin,cos,PI}=Math, dusk=phase===2
     const warm=night?0xffc272:dusk?0xffcc90:0xffefd2
     const skyColors=[[0xffc598,0xf4a4a3,0x9db8e1],[0xffe1ae,0xa5deeb,0x63b6e9],[0xffcc7a,0xff8e70,0x8c7db0],[0x985f82,0x554e81,0x293b69]][phase]
-    // One instanced backdrop. Keep sky geometry out of ordinary street views.
+    const glow=o=>{if(night)o.material=game.glow20;return o}
+    // Only the lake vista uses a backdrop. Ordinary cameras see open sky.
     const sky=game.makeObj13(()=>{
       for(let i=0;i<45;i++){
         const u=Math.min(i/22,1.99),j=Math.floor(u)
         const color=new T.Color(skyColors[j]).lerp(new T.Color(skyColors[j+1]),u-j).getHex()
-        B(color,59,i*.56-.33,-56,.1,.568,161)
+        B(color,68,i*.56-.33,-128,235,.568,.1)
       }
-      E(night?0xfff7ce:0xfff2aa,57.6,night?10.6:7.7,-56,.36,4.7,5.08)
-      // The remote shore continues behind the wheel in the northern panorama.
-      for(let i=0;i<19;i++){
-        const h=2+(i*5%11)*.48,z=-120+i*1.86
-        B(night?0x484673:dusk?0xb17d81:0x8db0bf,54,h/2-.5,z,1.8,h,1.86)
-        if(i%3===1)B(night?0xdec880:0xf8c7a3,53.08,h-1.2,z,.05,.1,1.5)
-      }
-      for(let i=0;i<31;i++){
-        const z=-122+i*4.12,y=3+sin(i*8)*1.1
-        E(night?0x554c70:dusk?0xec9f8a:0xa9bfcc,56.5,y-2,z,2,4+y*.85,11)
-        E(night?0x9599c7:dusk?0xffcd99:0xfff5de,57,6.7+6*sin(i*3.79),z,.34,.14+i%3*.13,2+i%7)
-        if(night)E(0xffedc3,56,10+6*cos(i*7),z,.136,.14,.14)
+      glow(E(night?0xfff7ce:0xfff2aa,65,night?10.6:8.4,-126,5.08,4.87,.31))
+      for(let i=0;i<34;i++){
+        const x=-5+i*5.23,y=3+sin(i*8)*1.1
+        E(night?0x554c70:dusk?0xec9f8a:0xa9bfcc,x,y-2,-125,13,4+y*.85,2)
+        E(night?0x9599c7:dusk?0xffcd99:0xfff5de,x,6.7+6*sin(i*3.79),-125.2,2+i%7,.14+i%3*.13,.34)
+        if(night)glow(E(0xffedc3,x,10+6*cos(i*7),-125,.136,.14,.14))
       }
     })
     game.batch(sky)
@@ -31,62 +26,78 @@ export function registerJinji(game){
     game.motions.push(()=>{sky.visible=game.northVista12()})
     const glass=night?[0x314468,0x384e7c,0x555172]:dusk?[0x786e83,0x847987,0x997785]:[0x59829c,0x728fa1,0x83a4b7]
     const rim=night?0xffb15c:dusk?0xffce97:0xd1e4e5
-    B(0x658478,49,-.07,-48,7,.5,88)
-    for(let i=0;i<27;i++){
-      const z=-8-i*3.15,x=48.2+(i%3)*1.23
-      for(let j=-1;j<=1;j++)E([0x57765b,0x43695c,0x829560][(j+i+1)%3],45.95,.49,z+j*1.04,1.49,.93+.34*cos(i*7+j),1.64)
-      if(Math.abs(z+61)<5.4||Math.abs(z+73)<2.45)continue
-      const h=Math.abs(z+50)<3?2:2.2+(i*7%9)*.66
-      B(glass[i%3],x,h/2,z,3,h,2.56)
-      B(rim,x,h,z,3,.18,2.61)
-      for(let y=1;y<h;y+=.84)B((night||dusk)&&(i+Math.floor(y))%3?warm:0x8eabb6,x-1.52,y,z,.055,.105,2.27)
+    // Keep the shoreline in the district's regular spatial batches.
+    B(0x658478,84,-.07,-118,158,.5,7)
+    for(let i=0;i<47;i++){
+      const x=7+i*3.34,z=-117.3-(i%3)*1.23
+      E(i%2?0x57765b:0x43695c,x,.49,-115,3.66,1.15+.32*cos(i*7),1.41)
+      if(Math.abs(x-50)<5.85||Math.abs(x-37)<2.8)continue
+      const h=Math.abs(x-65)<4?2:1.9+(i*7%9)*.76
+      B(glass[i%3],x,h/2,z,2.67,h,3)
+      B(rim,x,h,z,2.72,.16,3)
+      for(let y=1;y<h;y+=1.07){
+        const lit=(night||dusk)&&(i+Math.floor(y))%3
+        const window=B(lit?warm:0x8eabb6,x,y,z+1.52,2.26,.112,.055)
+        if(lit)glow(window)
+      }
       if(i%2===0)B(glass[(i+1)%3],x,h+.37,z,1.8,.7,1.5)
     }
-    // Twin curved glass piers, recessed arch, split roof and vertical fins.
+    const outer=t=>4.18+.24*sin(t*PI)-.56*t*t
+    const inner=t=>t<.87?1.94*Math.sqrt(1-(t/.87)**4):.02
+    // Bend a single indexed box per pier or light strip, rather than stacking blocks.
+    function profile(sign,band){
+      const key='jinji14:'+sign+':'+band
+      if(game.geo[key])return game.geo[key]
+      const geo=new T.BoxGeometry(1,14,1,1,48,1),p=geo.attributes.position
+      for(let k=0;k<p.count;k++){
+        const t=p.getY(k)/14+.5,u=p.getX(k)
+        const x=band===0?sign*(outer(t)+inner(t))/2+u*(outer(t)-inner(t)):
+          sign*(band===1?inner(t):outer(t))+.095*u
+        p.setX(k,x)
+      }
+      geo.computeVertexNormals()
+      return game.geo[key]=geo
+    }
     const gate=game.makeObj13(()=>{
       for(const sign of [-1,1]){
-        for(let j=0;j<34;j++){
-          const t=j/33,outer=4.18+.24*sin(t*PI)-.56*t*t
-          const inner=t<.87?1.94*Math.sqrt(1-(t/.87)**4):.02
-          const y=.22+j*.416,w=outer-inner
-          B(glass[0],sign*(outer+inner)/2,y,0,w,.422,2.28)
-          B(glass[2],sign*(outer+inner)/2,y,1.15,w,.335,.078)
-          B(rim,sign*outer,y,1.18,.13,.43,.12)
-          B(warm,sign*inner,y,1.18,.086,.43,.1)
-          if(j%5===0)B(rim,sign*(outer+inner)/2,y+.19,1.21,w,.051,.04)
+        game.mesh(profile(sign,0),glass[0],0,7,0,1,1,2.28)
+        for(const band of [1,2])glow(game.mesh(profile(sign,band),rim,0,7,1.2,1,1,.1))
+        for(let j=0;j<24;j++){
+          const t=(j+.5)/24
+          B(j%5?glass[2]:rim,sign*(outer(t)+inner(t))/2,t*14,1.15,outer(t)-inner(t)-.07,j%5?.36:.08,.064)
         }
         for(let k=0;k<8;k++){
           const x=.22+k*.45,h=14.12+.68*sin(k*.42)
           B(glass[1],sign*x,14.01+(h-14)/2,0,.45,h-13.94,2.22)
-          B(rim,sign*x,h,0,.45,.083,2.24)
+          glow(B(rim,sign*x,h,0,.45,.083,2.24))
           if(k>=5)B(0xc4d2cb,sign*x,h/2,1.25,.043,h,.053)
         }
       }
     })
-    gate.position.set(49,0,-61)
-    gate.rotation.y=-1.16
+    gate.position.set(50,0,-118)
     game.batch(gate)
     for(let j=0;j<6;j++){
       const w=3.32-.39*j,y=j*2.27
-      B(glass[1],48.8,y+1.13,-73,w,2.28,w)
-      B(rim,48.8,y+2.25,-73,w,.092,w)
-      for(let k=-1;k<=1;k++)B(0xc4d6d4,48.79-w/2,y+1.13,-73+k*w*.41,.064,2.28,.072)
+      B(glass[1],37,y+1.13,-118,w,2.28,w)
+      glow(B(rim,37,y+2.25,-118,w,.092,w))
+      for(let k=-1;k<=1;k++)B(0xc4d6d4,37+k*w*.41,y+1.13,-117.99+w/2,.072,2.28,.064)
     }
-    C(rim,48.8,14.44,-73,.078,1.89)
-    E(warm,48.8,15.4,-73,.17,.17,.17)
-    // Mirror the shoreline in short, broken strokes, not a second render pass.
-    for(const [z,length,tint] of [[-73,12,glass[1]],[-63,15,glass[0]],[-59,13,glass[1]],[-51,16,warm],[-41,7,glass[2]],[-29,9,glass[2]]]){
+    C(rim,37,14.44,-118,.078,1.89)
+    glow(E(warm,37,15.4,-118,.17,.17,.17))
+    // Broken strokes follow the north-facing facade across the lake.
+    for(const [x,length,tint] of [[22,7,glass[1]],[37,16,glass[1]],[47,18,glass[0]],[53,17,glass[1]],[65,25,warm],[77,9,glass[2]],[104,10,glass[2]]]){
       for(let j=0;j<length*2;j++){
-        const u=j*.5
-        B(j%5?tint:rim,45-u,-.252,z+u*.42+sin(j*2)*.64,.13+.068*cos(j*2),.012,(1-j/(length*2))*(2.53+cos(j*7))+.27)
+        const t=j/(2*length)
+        const stroke=B(j%5?tint:rim,x+sin(j*2)*(.28+t),-.252,-114+j*.5,(1-t)*(2.53+cos(j*7))+.27,.012,.13+.068*cos(j*2))
+        if(j%6===0)glow(stroke)
       }
     }
     const ripples=[]
     for(let j=0;j<2;j++){
       const g=game.makeObj13(()=>{
-        for(let i=0;i<76;i++){
-          const x=29+(i*3.63+j*4)%16,z=-24-(i*7.3+j*6)%55
-          B(i%4?(night?0x6782af:0x98cdd4):warm,x,-.242+j*.006,z,.05,.008,.52+i%5*.19)
+        for(let i=0;i<85;i++){
+          const x=11+(i*23.63+j*4)%113,z=-71-(i*7.3+j*6)%43
+          B(i%5?(night?0x6782af:0x98cdd4):warm,x,-.242+j*.006,z,.52+i%5*.25,.008,.068)
         }
       })
       game.batch(g);g.children.forEach(o=>o.castShadow=false)
@@ -101,6 +112,11 @@ export function registerJinji(game){
         E(paint,0,.27,0,.97,.31,3.29)
         C(0x553924,0,1.95,0,.068,3.8)
         B(paint,0,3.78,.29,.047,.23,.59)
+        if(night)glow(E(warm,0,3.94,0,.12,.12,.12))
+        for(const side of [-1,1]){
+          B(night?0x8ea3c1:0xcfeddb,side*.78,-.02,.52,.084,.025,1.82,0,side*.24)
+          B(night?0x6e91bc:0xa8dadd,side*.93,-.02,.92,.072,.021,1.29,0,side*.26)
+        }
         for(const side of [-1,1]){
           const key='jinjiSail'+side
           if(!game.geo[key]){
@@ -121,7 +137,7 @@ export function registerJinji(game){
       game.batch(boat)
       sails.push(boat)
     }
-    for(const [x,z] of [[10,-29],[26,-52]]){
+    for(const [x,z] of [[17,-32],[32,-58]]){
       const boat=game.makeObj13(()=>{
         E(0x492d27,0,0,0,1.4,.56,4.3)
         B(0xb37d4f,0,.17,0,1.12,.12,3.24)
@@ -136,12 +152,16 @@ export function registerJinji(game){
     }
     game.motions.push(()=>{
       const t=game.clock
-      gate.visible=game.wide11||game.northVista12()||game.cat.position.x>-17&&game.cat.position.z<0&&sin(game.rot)<.48
+      const lake=game.wide11||sky.visible||game.cat.position.z < -35||game.E13.props?.id==='pier19'
+      gate.visible=lake
+      ripples.forEach(g=>g.visible=lake)
+      sails.forEach(g=>g.visible=lake)
+      if(!lake)return
       ripples.forEach((g,i)=>{g.position.z=.44*sin(t*1.22+i*PI);g.position.x=.23*cos(t*.92+i*PI)})
       sails.forEach((g,i)=>{
-        const u=t*.098+i*2.21
-        g.position.set(32+i*4+.92*cos(u),-.19+.048*sin(2*t+i),-58+i*7.7+8.1*sin(u))
-        g.rotation.set(.046*sin(t*2),.26*sin(u)-.25,.058*cos(t*2.2+i))
+        const u=t*.098+i*.55
+        g.position.set(31+i*17+9.1*sin(u),-.195+.032*sin(2*t+i),-76-i*7.7+1.15*cos(u))
+        g.rotation.set(.018*sin(t*2),PI/2+.19*sin(u),.021*cos(t*2.2+i))
       })
     })
   }

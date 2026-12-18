@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lion 的小家 · Twogether 1.2.0-beta.13</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lion 的小家 · Twogether 1.2.0-beta.14</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;background:#b6d7bf;color:#573827;font: bold 16px "PingFang SC","Microsoft Yahei",sans-serif;overflow:hidden}canvas{display:block;touch-action:none;cursor:pointer}button,input{font:inherit;color:inherit;border:0}button{cursor:pointer;transition:transform .18s;background:none}button:hover{transform:translateY(-3px)}button:active{transform:scale(.95)}.card,dialog,#say{background:#fff9ea;border:3px solid #fffef7;box-shadow:0 3px 0 #d6aa79,0 7px 20px #63341533;border-radius:26px}body>div,body>button{position:fixed}#pet{left:23px;top:22px;display:flex;align-items:center;gap:11px;padding:6px 18px 6px 6px;text-align:left}#pet img{width:72px;background:#ffda96;border-radius:50%}b{font-size:21px}#meters{display:flex;gap:9px;margin-top:5px}i{display:flex;align-items:center;gap:3px;font:800 14px system-ui}svg{width:23px;height:23px;vertical-align:middle}i svg{width:17px;height:17px}#where{top:23px;left:50%;transform:translateX(-50%);padding:11px 21px;border-radius:35px;white-space:nowrap}#tools{top:23px;right:24px;display:flex;gap:11px}.round{border-radius:50%;width:48px;height:48px}#floors{right:25px;top:49%;transform:translateY(-50%);display:grid;padding:6px;gap:4px;border-radius:32px}#floors button{width:50px;height:51px;border-radius:24px;font-size:17px}.on,.action{background:#ed8647;color:white;box-shadow:inset 0 -3px #d36836}#dock{bottom:25px;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center}#family{display:flex;padding:5px 14px 7px;gap:10px;border-radius:36px}#family button,#bag{font-size:14px}#family img{display:block;width:58px;border-radius:50%;margin:-13px 0 4px;border:3px solid #fffbef;box-shadow:0 2px 3px #683e1726}#bag{width:76px;height:76px;border-radius:30px}#bag svg{width:33px;height:33px;display:block;margin:auto auto 4px;color:#aa5a2f;fill:#ffc879}
 #say{pointer-events:none;transform:translate(-50%,-100%);padding:10px 18px;border:2px solid #efb072;color:#995429;white-space:nowrap;font-size:15px}#say:after{content:'';position:absolute;bottom:-7px;left:calc(50% - 6px);width:11px;height:11px;background:#fff9ea;border:solid #efb072;border-width:0 2px 2px 0;transform:rotate(45deg)}#hint{left:24px;bottom:29px;font-size:14px;color:white;text-shadow:0 1px 4px #65391b;background:#542c1855;padding:9px 14px;border-radius:18px}
@@ -5997,28 +5997,37 @@ function registerFair(game){
 function registerCauseway(game) {
   const plaques=new Map()
   let plaquePlane
-  const bridges = [-46,-59,-74]
-  // Shared shoreline slices for paving, navigation and the district map.
-  const strips=game.quays12=[
-    [13,18,-26,-29],[12,20,-29,-33],[13,22,-33,-37],[15,21,-37,-39],
-    [17,20,-39,-42],[15,24,-42,-44],[15,27,-44,-48],[15,24,-48,-51],
-    [14,23,-51,-55],[15,25,-55,-58],[16,28,-58,-63],[16,28,-63,-66],[20,26,-66,-68]
+  // Exact land rectangles, shared by the district map and the route raster.
+  const terraces=[
+    [21,41,-39,-54],[41,62,-43,-49],[62,82,-39,-55],
+    [76,82,-28,-39],[71,115,-5,-28],[115,123,-5,-24],
+    [123,130,-5,-20],[130,138,-7,-17],[138,145,-9,-14],
+    [5,130,2,-5],[103,109,-28,-37],[88,122,-37,-66]
   ]
-  const spans=game.spans12=[[-46,15],[-59,16],[-74,11.5]]
-  game.bridgeRise12=(x,z)=>Math.abs(z+46)<1.95&&x>5&&x<15?1.04*Math.sin(Math.PI*(x-5)/10):0
-  game.onCauseway11=(x,z)=>x>=0&&(
-    (x<=4.8&&z>=-86&&z<=-38)||
-    spans.some(([c,end])=>x<=end+.5&&Math.abs(z-c)<=1.43)||
-    strips.some(([l,r,a,b])=>x>=l+.34&&x<=r-.34&&z<=a&&z>=b&&
-      (z<=a-.3||strips.some(([u,v,,t])=>t===a&&x>=u+.34&&x<=v-.34))&&
-      (z>=b+.3||strips.some(([u,v,t])=>t===b&&x>=u+.34&&x<=v-.34)))
-  )
-
+  const strips=game.quays12=[...terraces,[5,21,-43,-49],[48.5,51.5,-49,-60],[45,55,-60,-68]]
+  game.spans12=[[-46,21]]
+  game.bridgeRise12=(x,z)=>Math.abs(z+46)<=3&&x>5&&x<21?2.12*Math.sin(Math.PI*(x-5)/16):0
+  // Test the perimeter against the union, leaving no seam across a land join.
+  function land(x,z){
+    if(x>=0&&x<=5&&z>=-86&&z<=-38)return true
+    if(x>=0&&x<=5&&z>=-5&&z<=2)return true
+    for(let i=0;i<strips.length;i++){
+      const [l,r,a,b]=strips[i]
+      if(x>=l&&x<=r&&z>=b&&z<=a)return true
+    }
+    return false
+  }
+  game.onCauseway11=(x,z)=>{
+    if(x<0||x>145||z>2||z< -86)return false
+    if(x<=4.66&&z<=-38)return true
+    if(x<4.66)return false
+    return land(x-.34,z)&&land(x+.34,z)&&land(x,z-.34)&&land(x,z+.34)
+  }
   const tour = [
-    ['双桥听水',8,-46,'小波用指节敲了两下石栏。桥洞底下，水声竟像第三下敲门声。','趴下来听','水底冒出三个小泡泡。小波偷偷回答，“在家呢！”','用爪子敲回去','小波敲两下，Lion 敲一下。你们编出了过桥的暗号。'],
-    ['月门借景',17,-51,'霖霖举起速写本，“这个圆，刚好能把桥和天装进一张画。还缺一点什么？”','让尾巴入镜','画上多了一条毛茸茸的船。霖霖把它取名叫「小狮子号」。','给来喜留个位子','速写本上有了两枚爪印。来喜那枚总算没盖住桥。'],
-    ['水榭品茗',22,-56,'茶娘捧来一小碟桂花，还有一杯留给 Lion 的清水。风吹在杯沿，花香就跑出来了。','闻闻新摘的花','Lion 打了个喷嚏。茶娘笑着把花装进布包，留给小波带回家。','等一朵花落下','一朵金色的小花轻轻落在小波手心。他把它夹进了北岸的游览册。'],
-    ['荷塘看鱼',26,-46,'莲叶摇了两下。一尾红鲤从叶子底下游出来，在岸边拐了个弯。','跟着鱼影数圈','数到第三圈，小波也跟着转了半圈。原来是两条鱼在轮流领路。','安静守候','水面慢慢变平。一只蜻蜓把 Lion 的胡须当成了芦苇。']
+    ['双桥听水',13,-46,'小波用指节敲了两下石栏。桥洞底下，水声竟像第三下敲门声。','趴下来听','水底冒出三个小泡泡。小波偷偷回答，“在家呢！”','用爪子敲回去','小波敲两下，Lion 敲一下。你们编出了过桥的暗号。'],
+    ['月门借景',31,-43,'霖霖举起速写本，“这个圆，刚好能把桥和天装进一张画。还缺一点什么？”','让尾巴入镜','画上多了一条毛茸茸的船。霖霖把它取名叫「小狮子号」。','给来喜留个位子','速写本上有了两枚爪印。来喜那枚总算没盖住桥。'],
+    ['水榭品茗',71,-44,'茶娘捧来一小碟桂花，还有一杯留给 Lion 的清水。风吹在杯沿，花香就跑出来了。','闻闻新摘的花','Lion 打了个喷嚏。茶娘笑着把花装进布包，留给小波带回家。','等一朵花落下','一朵金色的小花轻轻落在小波手心。他把它夹进了北岸的游览册。'],
+    ['荷塘看鱼',80,-42,'莲叶摇了两下。一尾红鲤从叶子底下游出来，在岸边拐了个弯。','跟着鱼影数圈','数到第三圈，小波也跟着转了半圈。原来是两条鱼在轮流领路。','安静守候','水面慢慢变平。一只蜻蜓把 Lion 的胡须当成了芦苇。']
   ]
   const album=()=>game.data.causeway11??={}
   function visit(i){
@@ -6033,7 +6042,7 @@ function registerCauseway(game) {
       if(reward)game.cash19(18,'北岸 · 双桥游印')
       if(fresh)game.memory12('北岸漫游',name+' · '+ending,0)
       game.show(name,ending+'\n\n'+(reward?'集齐四枚游印，获得 18 金币。':('北岸游印　'+n+' / 4')),[
-        ['下一站',()=>goTo((i+1)%tour.length)],['翻开游览册',guide],['自由散步',()=>{}]
+        ['下一站',()=>goTo((i+1)%tour.length)],['翻开游览册',guide],['俯瞰整条堤',game.aerial14],['自由散步',()=>{}]
       ])
     }
     game.show(name,(game.raining()?'细雨落在青石板上。':game.night?'倒映在水里的灯笼亮了。':'')+text,[
@@ -6047,11 +6056,16 @@ function registerCauseway(game) {
     game.speak('沿堤漫步 · '+name,2)
   }
   game.northVista12=()=>game.level===4&&!game.wide11&&!game.E13.running&&!game.playing9&&
-    game.zoom>2.1&&game.tilt<.4&&Math.abs(game.rot+1.16)<.15&&
+    game.zoom>2.1&&game.tilt<.4&&Math.abs(game.rot)<.15&&game.cat.position.x>3&&
     game.onCauseway11(game.cat.position.x,game.cat.position.z)
   game.northView12=()=>{
-    game.rot=-1.16;game.tilt=.275;game.zoom=2.46;game.manualView=true
-    game.focus.set(game.cat.position.x+6,7.7,game.cat.position.z-3)
+    if(game.cat.position.x<=3)game.go(4,50,-46)
+    game.rot=0;game.tilt=.18;game.zoom=2.88;game.manualView=true
+    game.focus.set(game.cat.position.x,10,game.cat.position.z-19)
+  }
+  game.aerial14=()=>{
+    game.rot=0;game.tilt=1.21;game.zoom=7;game.manualView=true
+    game.focus.set(68,1,-35)
   }
   function walkTo(x,z,done){
     game.rot=-.42;game.tilt=.74;game.zoom=1.22
@@ -6060,25 +6074,26 @@ function registerCauseway(game) {
   function mooring(){
     game.show('听潮埠 · 船夫的暗号','船夫收起竹篙。小波蹲在石阶上，指了指乌篷船。“还记得桥洞下那三声吗？”',[
       ['用爪子敲三下',()=>game.show('一长两短','船里传来三声回应。一只花猫从竹帘后探出头，原来它才是船长。',[['去水上码头划船',()=>game.jumpTo('marina')],['继续沿堤走',guide]])],
-      ['沿堤往北',()=>walkTo(23,-67,lookout)],['去码头钓鱼或划船',()=>game.jumpTo('marina')]
+      ['沿堤往北',()=>walkTo(65,-53,lookout)],['去码头钓鱼或划船',()=>game.jumpTo('marina')]
     ])
   }
   function lookout(){
     game.show('望湖台 · 两座塔','姐姐把相机递给你。“左边那座像一支铅笔，右边那座呢？”',[
       ['把两座塔框成猫耳朵',()=>{game.northView12();game.speak('姐姐笑着按下快门。整座城市都变成了猫。',4)}],
-      ['回廊桥',()=>walkTo(14,-46,guide)]
+      ['回石拱桥',()=>walkTo(23,-46,guide)]
     ])
   }
   function guide(){
     const book=album()
-    game.show('李公堤 · 北岸漫游','从廊桥上堤，往南走到听潮埠，往北穿月门、过茶街，到堤头看湖。每处留下一个选择，集满四枚游印得 18 金币。',[
+    game.show('李公堤 · 北岸漫游','从石拱桥上堤，穿过村口的月门，沿柳堤往东去茶楼。茶楼南面是通往听潮埠的长堤。每处留下一个选择，集满四枚游印得 18 金币。',[
       ['逛六间小店',game.quayIndex13],['相册里少了谁',game.lakeStory13],
       ...tour.map(([name],i)=>[(book[i]?'✓ ':'')+name,()=>goTo(i)]),
       ['远眺湖城',game.northView12],['沿街近景',()=>{game.rot=-.36;game.tilt=.71;game.zoom=1.08}],
-      ['南堤 · 听潮埠',()=>walkTo(15,-27.5,mooring)],
-      ['北堤 · 望湖台',()=>walkTo(23,-67,lookout)],
-      ['北端摩天轮',()=>game.move(3,-74,()=>game.speak('到码头了，看看附近的摩天轮。'))],
-      ['自由散步',()=>{}]
+      ['南堤 · 听潮埠',()=>walkTo(78,-29,mooring)],
+      ['北堤 · 望湖台',()=>walkTo(65,-53,lookout)],
+      ['湖心亭',()=>walkTo(50,-64,()=>game.speak('坐下来听听风吧。'))],
+      ['望湖角摩天轮',()=>walkTo(91,-58,()=>game.speak('到望湖角了，抬头看摩天轮吧。'))],
+      ['俯瞰整条堤',game.aerial14],['自由散步',()=>{}]
     ])
   }
   game.causeway11=()=>{
@@ -6086,7 +6101,7 @@ function registerCauseway(game) {
     if(game.auto10)game.halt11()
     game.resetKeys();game.wake()
     game.$('#district').classList.remove('large')
-    if(game.level!==4||!game.onCauseway11(game.cat.position.x,game.cat.position.z))game.go(4,2.5,-44)
+    if(game.level!==4||!game.onCauseway11(game.cat.position.x,game.cat.position.z))game.go(4,23,-46)
     if(game.wide11)game.overview11()
     game.hideLabels=false
     guide()
@@ -6101,79 +6116,85 @@ function registerCauseway(game) {
       for(const s of [-1,1])C(gold,x,y+s*.29,z,.26,.068)
       C(red,x,y-.42,z,.048,.23)
     }
-    // Extend the existing timber walk. The north pier meets the wheel at x=11.5.
+    // Reedy margins lie outside the walkable stone edge. Keep both bridge mouths open.
+    const lawn=[0x93bf72,0x79ab58,0xb5af5a,0xd3dbc3][game.season]
+    for(const [x,z,w,d] of [[96,-64,17,12],[107,-65,24,14],[118,-62,15,14],[122,-54,14,20],[122,-43,10,15],[115,-38,13,8],[95,-38,13,6],[89,-51,7,19],[29,-54,17,5],[75,-54,14,7],[72,-15,8,18],[118,-22,16,9],[130,-17,14,9],[139,-13,14,7]]){
+      E(lawn,x,-.24,z,w,.68,d)
+      for(let j=0;j<13;j++){
+        const a=j*2.4,u=x+Math.cos(a)*w*.42,v=z+Math.sin(a)*d*.42
+        if(land(u,v)||land(u-1,v)||land(u+1,v)||land(u,v+1)||land(u,v-1))continue
+        E(j%2?0x658f58:0x83a94e,u,.03,v,1.86,.84,1.57)
+        if(j%3===0){C(beam,u,.79,v,.19,1.68);E(j%2?0x568a53:0x75a456,u,1.98,v,2.4,2.84,2.23)}
+      }
+    }
+    for(const [x,z,w,d] of [[105,-64,27,3],[120,-52,3,20],[90,-47,3,14],[97,-39,11,3],[115,-39,11,3]]){
+      B(lawn,x,.063,z,w,.022,d)
+    }
+    // The western boardwalk meets the raised stone arch at its level abutment.
     B(0x815943,2.5,-.14,-62.9,5,.28,47.2)
     for(let i=0;i<94;i++)
       B([0xb99472,0xcfa979,0xd4b28a][i%3],2.5,.025,-39.5-i*.5,4.99,.06,.487)
-    for(let i=0;i<47;i++){
-      const z=-40-i
-      if(bridges.some(center=>Math.abs(z-center)<=2))continue
+    for(let z=-40;z>=-86;z--){
+      if(Math.abs(z+46)<=3)continue
       B(0x895144,4.97,.51,z,.15,1.06,.15)
       B(stone,4.97,1.08,z,.23,.11,.23)
       for(const h of [.43,.87])B(beam,4.97,h,z,.09,.082,1.01)
     }
-    // A five-bay rising gallery. Deck, paws and railings use the same height.
-    for(const [z,end] of spans){
-      const wood=z===-74,covered=z===-46,n=Math.round((end-5)*2)
-      for(let i=0;i<n;i++){
-        const x=5+i*.5,mid=x+.25,h=game.bridgeRise12(mid,z)
-        const slope=Math.atan2(game.bridgeRise12(x+.5,z)-game.bridgeRise12(x,z),.5)
-        B(wood?0xbd916c:0xe8deca,mid,h-.034,z,.515,.18,3.9,0,slope)
-        for(const side of [-1,1]){
-          const u=z+side*1.86
-          if(i%2===0){
-            const y=game.bridgeRise12(x,z)
-            B(stone,x,y+.42,u,.15,.84,.15)
-            B(rice,x,y+.87,u,.23,.12,.23)
-          }
-          for(const y of [.29,.69])B(wood?beam:stone,mid,h+y,u,.53,.09,.12,0,slope)
-          if(covered){
-            const k=i%4,depth=(k===0||k===3)?.41:.18
-            B(stone,mid,h-.11-depth/2,u,.52,depth,.24,0,slope)
-            if(k===0){
-              const y=game.bridgeRise12(x,z)
-              B(ink,x,(y-.39)/2,u,.22,y+.4,.5)
-              if(i>=4){
-                C(beam,x,2.15+y*.5,u,.15,4.3-y)
-                lantern(x,3.56,u+side*.16)
-              }
-            }
-          }
+    for(let i=0;i<32;i++){
+      const x=5+i*.5,m=x+.25,y=game.bridgeRise12(x,-46),end=game.bridgeRise12(x+.5,-46)
+      const h=(y+end)/2,slope=Math.atan2(end-y,.5)
+      B(i%2?0xe7e0d2:0xe1d9c9,m,h-.039,-46,.511/Math.cos(slope),.19,6,0,slope)
+      const span=Math.min(1,Math.abs(m-13)/6.75)
+      const base=1.76*Math.sqrt(1-span*span)-.37
+      B(0x938f81,m,(base+h-.1)/2,-46,.51,h-.1-base,5.91)
+      for(const s of [-1,1]){
+        const z=-46+2.85*s
+        B(0xbeb9a6,m,h-.14,z,.55,.27,.36,0,slope)
+        B(0xe0dacc,m,base+.14,z,.5,.28,.36)
+        for(const rise of [.29,.82])B(stone,m,h+rise,z,.53/Math.cos(slope),.115,.17,0,slope)
+        if(i%3===0){
+          B(0xc4bfae,x,y+.52,z,.22,1.12,.22)
+          B(rice,x,y+1.07,z,.28,.085,.28)
+          E(stone,x,y+1.2,z,.23,.23,.23)
         }
       }
     }
-    // Roof over the centre only. Fade as Lion walks underneath.
-    const canopy=game.makeObj13(()=>{
-      for(const side of [-1,1]){
-        B(beam,10,4.23,-46+side*1.82,6.6,.18,.24)
-        B(tile,10,4.68,-46+side*1.12,7,.19,2.43).rotation.x=side*.36
-        for(let i=0;i<=24;i++)B(ink,6.52+i*.29,4.8,-46+side*1.12,.07,.08,2.43).rotation.x=side*.36
-        B(ink,10+side*3.51,5.37,-46,1.1,.16,.2,0,side*.4)
-      }
-      B(ink,10,5.21,-46,7,.24,.25)
-    })
-    game.batch(canopy)
-    game.motions.push(()=>{canopy.visible=Math.abs(game.cat.position.z+46)>3||Math.abs(game.cat.position.x-10)>3.5})
-    for(const [l,r,a,b] of strips){
-      const w=r-l,u=(r+l)/2
-      B(0x868177,u,-.19,(a+b)/2,w,.44,a-b)
-      for(let z=b;z<a;z++){
-        B(z%2?0xdedbcd:0xe4decb,u,.042,z+.5,w,.027,.985)
-        for(const x of [l+.13,r-.13])B(stone,x,.063,z+.5,.26,.074,.985)
-        if(b!==-42)B(0xc4b9a0,u,.059,z+.5,.05,.01,.985)
+    // Keep the grass slightly below stone paving. Never tile across water.
+    for(const [l,r,a,b] of terraces){
+      const x=(l+r)/2,z=(a+b)/2,w=r-l,d=a-b
+      B(0x858776,x,-.21,z,w,.45,d)
+      B(l===88?0xe0dbcc:[0x99be74,0x8eb85d,0xbaac60,0xc9d6b3][game.season],x,.032,z,w,.046,d)
+      if(l===88)continue
+      for(let j=l+.5;j<r;j++)for(const s of [-1,1]){
+        const v=s<0?b:a
+        if(land(j,v+s*.1))continue
+        B(stone,j,.072,v-s*.105,.987,.09,.22)
+        if((j+.5)%3===0){
+          E(0x919383,j,-.1,v+s*.18,1.65,.51,.77)
+          E(0x527c4a,j,.16,v+s*.12,1.19,.58,.67)
+          if(j%2<1)game.flower(j,.49,v,1,3)
+        }
       }
     }
-    // Vegetated revetment follows the stone edge, keeping both landing zones open.
-    for(const [l,r,a,b] of strips){
-      if(b===-42)continue
-      for(let z=b+.35;z<a;z+=.73)for(const x of [l,r]){
-        if(x===l&&bridges.some(t=>Math.abs(t-z)<2.32)||x===27&&Math.abs(z+46)<2)continue
-        const u=x+(x===l?-.14:.14)
-        E(0x8e9282,u,-.15,z,1.12,.42,1.55)
-        E([0x54845c,0x7a9d52,0x476f52][Math.abs(Math.floor(5*z))%3],u,.12,z,.83,.65+.24*Math.sin(z*6),1.05)
-        if(Math.cos(5*z)>.42)E(0xffce86,u,.45,z,.21,.14,.23)
+    function path(l,r,b,a,vertical=false){
+      const n=Math.ceil(vertical?a-b:r-l),step=(vertical?a-b:r-l)/n
+      for(let j=0;j<n;j++){
+        const q=step*(j+.5),x=vertical?(l+r)/2:l+q,z=vertical?b+q:(a+b)/2
+        B(j%2?0xe3d9c4:0xe8e0cd,x,.061,z,vertical?r-l:step-.015,.012,vertical?step-.015:a-b)
       }
     }
+    path(21,82,-48.35,-43.65)
+    path(77,81,-43.65,-16,true)
+    path(73,114,-20.25,-16)
+    path(104,108,-37,-20.25,true)
+    path(104,108,-16,-3.5,true)
+    path(77,81,-16,-3.5,true)
+    path(5,129,-3.5,.5)
+    path(28,34,-43.65,-39.5,true)
+    path(63,67,-54.5,-48.35,true)
+    path(114,128,-15,-11)
+    path(128,144,-13.5,-10.5)
+    path(124,128,-11,-3.5,true)
     function willow(x,z){
       C(0x6d5139,x,1.52,z,.36,3)
       C(0x7b8559,x,.13,z,1.42,.24)
@@ -6184,16 +6205,36 @@ function registerCauseway(game) {
         E(0x83a957,u+.57*Math.cos(j*.63),2.37,v+.57*Math.sin(j*.63),.27,1.48+j%3*.38,.24)
       }
     }
-    for(const [x,z] of [[15.9,-43.1],[23.3,-49],[14.9,-54.5],[12.9,-29.7],[20.2,-38],[27.1,-62.2],[20.4,-65.05],[21,-34]])willow(x,z)
+    for(const [x,z] of [[22,-40.5],[39,-41],[31,-52],[63.5,-40.5],[79.4,-53],[82.6,-25.8],[90,-23.5],[100.5,-23.5],[113,-12],[73,-9],[87,-7],[96,-9],[119,-8],[126,-17],[134,-9],[140,-12]])
+      willow(x,z)
+    for(let x=43;x<62;x+=4){
+      if(x!==51)willow(x,-48.15)
+      willow(x+1,-43.85)
+    }
+    for(let x=9;x<128;x+=7){
+      if(Math.abs(x-79)<3||Math.abs(x-106)<3||x>122)continue
+      willow(x,1.04)
+      B(beam,x,-.02,-4.39,1.9,.27,.61)
+      C(ink,x,.92,-4.39,.095,1.77)
+      B(ink,x+.24,1.88,-4.39,.6,.082,.073)
+      lantern(x+.45,1.37,-4.39)
+      game.block(x,-4.39,.14,.14)
+    }
+    for(const [x,z] of [[25,-41],[36,-41],[71,-41],[90,-14],[99,-14],[115,-13],[79,-7.4],[119,-10.4]]){
+      for(let i=-1;i<=1;i++)B(0x976444,x,.51,z+.18*i,2.23,.11,.154)
+      for(const s of [-1,1])B(ink,x+s*.87,.26,z,.12,.5,.46)
+      B(beam,x,.88,z-.26,2.2,.44,.097)
+      game.block(x,z,2.23,.62)
+    }
     // Local +Z points toward the customer. Only the artwork turns, so the
     // historical street, collision rectangles and existing tour remain fixed.
     const shops=[
       ['桂香茶楼',0,0x335e51,1.61],
-      ['绣坊',-1,0x963f5d,0],
-      ['船点铺',1,0xc26433,0],
-      ['花窗书屋',-1,0x456575,.33],
-      ['评弹馆',-1,0x9d3029,1.43],
-      ['湖光照相馆',-1,0x2d5965,.13]
+      ['绣坊',0,0x963f5d,0],
+      ['船点铺',0,0xc26433,0],
+      ['花窗书屋',0,0x456575,.33],
+      ['评弹馆',0,0x9d3029,1.43],
+      ['湖光照相馆',0,0x2d5965,.13]
     ]
     function hall(id,x,z,width,depth,height){
       game.block(x,z,width+.25,depth+.72)
@@ -6314,28 +6355,28 @@ function registerCauseway(game) {
       game.batch(shop)
       game.towers16.push({g:shop,x,z,h:h+1.8})
     }
-    hall(0,21.9,-60.76,6.4,3.5,3.82)
-    hall(1,25.9,-64.71,2.82,2.12,3.12)
-    hall(2,14.8,-31.35,3.45,2.52,3.23)
-    hall(3,19.64,-35.1,3.45,2.63,2.96)
-    hall(4,21.33,-43.42,4.22,2.19,3.05)
-    hall(5,21.05,-50.27,4.08,3.56,3.17)
+    hall(0,71,-51,7.9,4.3,3.82)
+    hall(1,36,-50.5,5.6,4,3.12)
+    hall(2,26,-50.5,5.9,4,3.23)
+    hall(3,83,-23,6.1,5,2.96)
+    hall(4,96,-23,7.2,5,3.05)
+    hall(5,111,-23,6.2,5,3.17)
     game.buildJinji13()
     // Circular passage opens onto the north teahouse.
     for(const s of [-1,1]){
-      const x=17+s*2.17
-      B(rice,x,1.43,-53,1.36,2.86,.31)
-      B(tile,x,2.91,-53,1.5,.16,.53)
-      game.block(x,-53,1.55,.4)
+      const x=31+s*2.17
+      B(rice,x,1.43,-41.5,1.36,2.86,.31)
+      B(tile,x,2.91,-41.5,1.5,.16,.53)
+      game.block(x,-41.5,1.55,.4)
     }
-    game.hoop(ink,17,1.37,-53,1.52,.16).rotation.x=0
+    game.hoop(ink,31,1.37,-41.5,1.52,.16).rotation.x=0
     for(let i=0;i<78;i++){
       const x=5.6+(i*7.37)%24,z=-40-(i*5.29)%45
-      if((x>10&&z>-84&&z< -41)||bridges.some(c=>Math.abs(z-c)<2.25))continue
+      if(land(x,z))continue
       B(game.night?0x64909e:0xbce2da,x,-.249,z,.47+i%6*.24,.014,.045).castShadow=false
     }
     for(let i=0;i<19;i++){
-      const x=27.66+(i%3)*.55,z=-43-i*.62
+      const x=82.51+(i%3)*.55,z=-39-i*.44
       E(i%2?0x548858:0x6b9b50,x,-.214,z,.91,.11,.73)
       if(i%3===0)game.flower(x,-.082,z,1.3,3)
     }
@@ -6346,7 +6387,7 @@ function registerCauseway(game) {
     })
     game.motions.push(()=>{
       const t=game.clock*.72
-      carp.position.set(27.56+.4*Math.cos(t),-.22,-46+1.1*Math.sin(t))
+      carp.position.set(82.48+.4*Math.cos(t),-.22,-42+1.1*Math.sin(t))
       carp.rotation.y=Math.atan2(-.4*Math.sin(t),1.1*Math.cos(t))
     })
     function sign(x,z,label,fn){
@@ -6358,9 +6399,9 @@ function registerCauseway(game) {
       },x,z,7)
       game.block(x-.85,z,.33,.28)
     }
-    sign(15,-27.5,'听潮埠',mooring)
-    sign(23,-67,'望湖台',lookout)
-    game.item('北岸漫游',14,2.1,-46,()=>game.causeway11(),()=>{},14,-46,5)
+    sign(78,-29,'听潮埠',mooring)
+    sign(65,-53,'望湖台',lookout)
+    game.item('北岸漫游',14,2.1,-46,()=>game.causeway11(),()=>{},23,-46,5)
     tour.forEach(([name,x,z],i)=>sign(x,z,name,()=>visit(i)))
   }
 }
@@ -6372,25 +6413,20 @@ function registerJinji(game){
     const {sin,cos,PI}=Math, dusk=phase===2
     const warm=night?0xffc272:dusk?0xffcc90:0xffefd2
     const skyColors=[[0xffc598,0xf4a4a3,0x9db8e1],[0xffe1ae,0xa5deeb,0x63b6e9],[0xffcc7a,0xff8e70,0x8c7db0],[0x985f82,0x554e81,0x293b69]][phase]
-    // One instanced backdrop. Keep sky geometry out of ordinary street views.
+    const glow=o=>{if(night)o.material=game.glow20;return o}
+    // Only the lake vista uses a backdrop. Ordinary cameras see open sky.
     const sky=game.makeObj13(()=>{
       for(let i=0;i<45;i++){
         const u=Math.min(i/22,1.99),j=Math.floor(u)
         const color=new T.Color(skyColors[j]).lerp(new T.Color(skyColors[j+1]),u-j).getHex()
-        B(color,59,i*.56-.33,-56,.1,.568,161)
+        B(color,68,i*.56-.33,-128,235,.568,.1)
       }
-      E(night?0xfff7ce:0xfff2aa,57.6,night?10.6:7.7,-56,.36,4.7,5.08)
-      // The remote shore continues behind the wheel in the northern panorama.
-      for(let i=0;i<19;i++){
-        const h=2+(i*5%11)*.48,z=-120+i*1.86
-        B(night?0x484673:dusk?0xb17d81:0x8db0bf,54,h/2-.5,z,1.8,h,1.86)
-        if(i%3===1)B(night?0xdec880:0xf8c7a3,53.08,h-1.2,z,.05,.1,1.5)
-      }
-      for(let i=0;i<31;i++){
-        const z=-122+i*4.12,y=3+sin(i*8)*1.1
-        E(night?0x554c70:dusk?0xec9f8a:0xa9bfcc,56.5,y-2,z,2,4+y*.85,11)
-        E(night?0x9599c7:dusk?0xffcd99:0xfff5de,57,6.7+6*sin(i*3.79),z,.34,.14+i%3*.13,2+i%7)
-        if(night)E(0xffedc3,56,10+6*cos(i*7),z,.136,.14,.14)
+      glow(E(night?0xfff7ce:0xfff2aa,65,night?10.6:8.4,-126,5.08,4.87,.31))
+      for(let i=0;i<34;i++){
+        const x=-5+i*5.23,y=3+sin(i*8)*1.1
+        E(night?0x554c70:dusk?0xec9f8a:0xa9bfcc,x,y-2,-125,13,4+y*.85,2)
+        E(night?0x9599c7:dusk?0xffcd99:0xfff5de,x,6.7+6*sin(i*3.79),-125.2,2+i%7,.14+i%3*.13,.34)
+        if(night)glow(E(0xffedc3,x,10+6*cos(i*7),-125,.136,.14,.14))
       }
     })
     game.batch(sky)
@@ -6399,62 +6435,78 @@ function registerJinji(game){
     game.motions.push(()=>{sky.visible=game.northVista12()})
     const glass=night?[0x314468,0x384e7c,0x555172]:dusk?[0x786e83,0x847987,0x997785]:[0x59829c,0x728fa1,0x83a4b7]
     const rim=night?0xffb15c:dusk?0xffce97:0xd1e4e5
-    B(0x658478,49,-.07,-48,7,.5,88)
-    for(let i=0;i<27;i++){
-      const z=-8-i*3.15,x=48.2+(i%3)*1.23
-      for(let j=-1;j<=1;j++)E([0x57765b,0x43695c,0x829560][(j+i+1)%3],45.95,.49,z+j*1.04,1.49,.93+.34*cos(i*7+j),1.64)
-      if(Math.abs(z+61)<5.4||Math.abs(z+73)<2.45)continue
-      const h=Math.abs(z+50)<3?2:2.2+(i*7%9)*.66
-      B(glass[i%3],x,h/2,z,3,h,2.56)
-      B(rim,x,h,z,3,.18,2.61)
-      for(let y=1;y<h;y+=.84)B((night||dusk)&&(i+Math.floor(y))%3?warm:0x8eabb6,x-1.52,y,z,.055,.105,2.27)
+    // Keep the shoreline in the district's regular spatial batches.
+    B(0x658478,84,-.07,-118,158,.5,7)
+    for(let i=0;i<47;i++){
+      const x=7+i*3.34,z=-117.3-(i%3)*1.23
+      E(i%2?0x57765b:0x43695c,x,.49,-115,3.66,1.15+.32*cos(i*7),1.41)
+      if(Math.abs(x-50)<5.85||Math.abs(x-37)<2.8)continue
+      const h=Math.abs(x-65)<4?2:1.9+(i*7%9)*.76
+      B(glass[i%3],x,h/2,z,2.67,h,3)
+      B(rim,x,h,z,2.72,.16,3)
+      for(let y=1;y<h;y+=1.07){
+        const lit=(night||dusk)&&(i+Math.floor(y))%3
+        const window=B(lit?warm:0x8eabb6,x,y,z+1.52,2.26,.112,.055)
+        if(lit)glow(window)
+      }
       if(i%2===0)B(glass[(i+1)%3],x,h+.37,z,1.8,.7,1.5)
     }
-    // Twin curved glass piers, recessed arch, split roof and vertical fins.
+    const outer=t=>4.18+.24*sin(t*PI)-.56*t*t
+    const inner=t=>t<.87?1.94*Math.sqrt(1-(t/.87)**4):.02
+    // Bend a single indexed box per pier or light strip, rather than stacking blocks.
+    function profile(sign,band){
+      const key='jinji14:'+sign+':'+band
+      if(game.geo[key])return game.geo[key]
+      const geo=new T.BoxGeometry(1,14,1,1,48,1),p=geo.attributes.position
+      for(let k=0;k<p.count;k++){
+        const t=p.getY(k)/14+.5,u=p.getX(k)
+        const x=band===0?sign*(outer(t)+inner(t))/2+u*(outer(t)-inner(t)):
+          sign*(band===1?inner(t):outer(t))+.095*u
+        p.setX(k,x)
+      }
+      geo.computeVertexNormals()
+      return game.geo[key]=geo
+    }
     const gate=game.makeObj13(()=>{
       for(const sign of [-1,1]){
-        for(let j=0;j<34;j++){
-          const t=j/33,outer=4.18+.24*sin(t*PI)-.56*t*t
-          const inner=t<.87?1.94*Math.sqrt(1-(t/.87)**4):.02
-          const y=.22+j*.416,w=outer-inner
-          B(glass[0],sign*(outer+inner)/2,y,0,w,.422,2.28)
-          B(glass[2],sign*(outer+inner)/2,y,1.15,w,.335,.078)
-          B(rim,sign*outer,y,1.18,.13,.43,.12)
-          B(warm,sign*inner,y,1.18,.086,.43,.1)
-          if(j%5===0)B(rim,sign*(outer+inner)/2,y+.19,1.21,w,.051,.04)
+        game.mesh(profile(sign,0),glass[0],0,7,0,1,1,2.28)
+        for(const band of [1,2])glow(game.mesh(profile(sign,band),rim,0,7,1.2,1,1,.1))
+        for(let j=0;j<24;j++){
+          const t=(j+.5)/24
+          B(j%5?glass[2]:rim,sign*(outer(t)+inner(t))/2,t*14,1.15,outer(t)-inner(t)-.07,j%5?.36:.08,.064)
         }
         for(let k=0;k<8;k++){
           const x=.22+k*.45,h=14.12+.68*sin(k*.42)
           B(glass[1],sign*x,14.01+(h-14)/2,0,.45,h-13.94,2.22)
-          B(rim,sign*x,h,0,.45,.083,2.24)
+          glow(B(rim,sign*x,h,0,.45,.083,2.24))
           if(k>=5)B(0xc4d2cb,sign*x,h/2,1.25,.043,h,.053)
         }
       }
     })
-    gate.position.set(49,0,-61)
-    gate.rotation.y=-1.16
+    gate.position.set(50,0,-118)
     game.batch(gate)
     for(let j=0;j<6;j++){
       const w=3.32-.39*j,y=j*2.27
-      B(glass[1],48.8,y+1.13,-73,w,2.28,w)
-      B(rim,48.8,y+2.25,-73,w,.092,w)
-      for(let k=-1;k<=1;k++)B(0xc4d6d4,48.79-w/2,y+1.13,-73+k*w*.41,.064,2.28,.072)
+      B(glass[1],37,y+1.13,-118,w,2.28,w)
+      glow(B(rim,37,y+2.25,-118,w,.092,w))
+      for(let k=-1;k<=1;k++)B(0xc4d6d4,37+k*w*.41,y+1.13,-117.99+w/2,.072,2.28,.064)
     }
-    C(rim,48.8,14.44,-73,.078,1.89)
-    E(warm,48.8,15.4,-73,.17,.17,.17)
-    // Mirror the shoreline in short, broken strokes, not a second render pass.
-    for(const [z,length,tint] of [[-73,12,glass[1]],[-63,15,glass[0]],[-59,13,glass[1]],[-51,16,warm],[-41,7,glass[2]],[-29,9,glass[2]]]){
+    C(rim,37,14.44,-118,.078,1.89)
+    glow(E(warm,37,15.4,-118,.17,.17,.17))
+    // Broken strokes follow the north-facing facade across the lake.
+    for(const [x,length,tint] of [[22,7,glass[1]],[37,16,glass[1]],[47,18,glass[0]],[53,17,glass[1]],[65,25,warm],[77,9,glass[2]],[104,10,glass[2]]]){
       for(let j=0;j<length*2;j++){
-        const u=j*.5
-        B(j%5?tint:rim,45-u,-.252,z+u*.42+sin(j*2)*.64,.13+.068*cos(j*2),.012,(1-j/(length*2))*(2.53+cos(j*7))+.27)
+        const t=j/(2*length)
+        const stroke=B(j%5?tint:rim,x+sin(j*2)*(.28+t),-.252,-114+j*.5,(1-t)*(2.53+cos(j*7))+.27,.012,.13+.068*cos(j*2))
+        if(j%6===0)glow(stroke)
       }
     }
     const ripples=[]
     for(let j=0;j<2;j++){
       const g=game.makeObj13(()=>{
-        for(let i=0;i<76;i++){
-          const x=29+(i*3.63+j*4)%16,z=-24-(i*7.3+j*6)%55
-          B(i%4?(night?0x6782af:0x98cdd4):warm,x,-.242+j*.006,z,.05,.008,.52+i%5*.19)
+        for(let i=0;i<85;i++){
+          const x=11+(i*23.63+j*4)%113,z=-71-(i*7.3+j*6)%43
+          B(i%5?(night?0x6782af:0x98cdd4):warm,x,-.242+j*.006,z,.52+i%5*.25,.008,.068)
         }
       })
       game.batch(g);g.children.forEach(o=>o.castShadow=false)
@@ -6469,6 +6521,11 @@ function registerJinji(game){
         E(paint,0,.27,0,.97,.31,3.29)
         C(0x553924,0,1.95,0,.068,3.8)
         B(paint,0,3.78,.29,.047,.23,.59)
+        if(night)glow(E(warm,0,3.94,0,.12,.12,.12))
+        for(const side of [-1,1]){
+          B(night?0x8ea3c1:0xcfeddb,side*.78,-.02,.52,.084,.025,1.82,0,side*.24)
+          B(night?0x6e91bc:0xa8dadd,side*.93,-.02,.92,.072,.021,1.29,0,side*.26)
+        }
         for(const side of [-1,1]){
           const key='jinjiSail'+side
           if(!game.geo[key]){
@@ -6489,7 +6546,7 @@ function registerJinji(game){
       game.batch(boat)
       sails.push(boat)
     }
-    for(const [x,z] of [[10,-29],[26,-52]]){
+    for(const [x,z] of [[17,-32],[32,-58]]){
       const boat=game.makeObj13(()=>{
         E(0x492d27,0,0,0,1.4,.56,4.3)
         B(0xb37d4f,0,.17,0,1.12,.12,3.24)
@@ -6504,13 +6561,163 @@ function registerJinji(game){
     }
     game.motions.push(()=>{
       const t=game.clock
-      gate.visible=game.wide11||game.northVista12()||game.cat.position.x>-17&&game.cat.position.z<0&&sin(game.rot)<.48
+      const lake=game.wide11||sky.visible||game.cat.position.z < -35||game.E13.props?.id==='pier19'
+      gate.visible=lake
+      ripples.forEach(g=>g.visible=lake)
+      sails.forEach(g=>g.visible=lake)
+      if(!lake)return
       ripples.forEach((g,i)=>{g.position.z=.44*sin(t*1.22+i*PI);g.position.x=.23*cos(t*.92+i*PI)})
       sails.forEach((g,i)=>{
-        const u=t*.098+i*2.21
-        g.position.set(32+i*4+.92*cos(u),-.19+.048*sin(2*t+i),-58+i*7.7+8.1*sin(u))
-        g.rotation.set(.046*sin(t*2),.26*sin(u)-.25,.058*cos(t*2.2+i))
+        const u=t*.098+i*.55
+        g.position.set(31+i*17+9.1*sin(u),-.195+.032*sin(2*t+i),-76-i*7.7+1.15*cos(u))
+        g.rotation.set(.018*sin(t*2),PI/2+.19*sin(u),.021*cos(t*2.2+i))
       })
+    })
+  }
+}
+
+// world/pavilion
+function registerPavilion(game){
+  // One curved plane per hip, repeated around each storey. The outer rows
+  // fold back under the eaves so the river-level view has a finished soffit.
+  function hip(key,inner,outer,rise,curl,tiles){
+    if(game.geo[key])return game.geo[key]
+    const T=game.T,n=tiles*4,rows=9
+    const g=new T.PlaneGeometry(1,1,n,rows*2+1)
+    const attr=g.attributes.position
+    for(let j=0;j<=2*rows+1;j++){
+      const under=j>rows
+      const t=(under?2*rows+1-j:j)/rows
+      const r=inner+(outer-inner)*t
+      for(let k=0;k<=n;k++){
+        const u=2*k/n-1
+        const arch=curl*u**4*t**3
+        const rib=under?-.15:.035*Math.cos(k*Math.PI/2)*t
+        attr.setXYZ(j*(n+1)+k,u*r,rise*(1-t)**1.85+arch+rib,r)
+      }
+    }
+    g.computeVertexNormals()
+    return game.geo[key]=g
+  }
+  game.buildPavilion14=()=>{
+    const {box:b,cyl:d,egg:e,mesh,block}=game
+    const white=0xf7efe0,shadow=0xb9b9af,stone=0xe5e0d2,ink=0x293642,
+      pine=0x22605b,red=0x953c2d,dark=0x552b25,gold=0xf6bc60
+    const sides=[-1,1]
+    function fence(x,z,len,n,across){
+      const rail=(y,w,h,depth,c)=>b(c,x,y,z,across?w:depth,h,across?depth:w)
+      rail(.12,len,.16,.24,shadow)
+      rail(.71,len,.12,.173,white)
+      rail(.31,len,.085,.12,stone)
+      for(let j=0;j<=n*2;j++){
+        const u=len*(j/n/2-.5),a=x+(across?u:0),t=z+(across?0:u)
+        if(j%2)b(stone,a,.52,t,.103,.38,.103)
+        else{
+          b(stone,a,.41,t,.208,.99,.208)
+          b(white,a,.895,t,.258,.094,.258)
+          d(white,a,1.004,t,.14,.15)
+        }
+      }
+      block(x+50,z-64,across?len:.16,across?.16:len)
+    }
+    const base=game.makeObj13(()=>{
+      // The deck occupies z -68..-60. The approach joins the causeway at -49.
+      b(shadow,0,-.26,9.5,3,.52,11)
+      for(let j=0;j<16;j++)b(j%3?stone:0xd9d6cc,0,.016,4+(j+.5)*11/16,2.97,.06,.672)
+      b(shadow,0,-.27,0,10,.55,8)
+      for(let j=0;j<12;j++)b(j%2?stone:0xefe9dd,0,.016,-4+(j+.5)*2/3,9.98,.06,.651)
+      d(shadow,0,.049,0,4.82,.01)
+      d(white,0,.057,0,4.63,.01)
+      for(let j=0;j<8;j++){
+        const a=j*Math.PI/4
+        e(0xb3bfb6,Math.sin(a)*1.09,.065,Math.cos(a)*1.09,.57,.012,1.83,0,a)
+      }
+      d(shadow,0,.069,0,.56,.01)
+      fence(0,-3.94,9.84,6,true)
+      for(const s of sides){
+        fence(s*1.45,9.5,11,7,false)
+        fence(s*4.92,0,7.88,5,false)
+        fence(s*3.19,3.94,3.46,2,true)
+        for(const t of sides){
+          const a=s*2.22,w=t*2.22
+          block(50+a,-64+w,.52,.52)
+          d(shadow,a,.16,w,.62,.27)
+          d(white,a,.33,w,.5,.13)
+          d(red,a,1.81,w,.303,2.91)
+          for(const y of [.49,2.81,3.02])d(gold,a,y,w,.335,.074)
+          b(dark,a,3.09,w,.61,.24,.61)
+          b(pine,a,3.23,w,.97,.15,.48)
+          b(pine,a,3.23,w,.48,.15,.97)
+        }
+      }
+    })
+    const roof=game.makeObj13(()=>{
+      function tier(y,inner,r,rise,curl,count,key){
+        const skin=hip(key,inner,r,rise,curl,count)
+        for(let k=0;k<4;k++){
+          const a=k*Math.PI/2,s=Math.sin(a),c=Math.cos(a)
+          mesh(skin,0x445667,0,y,0,1,1,1,0,a)
+          const height=t=>y+rise*(1-t)**1.85+curl*t**3+.045
+          for(let j=0;j<9;j++){
+            const q=j/9,l=inner+(j+.5)*(r-inner)/9
+            const h=height(q),next=height((j+1)/9),length=Math.SQRT2*(r-inner)/9
+            const ridge=b(ink,(s+c)*l,(h+next)/2,(c-s)*l,.19,.149,Math.hypot(length,next-h)+.055)
+            ridge.rotation.set(-Math.atan2(next-h,length),a+Math.PI/4,0,'YXZ')
+          }
+          // A swept corner ridge with a small brass wind bell beneath it.
+          const x=(s+c)*r,z=(c-s)*r
+          d(ink,x,y+curl+.21,z,.18,.47)
+          e(ink,x,y+curl+.44,z,.21,.26,.21)
+          d(dark,x,y+curl-.27,z,.043,.37)
+          d(gold,x,y+curl-.49,z,.15,.15)
+          for(let j=0;j<14;j++){
+            const u=(j-6.5)/7
+            b(ink,r*(s+c*u),y+curl*u**4-.06,r*(c-s*u),r/6.71,.148,.106,0,Math.atan(4*curl*u**3/r),a).rotation.order='YXZ'
+          }
+        }
+      }
+      tier(3.62,1.44,3.16,.96,.56,22,'waterEaves14')
+      b(red,0,4.67,0,3.01,1.06,3.01)
+      tier(5.28,.052,2.19,1.58,.39,16,'waterCrown14')
+      d(ink,0,6.84,0,.42,.26)
+      e(gold,0,7.06,0,.314,.386,.314)
+      d(ink,0,7.31,0,.064,.33)
+      for(const s of sides){
+        for(const across of [true,false]){
+          const beam=(y,r,w,h,t,col)=>b(col,across?0:r*s,y,across?r*s:0,across?w:t,h,across?t:w)
+          beam(3.41,2.22,5.26,.27,.37,red)
+          beam(3.27,2.22,4.26,.076,.215,gold)
+          beam(4.52,1.53,3.21,.116,.17,ink)
+          beam(4.87,1.52,2.62,.39,.035,game.night?0xffca66:0xffe2a3)
+          beam(5.12,1.52,3.29,.135,.19,pine)
+          for(let j=-4;j<=4;j++)b(dark,across?j*.3:1.55*s,4.88,across?1.55*s:j*.3,.064,.48,.064)
+        }
+        for(const t of sides){
+          const a=s*1.64,w=t*2.22
+          d(dark,a,2.99,w,.039,.57)
+          e(game.night?0xff8537:0xe33a26,a,2.5,w,.48,.66,.48)
+          for(const u of sides)d(gold,a,2.5+.305*u,w,.24,.075)
+          d(gold,a,2.01,w,.065,.31)
+        }
+      }
+    })
+    for(const part of [base,roof]){
+      part.position.set(50,0,-64)
+      game.batch(part)
+    }
+    // Only cut away the upper structure if the camera ray crosses it.
+    game.motions.push(()=>{
+      const {x,z}=game.cat.position
+      const dx=x-50,dz=z+64
+      roof.visible=true
+      if(game.wide11||game.northVista12?.()||Math.abs(dx)>16||Math.abs(dz)>16)return
+      for(const [height,r] of [[2.9,3.27],[4.8,2.3],[6,1.18]]){
+        const run=height/Math.tan(game.tilt)
+        if(Math.max(Math.abs(dx+run*Math.sin(game.rot)),Math.abs(dz+run*Math.cos(game.rot)))<r){
+          roof.visible=false
+          break
+        }
+      }
     })
   }
 }
@@ -6519,12 +6726,12 @@ function registerJinji(game){
 function registerQuay(game){
   // Positions are on the public side of each shop threshold.
   const shops=game.quayShops13=[
-    ['桂香茶楼',22,-57.75,'候汤冲茶','桂花茶签','第一泡，先听水。你瞧，Lion 的耳朵已经竖起来了。','茶'],
-    ['绣坊',23.25,-64.75,'穿针引线','绣线花结','这根线怎么动个不停？哦，另一头被一只小爪子按住啦。','绣'],
-    ['船点铺',17.75,-31.25,'捏一笼船点','米糕纸模','船点是能吃的小摆件。今天这笼，请你做师傅。','点'],
-    ['花窗书屋',16.75,-35,'拼一首诗','花窗书签','风把诗稿吹乱了。幸好有只猫压住了最后一页。','书'],
-    ['评弹馆',18,-43.5,'试奏一曲','弦音小谱','掌声等一等，先听木头里的回声。','曲'],
-    ['湖光照相馆',17.75,-50.25,'给 Lion 拍照','湖光相纸','想拍一张不眨眼的？等我数到二，你就按。','影']
+    ['桂香茶楼',71,-47.5,'候汤冲茶','桂花茶签','第一泡，先听水。你瞧，Lion 的耳朵已经竖起来了。','茶'],
+    ['绣坊',36,-47,'穿针引线','绣线花结','这根线怎么动个不停？哦，另一头被一只小爪子按住啦。','绣'],
+    ['船点铺',26,-47,'捏一笼船点','米糕纸模','船点是能吃的小摆件。今天这笼，请你做师傅。','点'],
+    ['花窗书屋',83,-19,'拼一首诗','花窗书签','风把诗稿吹乱了。幸好有只猫压住了最后一页。','书'],
+    ['评弹馆',96,-19,'试奏一曲','弦音小谱','掌声等一等，先听木头里的回声。','曲'],
+    ['湖光照相馆',111,-19,'给 Lion 拍照','湖光相纸','想拍一张不眨眼的？等我数到二，你就按。','影']
   ]
   const ink=['#346758','#a04752','#bb632a','#4f7392','#765181','#256679']
   const current=()=>game.level===7&&/^quay[0-5]$/.test(game.shop7)?Number(game.shop7.slice(-1)):-1
@@ -6569,7 +6776,7 @@ function registerQuay(game){
     const [name,x,z]=shops[i],p=game.cat.position
     if(game.level!==4||!game.onCauseway11(p.x,p.z)){
       game.shop7=game.keeper7=null
-      game.go(4,14,-46)
+      game.go(4,23,-46)
     }
     if(game.wide11)game.overview11()
     game.rot=-.36;game.tilt=.77;game.zoom=1.2
@@ -14926,6 +15133,7 @@ function registerCoreNavigation(game) {
         for(let x=-12;x<=-1;x++)game.box(0xc7bba2,x,.058,z,.025,.006,2.74)
       }
       game.buildCauseway11()
+      game.buildPavilion14()
       game.buildMarina11()
     }
     if(l===0||l===4)game.parkedCar11()
@@ -15043,16 +15251,17 @@ function registerPortals(game) {
     if(game.E13.running||game.playing9)return game.speak('请先结束当前活动')
     if(place==='quay')return game.quayIndex13()
     if(place==='story13')return game.lakeStory13()
-    if(['north','wheel','marina'].includes(place)){
+    if(['north','wheel','marina','pavilion'].includes(place)){
       if(game.auto10)game.halt11()
       game.wake();game.resetKeys()
       game.$('#district').classList.remove('large')
-      const [x,z]=place==='wheel'?[3,-74]:place==='north'?[2.5,-44]:[6,-19]
+      const [x,z]=place==='wheel'?[91,-58]:place==='pavilion'?[50,-57]:place==='north'?[2.5,-44]:[6,-19]
       if(place==='north'&&game.level===4&&game.onCauseway11(game.cat.position.x,game.cat.position.z))return game.causeway11()
       if(game.level!==4||Math.hypot(game.cat.position.x-x,game.cat.position.z-z)>3){
         game.shop7=game.keeper7=null
         game.go(4,x,z)
       }
+      if(place==='pavilion')return game.northView12()
       if(place==='wheel')return game.quick13('pier19')
       if(place==='marina')return game.marina11()
       return game.causeway11()
@@ -15082,7 +15291,7 @@ function registerPortals(game) {
     else game.go(+place)
   }
   function choose(){
-    const rows=[['家门口 · 乘车去乐园','park'],['北岸 · 李公堤','north'],['逛六间小店','quay'],['相册里少了谁','story13'],['北岸摩天轮','wheel'],['水上码头','marina'],['松风澡堂','bath'],['邻居簿 · 串门','neighbors'],['北岸宠物医院','clinic'],['泡泡宠物美容','spa'],['夏日花径','summer'],['庭院','yard'],['客厅','home'],['小区','town'],['湖边','lake'],['二楼','2'],['三楼','3'],['南门街','street'],
+    const rows=[['家门口 · 乘车去乐园','park'],['北岸 · 李公堤','north'],['湖心双檐亭','pavilion'],['逛六间小店','quay'],['相册里少了谁','story13'],['望湖角摩天轮','wheel'],['水上码头','marina'],['松风澡堂','bath'],['邻居簿 · 串门','neighbors'],['北岸宠物医院','clinic'],['泡泡宠物美容','spa'],['夏日花径','summer'],['庭院','yard'],['客厅','home'],['小区','town'],['湖边','lake'],['二楼','2'],['三楼','3'],['南门街','street'],
       ...Object.entries(game.shops7).map(([id,s])=>[s.name,id])]
     game.show('去哪里','点地点直接到达，也可以走上门口的光圈。',rows.map(([name,id])=>[name,()=>jump(id)]))
   }
@@ -15092,7 +15301,7 @@ function registerPortals(game) {
     const l=level=game.level
     const entries=l===1?[['去庭院',...game.arrival13,'yard']]:
       l===0?[['乘车去乐园',7.83,13.51,'park'],['进客厅',...game.front13,'home'],['去小区',9.95,15.84,'town']]:
-      l===4?[['乘车去乐园',-23.45,12.72,'park'],['李公堤 · 导览',2.5,-44,'north'],['水上码头',6,-19,'marina'],['乘坐摩天轮',3,-74,'wheel'],['进医院',-85,-91.6,'clinic'],['进美容院',-66,-91.6,'spa'],['进庭院',...game.gate13,'gate'],...Object.entries(game.shops7).map(([id,s])=>[s.name,s.x,30.08,id])]:
+      l===4?[['乘车去乐园',-23.45,12.72,'park'],['李公堤 · 导览',2.5,-44,'north'],['水上码头',6,-19,'marina'],['乘坐摩天轮',91,-58,'wheel'],['进医院',-85,-91.6,'clinic'],['进美容院',-66,-91.6,'spa'],['进庭院',...game.gate13,'gate'],...Object.entries(game.shops7).map(([id,s])=>[s.name,s.x,30.08,id])]:
       l===7&&game.shop7!=='drive'?[[game.shop7==='park'?'乘车回小区':game.shop7==='bath'?'回小区':game.inQuay13()?'回李公堤':game.visiting()?'离开邻居家':game.inCare8()?'回北街':'回南门街',0,4.84,'street']]:[]
     doors=entries.map(([name,x,z,to])=>{
       const button=document.createElement('button')
@@ -15159,6 +15368,7 @@ function registerCoreControls(game) {
   function resetView(){
     if(game.E13.running||game.playing9||game.mini10)return
     if(game.wide11)game.overview11()
+    if(game.level===4&&game.zoom>2.05)game.zoom=1.15
     if(game.opts.view)game.preferredView()
     else{
       game.manualView=false;game.shopStreet7=null
@@ -15167,13 +15377,19 @@ function registerCoreControls(game) {
     }
   }
   game.resetView=resetView
-  const zoom=v=>game.wide11?game.zoom:game.T.MathUtils.clamp(v,game.level===7?.83:.66,game.level===7?1.55:game.level===4?2.05:1.62)
+  const zoom=v=>game.wide11?game.zoom:game.T.MathUtils.clamp(v,game.level===7?.83:.66,game.level===7?1.55:game.level===4?(game.cat.position.x>3?4.5:2.05):1.62)
   function tap(e) {
     if (game.playing9 || game.walk10 || game.E13.running) return;
     game.ray.setFromCamera({
       x: 2 * e.clientX / innerWidth - 1,
       y: 1 - 2 * e.clientY / innerHeight
     }, game.cam);
+    if(game.level===4&&game.zoom===7){
+      const hit=game.ray.ray.intersectPlane(game.plane,game.v())
+      resetView()
+      if(hit&&game.allowed13(hit.x,hit.z))game.move(hit.x,hit.z)
+      return
+    }
     if(game.wide11&&game.level===4){
       const hit=game.ray.ray.intersectPlane(game.plane,game.v())
       game.overview11()
@@ -15669,6 +15885,7 @@ function registerCoreFrame(game) {
     game.walk = false;
     if(!dx&&!dz)game.heldHeading=null;else if(game.heldHeading==null)game.heldHeading=game.rot
     if (dt && !game.E13.running && (dx || dz)) {
+    if(game.level===4&&game.zoom>2.05)game.resetView()
     step = Math.min(step*game.opts.speed, .32);
     if(game.opts.reverse)dz=-dz
     const tank=game.opts.direction===2
@@ -15907,13 +16124,14 @@ function registerCoreCamera(game) {
     const atCounter=mall&&game.opts.assist&&game.opts.view!==3&&game.mallStops.some(([,x,z])=>Math.abs(p.x-x)<3.63&&p.z-z<3.7&&p.z-z>-.7)
     game.shopMix=mall?(game.shopMix||0)+(+atCounter-(game.shopMix||0))*(1-Math.exp(-dt*5)):0
     if(mall&&!game.manualView)game.tilt=.635-.165*game.shopMix
-    game.scene.fog.density=game.level===4&&game.wide11?.001:.009
+    const aerial=game.level===4&&!game.wide11&&!game.E13.running&&!game.playing9&&game.zoom===7
+    game.scene.fog.density=game.level===4&&(aerial||game.wide11||game.northVista12()||game.E13.props?.wide)?.001:.009
     let fishing13 = game.E13.running && game.E13.props?.type === "fish",
       ratio = innerWidth / innerHeight,
-      H = road?Math.max(15,11/ratio):park?Math.max(16,16/ratio)*game.zoom:game.E13.props?.id === 'pier19' ? (game.E13.props.wide ? Math.max(56, 52 / ratio) : Math.max(5.4, 6.8 / ratio)) : game.E13.props?.type === 'tennis' && !game.wide11 ? Math.max(10.6, 10 / ratio) : fishing13 ? Math.max(5.3, 5.8 / ratio) : game.level === 4 && !game.playing9 ? (game.wide11 ? Math.max(166, 185 / ratio) : Math.max(13.2, 11.4 / ratio)) * game.zoom : game.level === 7 ? game.visiting()?Math.max(14.5,16/ratio)*game.zoom:mall ? Math.max(12-5.15*game.shopMix,(13-4.5*game.shopMix)/ratio)*game.zoom : Math.max(13.4,15/ratio)*game.zoom : game.level >= 5 ? (game.look10 ? Math.max(game.mini10 ? 5 : 8, 5 / ratio) : game.level === 5 ? Math.max(game.model10 ? 34 + Math.max(0, game.model10.levels - 3) * 4 : 28, 36 / ratio) : Math.max(game.model10.d * 1.39 + 3, (game.model10.w + game.model10.d * .28 + 2) / ratio)) * game.zoom : game.zoom >= 1.7 ? Math.max((game.layouts[game.level][3] + 2) * 1.37, (game.layouts[game.level][2] + 2) * 1.22 / ratio) : Math.max([13.4, 11.9, 10.65, 14.38, 10.8][game.level], 8.2 / ratio) * game.zoom,
+      H = aerial?Math.max(94,164/ratio):road?Math.max(15,11/ratio):park?Math.max(16,16/ratio)*game.zoom:game.E13.props?.id === 'pier19' ? (game.E13.props.wide ? Math.max(56, 52 / ratio) : Math.max(5.4, 6.8 / ratio)) : game.E13.props?.type === 'tennis' && !game.wide11 ? Math.max(10.6, 10 / ratio) : fishing13 ? Math.max(5.3, 5.8 / ratio) : game.level === 4 && !game.playing9 ? (game.wide11 ? Math.max(175, 306 / ratio) : Math.max(13.2, 11.4 / ratio)) * game.zoom : game.level === 7 ? game.visiting()?Math.max(14.5,16/ratio)*game.zoom:mall ? Math.max(12-5.15*game.shopMix,(13-4.5*game.shopMix)/ratio)*game.zoom : Math.max(13.4,15/ratio)*game.zoom : game.level >= 5 ? (game.look10 ? Math.max(game.mini10 ? 5 : 8, 5 / ratio) : game.level === 5 ? Math.max(game.model10 ? 34 + Math.max(0, game.model10.levels - 3) * 4 : 28, 36 / ratio) : Math.max(game.model10.d * 1.39 + 3, (game.model10.w + game.model10.d * .28 + 2) / ratio)) * game.zoom : game.zoom >= 1.7 ? Math.max((game.layouts[game.level][3] + 2) * 1.37, (game.layouts[game.level][2] + 2) * 1.22 / ratio) : Math.max([13.4, 11.9, 10.65, 14.38, 10.8][game.level], 8.2 / ratio) * game.zoom,
       W = ratio * H;
     const vista=game.northVista12()
-    game.focus.lerp(vista?game.v(p.x+6,7.7,p.z-3):road?game.v(0,.5,-2):park?game.v(p.x*.92,1.05,p.z-1.5):game.E13.props?.id === 'pier19' ? (game.E13.props.wide ? game.v(20, 10, -61) : game.v(p.x,p.y+.6,p.z)) : game.E13.props?.type === 'garden' && !game.wide11 ? game.v(13, .35, -2.1) : game.E13.props?.type === 'tennis' && !game.wide11 ? game.v(-22, .64, -11.5) : fishing13 ? game.v(5.06, 1.12, game.E13.props.z) : game.level === 4 && !game.playing9 ? game.wide11 ? game.v(-69, 1, -19) : game.v(p.x, .57, p.z+(game.shopStreet7?Math.min(4,Math.max(0,(30-p.z)*.44)):0)) : game.level === 7 ? game.visiting()?game.v(p.x*.24,.7,-.88+p.z*.14):mall ? game.v(p.x,1.1+.26*game.shopMix,Math.min(p.z-1.14-.74*game.shopMix,-1.5+game.shopMix*2)) : game.v(p.x*.27,.55,p.z*.43+.12) : game.level >= 5 ? game.look10 ? game.v(p.x, .78, p.z - .48) : game.level === 5 ? game.v(0, game.model10 ? 3 + Math.max(0, game.model10.levels - 3) * 1.6 : 1.55, -.6) : game.v(0, .35, 0) : game.playing9 ? game.people[game.playing9.actor].position.clone().add(game.v(0, innerHeight > 570 ? .86 : 1.1, 0)) : game.zoom >= 1.7 ? game.v(game.layouts[game.level][0] + game.layouts[game.level][2] / 2, 0, game.layouts[game.level][1] + game.layouts[game.level][3] / 2) : game.v(p.x, .74, p.z - .34), 1 - Math.exp(-dt * game.opts.pace));
+    game.focus.lerp(aerial?game.v(68,1,-35):vista?game.v(p.x,10,p.z-19):road?game.v(0,.5,-2):park?game.v(p.x*.92,1.05,p.z-1.5):game.E13.props?.id === 'pier19' ? (game.E13.props.wide ? game.v(100, 8, -52) : game.v(p.x,p.y+.6,p.z)) : game.E13.props?.type === 'garden' && !game.wide11 ? game.v(13, .35, -2.1) : game.E13.props?.type === 'tennis' && !game.wide11 ? game.v(-22, .64, -11.5) : fishing13 ? game.v(5.06, 1.12, game.E13.props.z) : game.level === 4 && !game.playing9 ? game.wide11 ? game.v(1, 1, -28) : game.v(p.x, .57, p.z+(game.shopStreet7?Math.min(4,Math.max(0,(30-p.z)*.44)):0)) : game.level === 7 ? game.visiting()?game.v(p.x*.24,.7,-.88+p.z*.14):mall ? game.v(p.x,1.1+.26*game.shopMix,Math.min(p.z-1.14-.74*game.shopMix,-1.5+game.shopMix*2)) : game.v(p.x*.27,.55,p.z*.43+.12) : game.level >= 5 ? game.look10 ? game.v(p.x, .78, p.z - .48) : game.level === 5 ? game.v(0, game.model10 ? 3 + Math.max(0, game.model10.levels - 3) * 1.6 : 1.55, -.6) : game.v(0, .35, 0) : game.playing9 ? game.people[game.playing9.actor].position.clone().add(game.v(0, innerHeight > 570 ? .86 : 1.1, 0)) : game.zoom >= 1.7 ? game.v(game.layouts[game.level][0] + game.layouts[game.level][2] / 2, 0, game.layouts[game.level][1] + game.layouts[game.level][3] / 2) : game.v(p.x, .74, p.z - .34), 1 - Math.exp(-dt * game.opts.pace));
     Object.assign(game.cam, {
       left: -W / 2,
       right: W / 2,
@@ -15934,8 +16152,8 @@ function registerCoreCamera(game) {
     // Keep high roofs in front of the pet out of the view, without steering the keyboard.
     const pitch=game.level===4&&!game.wide11&&!game.E13.running&&!game.manualView&&p.z>21&&Math.cos(game.rot)>0
       ? Math.max(game.tilt, .64+Math.min(1,(p.z-21)/8)*.38) : game.tilt
-    game.cam.position.copy(game.focus).add(game.v(Math.sin(game.rot) * Math.cos(pitch), Math.sin(pitch), Math.cos(game.rot) * Math.cos(pitch)).multiplyScalar(game.level === 4 && game.wide11 ? 110 : 34));
-    game.cam.far = 240;
+    game.cam.position.copy(game.focus).add(game.v(Math.sin(game.rot) * Math.cos(pitch), Math.sin(pitch), Math.cos(game.rot) * Math.cos(pitch)).multiplyScalar(game.level===4 && game.wide11 ? 210 : aerial||vista||game.E13.props?.wide ? 110 : 34));
+    game.cam.far = 440;
     game.cam.lookAt(game.focus);
     // Shadow camera follows the view and is sized to it: crisp shadows everywhere in the district,
     // snapped to the shadow-map texel grid so edges don't shimmer while the camera moves.
@@ -16093,9 +16311,12 @@ function registerCoreBoot(game) {
     if (["#mall","#soft-mall"].includes(location.hash))game.jumpTo("mall")
     if (["#fish","#soft-fish"].includes(location.hash)) {game.jumpTo("lake");game.quick13("fish",true)}
     if(demo==='#market'){game.summerDay=true;game.go(4,-11.85,9.15);game.rot=-.53;game.tilt=.56;game.zoom=.94;game.preferredView()}
-    if(demo==='#quay'||demo==='#album'){game.go(4,14,-46);game.afterStart9=demo==='#album'?game.lakeStory13:game.quayIndex13}
+    if(demo==='#quay'||demo==='#album'){game.go(4,23,-46);game.afterStart9=demo==='#album'?game.lakeStory13:game.quayIndex13}
     if(/^#quay[0-5]$/.test(demo))game.openQuayDemo13(+demo.slice(-1))
-    if(demo==='#north'){game.go(4,14,-46);game.northView12()}
+    if(demo==='#lake14'){game.go(4,50,-46);game.aerial14()}
+    if(demo==='#north'){game.go(4,50,-46);game.northView12()}
+    if(demo==='#overview14'){game.go(4,50,-46);game.afterStart9=()=>game.overview14()}
+    if(demo==='#pavilion')game.afterStart9=()=>game.jumpTo('pavilion')
     if(demo==='#wheel')game.afterStart9=()=>game.jumpTo('wheel')
     if(demo==='#marina')game.afterStart9=()=>game.jumpTo('marina')
     if(demo==='#car')game.go(4,-23.45,12.72)
@@ -17230,7 +17451,7 @@ function registerActivitiesVisitors(game) {
       market19: ['卖菜给林阿姨', '🧺', '送到菜摊，按品种结清整篮菜款', -11, 8.2, '林阿姨'],
       food19: ['接外卖', '🍱', '到院门核对订单，接过热饭', -22, 14.6, '骑手阿乐'],
       post19: ['签收快递', '📦', '到院门签收快递，和快递员道谢', -22, 14.6, '快递员大齐'],
-      pier19: ['乘坐摩天轮', '🎡', '从北岸登舱，升到高处俯瞰李公堤', 3, -74, '北岸导览员']
+      pier19: ['乘坐摩天轮', '🎡', '从望湖角登舱，升到高处俯瞰李公堤', 91, -58, '望湖角导览员']
     };
     game.pay19 = {
       shop: 15,
@@ -17866,9 +18087,64 @@ function registerActivitiesFarm(game) {
 
 // world/shops
 function registerWorldShops(game) {
+  function wheelPlaza(x,z) {
+    const {box:b,cyl:c,egg:e,block}=game
+    const red=0xd35f44, cream=0xffefc9, jade=0x32766d, brass=0xe7aa52
+    // Keep the bridge landing and the west approach clear. The kiosk faces south.
+    const k=x-16, t=z-3.2
+    b(jade,k,1.16,t,3.15,2.25,2.2,.17)
+    b(cream,k,1.72,t+1.09,2.63,1.12,.08)
+    b(0x315058,k,1.73,t+1.15,2.39,.94,.07)
+    b(brass,k,1.71,t+1.2,.075,1,.07)
+    b(0xf2c27e,k,1.18,t+1.24,3.32,.13,.58,.045)
+    b(red,k,2.43,t,3.6,.34,2.64,.13)
+    for(let i=-4;i<=4;i++){
+      const color=i%2?red:cream
+      b(color,k+i*.39,2.36,t+1.45,.39,.12,.81).rotation.x=.32
+      b(color,k+i*.39,2.14,t+1.8,.39,.21,.09,.044)
+    }
+    c(brass,k,2.65,t,.75,.18)
+    const badge=game.hoop(cream,k,3.32,t,.68,.075)
+    badge.rotation.x=0
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4, X=k+.68*Math.cos(a),Y=3.32+.68*Math.sin(a)
+      game.twig(game.v(k,3.32,t),game.v(X,Y,t),.052,brass)
+      e(i%2?red:jade,X,Y,t,.25,.25,.25)
+    }
+    e(brass,k,3.32,t,.34,.34,.34)
+    block(k,t+.22,3.35,2.64)
+    // The axle and safety barriers remain inaccessible outside a supervised ride.
+    block(x,z,16.8,7.86)
+    for(let i=0;i<17;i++){
+      const X=x-16.75+i*.5
+      b(i%2?0xe3bf8e:0xd9ae7a,X,.049,z,.49,.047,2.65)
+      if(i%4===0)for(const s of [-1,1]){
+        c(jade,X,.43,z+s*1.38,.14,.77)
+        e(0xffdd8a,X,.89,z+s*1.38,.28,.32,.28)
+        block(X,z+s*1.38,.25,.25)
+      }
+    }
+    // Paired seating bays frame the clear sightline from the southern footbridge.
+    for(const side of [-1,1]){
+      const X=x-2+side*10, Z=z+15
+      for(const s of [-1,1]){
+        b(jade,X+s*.91,.31,Z,.12,.48,.66)
+        b(jade,X+s*.91,.68,Z-.29,.09,.86,.08)
+        const bx=X+s*2.12
+        b(cream,bx,.35,Z,1.16,.58,1.02,.1)
+        e(0x669655,bx,.7,Z,1.11,.56,.94)
+        for(let j=-1;j<=1;j++)game.flower(bx+j*.31,.94,Z+j*.13,.86,j+2)
+        block(bx,Z,1.15,1.02)
+      }
+      for(let j=0;j<3;j++)b(0xbb7546,X,.54,Z-.21+j*.21,2.42,.1,.19)
+      b(0xcc8755,X,.94,Z-.31,2.42,.31,.09)
+      block(X,Z,2.44,.73)
+    }
+  }
   function wheel19() {
-    const x = 20,
-      z = -74;
+    const x = 108,
+      z = -58;
+    wheelPlaza(x,z);
     game.box(0x648975, x, -.52, z, 18, 1.04, 8, .35);
     for (let k of [-1, 1]) for (let j of [-1, 1]) game.twig(game.v(x + 6 * k, 0, z + j * 2), game.v(x, 14, z), .54, 0xf9e5bd);
     let pivot = game.makeObj13(() => {}),
@@ -17924,7 +18200,7 @@ function registerWorldShops(game) {
         game.cyl(game.wood, 0, 1.66, 0, .086, 3.4);
         game.mesh(game.cap16, k < 0 ? 0xf69572 : 0x65b4bd, 0, 1.78, 0, .25, 3.1, 2.84, 0, .78);
       });
-      game.motions.push(() => g.position.set(12 + 3 * k, .03 + .075 * Math.sin(game.clock * 2), k * 8 + 5 * Math.sin(game.clock * .15)));
+      game.motions.push(() => g.position.set(12 + 3 * k, .03 + .075 * Math.sin(game.clock * 2), (k < 0 ? -12 : 10) + 4 * Math.sin(game.clock * .15)));
     }
   }
   function build19() {
@@ -18124,10 +18400,10 @@ function registerWheel(game) {
         lamp.material=lamps
       }
     },pivot)
-    // The north pier ends at x=11.5. Follow the outside of the A-frame to the open cabin door.
+    // The west entrance meets the boarding deck 8.5 m before the axle. Follow the outside of the A-frame to the open cabin door.
     const {x,z}=pivot.position
     for(let j=0;j<17;j++){
-      game.box(j%2?0xdcb686:0xd4a874,x-8.25+j*.5,-.016,z,.49,.142,7.8)
+      game.box(j%2?0xdcb686:0xd4a874,x-8.25+j*.5,.0015,z,.49,.142,7.8)
     }
     for(let side of [-1,1]){
       game.box(0x876248,x,.83,z+side*3.84,16.6,.09,.105)
@@ -18167,9 +18443,7 @@ function registerWheel(game) {
     view.onclick=()=>{
       p.wide=!p.wide
       view.textContent=p.wide?'看 Lion':'望李公堤'
-      const pos=game.cat.position
-      if(p.wide)game.focus.set(20,10,-61)
-      else game.focus.set(pos.x,pos.y+.6,pos.z)
+      game.updateCamera(game.cat.position,3)
     }
     game.$('#wheelPhoto').onclick=()=>{
       if(!p.riding)return game.speak('上舱后就能拍照啦')
@@ -18220,7 +18494,7 @@ function registerWheel(game) {
         game.cat.rotation.y=Math.atan2(leg.dx,leg.dz)+(u>.5?Math.PI:0)
         game.feet.forEach((f,i)=>f.position.y=.22+.094*Math.max(0,Math.sin(t*16+(i%2)*Math.PI)))
       }
-      game.E13.summary=u<.18?'沿栈桥登舱':u>.82?'走下吊舱，回到湖畔':u<.46?'缓缓升空':u<.54?'到最高点啦，拍张照片吧':'从高处望向李公堤'
+      game.E13.summary=u<.18?'穿过望湖角检票口':u>.82?'走下吊舱，回到望湖角':u<.46?'缓缓升空':u<.54?'到最高点啦，拍张照片吧':'从高处望向李公堤'
     }
     p.play(0)
   }
@@ -21611,12 +21885,12 @@ function registerCorePathfinding(game) {
   }
   function route16(X, Z, a, b) {
     // Rasterize static collision boundaries once per scene.
-    const W = 816,
+    const W = 1280,
       H = 544,
       K = (x, z) => (z + 376) * W + x + 640;
     if (!game.grid16 || game.grid16.count !== game.blocks.length) {
       let pass = new Uint8Array(W * H);
-      for (let j = -369; j <= 152; j++) for (let i = -619; i <= 128; i++) pass[K(i, j)] = +game.allowed13(i / 4, j / 4);
+      for (let j = -369; j <= 152; j++) for (let i = -619; i <= 620; i++) pass[K(i, j)] = +game.allowed13(i / 4, j / 4);
       for (let [x, z, w, d] of game.blocks) for (let i = Math.floor((x - w) * 4) + 1; i < (x + w) * 4; i++) for (let j = Math.floor((z - d) * 4) + 1; j < (z + d) * 4; j++) pass[K(i, j)] = 0;
       // A second grid keeps one extra cell (.25) of clearance around solid objects so Lion's head
       // does not sink into walls, counters or tree trunks while walking past them.
@@ -21683,18 +21957,51 @@ function registerCorePathfinding(game) {
 
 // ui/minimap
 function registerUiMinimap(game) {
+  const sheets14 = {all:'-157 -101 312 148',town:'-157 -101 169 148',lake:'-4 -95 155 124'}
+  let sheet14='all'
   function initMap16() {
     let area = game.$('#district'),
       map = game.$('#localMap'),
       bg = '';
     // Round minimap: a disc that follows Lion (north up), with magnifier +/− and a 回家 button underneath.
     let st = document.createElement('style');
-    st.textContent = game.MAP7_CSS;
+    st.textContent = game.MAP7_CSS + `
+      #district.large #disc7{width:min(95vw,calc((100dvh - 102px)*2.108),1160px);aspect-ratio:312/148;border-radius:21px}
+      #district.large.town14 #disc7{width:min(95vw,calc((100dvh - 102px)*1.14),920px);aspect-ratio:169/148}
+      #district.large.lake14 #disc7{width:min(95vw,calc((100dvh - 102px)*1.25),980px);aspect-ratio:155/124}
+      body #district.large #where16,body #district.large #zoomout7,#district:not(.large) #regions14,#district #regional14{display:none!important}
+      #district.large:not(.town14):not(.lake14) #localMap text{display:none}
+      #district.large:not(.town14):not(.lake14) #regional14{display:inline!important}
+      #district.large:not(.town14):not(.lake14) #localMap #regional14 text{display:inline;font-weight:800}
+      #regions14{display:flex;background:#fffdf1;border-radius:22px;padding:3px;gap:2px}
+      body #district #regions14 button{border-radius:20px;background:none;color:#315646;padding:6px 14px;font-size:14px;min-height:32px;font-weight:700}
+      body #district #regions14 button[aria-pressed=true]{background:#266658;color:#fffdec}
+      @media(max-width:560px){#district.large:not(.town14):not(.lake14) #regional14 text{font-size:8.8px}}
+    `;
     document.head.append(st);
     let disc = document.createElement('div');
     disc.id = 'disc7';
     map.before(disc);
     disc.append(map);
+    const tabs=document.createElement('div')
+    tabs.id='regions14'
+    disc.before(tabs)
+    const regions=[]
+    function select14(key){
+      sheet14=key
+      area.classList.toggle('town14',key==='town')
+      area.classList.toggle('lake14',key==='lake')
+      for(const [k,b] of regions)b.setAttribute('aria-pressed',String(k===key))
+      if(area.classList.contains('large'))map.setAttribute('viewBox',sheets14[key])
+    }
+    for(const [key,title] of [['all','全域'],['town','小区'],['lake','李公堤']]){
+      const button=document.createElement('button')
+      button.textContent=title
+      button.onclick=()=>select14(key)
+      tabs.append(button)
+      regions.push([key,button])
+    }
+    select14('all')
     let north = document.createElement('b');
     north.id = 'north7';
     north.textContent = '北';
@@ -21725,7 +22032,7 @@ function registerUiMinimap(game) {
     if (innerHeight < 510) area.classList.add('folded');
     let rect = (x, z, w, d, c, r = .6) => '<rect x="' + (x - w / 2) + '" y="' + (z - d / 2) + '" width="' + w + '" height="' + d + '" fill="' + c + '" rx="' + r + '"/>';
     let txt = (x, z, t, c = '#314e45', size = 3.4) => '<text x="' + x + '" y="' + z + '" font-size="' + size + '" fill="' + c + '" text-anchor="middle" stroke="#f5f5e5" stroke-width=".8" paint-order="stroke">' + t + '</text>';
-    bg += rect(-72, -26, 181, 148, '#bad2ad') + rect(21, -35, 33, 133, '#83bfcb') + rect(2.35, -10, 4.9, 60, '#d2ad81');
+    bg += rect(0,-26,410,244,'#8bcad0',0)+rect(-100,-26,200,244,'#bad2ad',0)+rect(2.5,-33.5,5,105,'#d2ad81',0);
     let streets = [...game.streets16, [-13, -34, -13, 19], [-39, 16, -13, 16], [-13, 0, 0, 0], [-13, -12, 0, -12], [-13, -24, 0, -24], [-13, -34, 0, -34]];
     for (let [x, z, a, b] of streets) bg += rect((x + a) / 2, (z + b) / 2, Math.abs(x - a) + 3.25, Math.abs(z - b) + 3.25, '#f8f6e7', 1.4);
     for (let [n, x, z] of game.homes16) bg += rect(x, z + .78, 8.6, 7, '#8d9a87') + rect(x, z, 8.6, 7, '#f2e4d4') + txt(x, z + 1.07, n, '#72685b', 2.92);
@@ -21733,7 +22040,7 @@ function registerUiMinimap(game) {
     bg += rect(-63, -30, 18, 14, '#df995e', 4) + rect(-63, -8, 19, 11, '#82b674', 4) + rect(-34, -6, 12, 10, '#eece9f') + rect(-26, 7, 19, 13, '#96ba80') + rect(-9, 6, 5, 4, '#ec9264');
     bg += '<path d="M-22 16 V2 H-34 V-3" stroke="#fff7da" stroke-width="1.8" fill="none"/>';
     for (let [name, x, z] of [['乐园', -63, -29], ['花园', -63, -7], ['西门', -130, -34], ['南门', -76, 21], ['球场', -20, -19], ['菜店', -8, 9], ['湖畔', 5, -4]]) bg += txt(x, z, name);
-    bg += '<circle cx="-32" cy="5" r="4.8" fill="#3585ee" stroke="white" stroke-width="1.2"/><path fill="white" d="M-35 5 L-32 2 L-29 5 H-30 V7 H-34 V5Z"/>' + txt(-33, 13, '29幢', '#15549f', 4) + txt(32, -89, '北');
+    bg += '<circle cx="-32" cy="5" r="4.8" fill="#3585ee" stroke="white" stroke-width="1.2"/><path fill="white" d="M-35 5 L-32 2 L-29 5 H-30 V7 H-34 V5Z"/>' + txt(-33, 13, '29幢', '#15549f', 4);
     bg += rect(-77, 24, 113, 5, '#a9aaa0') + rect(-136, -36, 5, 110, '#a9aaa0') + rect(-145, -36, 10, 20, '#f0b658') + txt(-145, -35, '幼儿园');
     for (let [id, name, c] of game.shops17) {
       let x = game.errands17[id][3];
@@ -21747,22 +22054,46 @@ function registerUiMinimap(game) {
     for (let [a, b, label] of [[-85, -90, '宠物医院'], [-66, -90, '美容院'], [-100, 33, '宠物店'], [-53, 33, '鱼铺'], [-101, 5, '霖霖家'], [9, -18, '水上码头'], [-55, -25, '秋千']]) bg += txt(a, b, label, '#863f21', 3.06);
     bg+=rect(-35,35,26,10,'#568880',2)+txt(-35,36,'晴湾商场','#214337',3.6)
     bg += '<g id="star20" style="display:none"><circle r="4.1" fill="#663d6c" stroke="white" stroke-width=".55"/><path fill="#ffd767" d="M0 -3.7 L1 -1.2 L3.6 -1.1 L1.52 .64 L2.23 3.1 L0 1.74 L-2.23 3.1 L-1.52 .64 L-3.6 -1.1 L-1 -1.2Z"/></g>';
-    bg += '<g id="lin17"><circle r="2.8" fill="#834bb5" stroke="white" stroke-width=".8"/>' + txt(0, -4, '霖霖', '#613591') + '</g>';
+    bg += '<g id="lin17"><circle r="2.8" fill="#834bb5" stroke="white" stroke-width=".8"/>' + '</g>';
     bg += rect(-23.6,12,8,6,'#30695b',2)+txt(-23.6,13,'车','#fff6d9',3.6)
-    bg += rect(2.4,-61,4.8,46,'#d2ad81')
+    // Use the same shoreline slices as walking and rendering. No inferred north shortcut.
     for(const z of [-44,-64,-84])bg+=rect(-6,z,13,3,'#fff5df')
-    for(const [z,end] of game.spans12)bg+=rect((end+5)/2,z,end-5,3.7,'#f6dfae')
+    for(let i=0;i<74;i++){
+      const x=10+(i*59)%148,z=-100+(i*41)%144
+      bg+='<path d="M'+x+' '+z+'q1 1 2 0t2 0" stroke="#b1e2df" stroke-width=".5" fill="none"/>'
+    }
     for(const [l,r,a,b] of game.quays12)bg+=rect((l+r)/2,(a+b)/2,r-l,a-b,'#bdd69d',0)
-    bg+='<path d="M15 -27 L18 -33 V-50 L17 -58 L17 -64 L23 -67" stroke="#fff8df" stroke-width="1.65" fill="none"/>'
-    for(const [x,z,w] of [[15,-31,3],[20,-35,3],[21,-43,4],[21,-50,4],[22,-61,6],[26,-65,3]])
-      bg+=rect(x,z,w,2.3,'#52606a')
-    bg+=txt(21,-54,'李公堤一期','#30534b',3.25)+txt(22,-57.5,'茶街','#994921',2.6)+txt(9,-45,'廊桥','#813f24',2.7)+txt(18,-30,'听潮埠','#30534b',3)
-    bg += '<circle cx="20" cy="-74" r="6" fill="#fff5df" stroke="#e4694c" stroke-width="1.2"/>'
-    for(let i=0;i<8;i++)bg+='<path d="M20 -74l'+6*Math.cos(i*Math.PI/4)+' '+6*Math.sin(i*Math.PI/4)+'" stroke="#e4694c" stroke-width=".55"/>'
-    bg += txt(20,-82,'摩天轮','#813f24',3.5)
+    bg+=rect(13,-46,16,6,'#d9ac75',0)+rect(50,-55,3,12,'#d9ac75',0)+rect(50,-64,10,8,'#f6dfae',0)
+    bg+='<path d="M2 -46H79V-17H111 M106 -17V-44H91V-58 M50 -46V-64 M2 -1.5H128 M79 -17V-1.5 M111 -17V-1.5" fill="none" stroke="#fff7da" stroke-linejoin="round" stroke-width="1.9"/>'
+    bg+='<path d="M46 -62h8v-3l-4 -2 -4 2Z" fill="#876045"/><path d="M45 -65Q48 -65 50 -68Q52 -65 55 -65Z" fill="#374e56"/>'
+    for(const [x,z,t] of [[50,-70,'湖心亭'],[13,-51,'石拱桥'],[31,-35,'李公堤'],[126,-24,'东街'],[78,-30,'听潮埠'],[106,-43,'望湖角'],[65,-58,'望湖台'],[108,-69,'摩天轮'],[48,5,'南岸步道']])bg+=txt(x,z,t,'#30534b',3.5)
+    for(let j=0;j<12;j++){
+      const a=j*Math.PI/6,u=108+Math.cos(a)*7.2,v=-58+Math.sin(a)*7.2
+      bg+='<path d="M108 -58L'+u+' '+v+'" stroke="#fffae4" stroke-width=".55"/>'+rect(u,v,2,2,['#bc5844','#245e6a','#dc9635'][j%3],.8)
+    }
+    bg+='<circle cx="108" cy="-58" r="7.2" fill="none" stroke="#e87352" stroke-width=".75"/><circle cx="108" cy="-58" r="1.6" fill="#e87352"/>'
+    const stops=game.quayShops13.map(([,x,z],i)=>[x,z,['茶楼','绣坊','船点','书屋','评弹','照相'][i]])
+    for(const [x,z,label] of stops){
+      bg+=rect(x,z-3,7.6,4.6,'#476866',.7)+txt(x,z-2,label,'#603415',3.35)
+      bg+='<circle cx="'+x+'" cy="'+z+'" r=".95" fill="#b85335" stroke="white" stroke-width=".4"/>'
+    }
+    bg+='<g id="regional14">'
+    for(const [x,z,t,key] of [[-76,-87,'北街','town'],[-66,-31,'小区','town'],[-31,6,'我家','town'],[-75,35,'南门街','town'],[49,-73,'湖心亭','pavilion'],[108,-73,'摩天轮','wheel'],[40,-36,'李公堤','lake'],[94,-8,'东街','lake'],[40,13,'南岸步道','lake']]){
+      const w=t.length*9+4
+      bg+='<g data-zone="'+key+'">'+rect(x,z-2,w,12,'#fff9e4',5)+txt(x,z,t,'#235548',6.2)+'</g>'
+    }
+    bg+='</g>'
     map.innerHTML = bg + '<polyline id="walk16" fill="none" stroke="#aa532c" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="2 2"/><g id="marker16"><circle r="5.4" fill="#f2763d" opacity=".25"/><path d="M0 5.6 L-2.6 1.2 L2.6 1.2Z" fill="#e75b2c" stroke="white" stroke-width=".7" stroke-linejoin="round"/><circle r="2.65" fill="#e75b2c" stroke="white" stroke-width="1"/></g>';
     grow.title=grow.ariaLabel='放大地图'
+    game.overview14=()=>{
+      area.classList.remove('folded')
+      area.classList.add('large')
+      select14('all')
+      grow.innerHTML=game.ICON7.minus
+      grow.title=grow.ariaLabel='收起地图'
+    }
     game.map8=grow.onclick=()=>{
+      if(!area.classList.contains('large'))return game.overview14()
       area.classList.toggle('large')
       const big=area.classList.contains('large')
       grow.innerHTML=big?game.ICON7.minus:game.ICON7.plus
@@ -21776,20 +22107,36 @@ function registerUiMinimap(game) {
     };
     map.onclick = e => {
       if (game.E13.running || game.playing9) return game.speak('活动进行中，结束后可自由走动');
+      const zone=e.target?.closest?.('[data-zone]')?.dataset.zone
+      if(zone==='town'||zone==='lake')return select14(zone)
       let pt = map.createSVGPoint();
       pt.x = e.clientX;
       pt.y = e.clientY;
       pt = pt.matrixTransform(map.getScreenCTM().inverse());
       let x = pt.x,
         z = pt.y;
+      if(!zone&&area.classList.contains('large')&&sheet14==='all'&&innerWidth<560)
+        return select14(x<=0?'town':'lake')
       if (game.level !== 4) {
         if (game.level === 0) return game.speak('从庭院出门后可在小区走动');
         return game.speak('先出门，再点击地图散步');
       }
       area.classList.remove('large');
       grow.innerHTML = game.ICON7.plus;
-      if(x>0&&Math.abs(z+74)<6)return game.jumpTo('wheel')
-      if((x>4.8&&z<=-26&&z>=-68)||(x>0&&z<=-41&&z>=-64))return game.jumpTo('north')
+      if(zone==='wheel'||(Math.abs(x-108)<=9&&z>=-73&&z<=-49)||Math.hypot(x-91,z+58)<4)return game.jumpTo('wheel')
+      if(zone==='pavilion'||(Math.abs(x-50)<=6&&z>=-74&&z<=-60))return game.jumpTo('pavilion')
+      const shop=stops.findIndex(([u,v])=>Math.abs(x-u)<=4.3&&z>=v-6&&z<=v+1)
+      if(shop>=0)return game.visitQuay13(shop)
+      if(x>5){
+        if(x<17&&Math.abs(z+18)<4)return game.jumpTo('marina')
+        if(Math.abs(x-13)<6&&Math.abs(z+51)<3||Math.abs(x-31)<6&&Math.abs(z+35)<3)return game.jumpTo('north')
+        if(Math.abs(x-126)<5&&Math.abs(z+24)<3)return game.move(119,-17)
+        if(Math.abs(x-78)<5.5&&Math.abs(z+30)<3)return game.move(78,-29)
+        if(Math.abs(x-65)<6&&Math.abs(z+58)<3)return game.move(65,-53)
+        if(Math.abs(x-48)<8&&Math.abs(z-5)<3)return game.move(48,-1.5)
+        if(!game.onCauseway11(x,z))return game.speak('这里是湖面，请点堤岸或码头')
+        return game.move(x,z)
+      }
       if(Math.hypot(x+24,z-12)<4)return game.jumpTo('park')
       const addr=game.homes16.find(([n,a,b])=>Math.abs(a-x)<4.4&&Math.abs(b-z)<3.8)
       if(addr)return game.neighborMenu(addr[0])
@@ -21840,11 +22187,11 @@ function registerUiMinimap(game) {
     game.$('#marker16').setAttribute('transform', 'translate(' + x + ' ' + z + ') rotate(' + (game.level === 4 || game.level === 0 ? -game.cat.rotation.y * 57.3 : 180) + ')');
     // The small disc is a moving window centred on Lion; the enlarged map shows the whole compound.
     let R = 26,
-      vb = game.$("#district").classList.contains("large")?"-157 -101 194 148":x - R + ' ' + (z - R) + ' ' + 2 * R + ' ' + 2 * R;
+      vb = game.$("#district").classList.contains("large")?sheets14[sheet14]:x - R + ' ' + (z - R) + ' ' + 2 * R + ' ' + 2 * R;
     let map = game.$("#localMap");
     if (map.getAttribute("viewBox") !== vb) map.setAttribute("viewBox", vb);
     game.$('#walk16').setAttribute('points', game.level === 4 && game.moving.length ? [[x, z], ...game.moving.filter((p, i) => i % 5 === 0), game.moving.at(-1)].map(a => a.join(',')).join(' ') : '');
-    game.$('#where16').textContent = game.level === 0 ? '庭院' : game.level !== 4 ? game.level + ' 楼' : z > 20 ? '南门街' : x < -132 ? '幼儿园' : x < -106 ? '西区' : x>=0&&z<-68?'北岸摩天轮':x>=0&&(z<-38||x>11&&z<=-26)?'李公堤':z < -41 ? '北区' : x < -49 ? z < -18 ? '儿童乐园' : '中心花园' : x > 0 ? '湖畔' : z < -6 ? '运动区' : '南区';
+    game.$('#where16').textContent = game.level === 0 ? '庭院' : game.level !== 4 ? game.level + ' 楼' : z > 20 ? '南门街' : x < -132 ? '幼儿园' : x < -106 ? '西区' : x>=88&&z<=-37?'望湖角':x>=45&&x<=55&&z<=-60?'湖心亭':x>5&&z>=-5?'南岸步道':x>=71&&z>=-28?'东街':x>5?'李公堤':x>=0?'湖畔':z < -41 ? '北区' : x < -49 ? z < -18 ? '儿童乐园' : '中心花园' : z < -6 ? '运动区' : '南区';
   }
   Object.assign(game, {
     initMap16,
@@ -21910,7 +22257,7 @@ function registerWorldCommunity(game) {
     game.box(wood13, 2.5, -.13, -10, 5, .26, 59);
     for (let z = -39; z < 20; z += .5) game.box([0xb9936a, 0xd3af83, 0xc6a279][Math.floor(game.rand() * 3)], 2.5, .018, z, 4.94, .075, .487);
     for (let z = -38; z < 19; z += 2.2) {
-      if (Math.abs(z+19)>3.1 && ![-33, -9, 10].some(a => Math.abs(z - a) < 1.9)) {
+      if (Math.abs(z+1.5)>4.4 && Math.abs(z+19)>3.1 && ![-33, -9, 10].some(a => Math.abs(z - a) < 1.9)) {
         game.cyl(frame, 4.96, .58, z, .12, 1.13);
         game.box(0xa8bbb1, 4.96, .87, z, .09, .09, 2.25);
         game.box(0xa8bbb1, 4.96, .43, z, .07, .07, 2.25);
@@ -22178,10 +22525,9 @@ function registerCoreBounds(game) {
   }
   function allowed13(x, z) {
     // Sidewalks, courts, house garden, public road junctions. Boundary prevents walking into lake and outside compound.
-    if(z<=-38||x>10&&z< -25){
+    if(z<=-38||x>=4.5){
       if(x>=0&&game.onCauseway11(x,z))return true
       if(x>=-14&&x<.4&&[-44,-64,-84].some(road=>Math.abs(z-road)<1.23))return true
-      if(x>=11.3&&x<12.8&&Math.abs(z+74)<1.5)return true
     }
     if (x >= 4.5 && x < 7.66 && z > -21.12 && z < -16.6) return true;
     if (x >= -95 && x <= -58 && z > -92.2 && z < -85) return true;
@@ -23869,7 +24215,7 @@ function registerDetailTools(game) {
 }
 
 const game = {}
-const registrations = [registerCoreRenderer,registerSharedAssets,registerMall,registerWest,registerBath,registerPark,registerFair,registerCauseway,registerJinji,registerQuay,registerQuayRooms,registerLakeStory,registerQuayGames,registerQuayCulture,registerWorldMarina,registerPortrait9,registerQuest,registerSpecimens,registerAtlas,registerEncounters,registerDinner10,registerEvening,registerInventory,registerBoutiques,registerNeighbors,registerLife,registerMotoring,registerHouseholds,registerStories,registerIllustration,registerForecast,registerArcadeMall,registerStateSave,registerUiHud,registerActivitiesStudio,registerActivitiesArcade,registerActorsFamily,registerWorldLakeside,registerActorsPlacement,registerWorldRooms,registerWorldGeometry,registerWorldRegions,registerWorldWeather,registerWorldGarden,registerWorldLiving,registerWorldKitchen,registerWorldBedrooms,registerWorldDetails,registerActorsPetCare,registerBuilderHousing,registerBuilderTour,registerCoreNavigation,registerPortals,registerCoreControls,registerCoreQuality,registerPreferences,registerCorePerformance,registerCoreFrame,registerActorsLion,registerPeer,registerCoreCamera,registerCoreBoot,registerStateJournal,registerWorldNeighborhood,registerWorldVilla,registerActivitiesClinic,registerActivitiesVisitors,registerStateShop,registerMarketplace,registerMarketMenu,registerActorsOutfits,registerActivitiesFarm,registerWorldShops,registerWheel,registerActivitiesOutings,registerActorsTown,registerWorldTraffic,registerActivitiesTravel,registerTasksPlanner,registerActivitiesFishing,registerSummer,registerActivitiesCycling,registerActivitiesMarket,registerActivitiesBasketball,registerActorsResidents,registerUiYardMap,registerActorsCompanions,registerTasksGroceries,registerActivitiesTennis,registerTasksActions,registerWorldDistrict,registerCorePathfinding,registerUiMinimap,registerWorldCommunity,registerTasksQuick,registerCoreBounds,registerCoreSoftware,registerStorefront,registerVehicles,registerShopCards,registerDetailTools]
+const registrations = [registerCoreRenderer,registerSharedAssets,registerMall,registerWest,registerBath,registerPark,registerFair,registerCauseway,registerJinji,registerPavilion,registerQuay,registerQuayRooms,registerLakeStory,registerQuayGames,registerQuayCulture,registerWorldMarina,registerPortrait9,registerQuest,registerSpecimens,registerAtlas,registerEncounters,registerDinner10,registerEvening,registerInventory,registerBoutiques,registerNeighbors,registerLife,registerMotoring,registerHouseholds,registerStories,registerIllustration,registerForecast,registerArcadeMall,registerStateSave,registerUiHud,registerActivitiesStudio,registerActivitiesArcade,registerActorsFamily,registerWorldLakeside,registerActorsPlacement,registerWorldRooms,registerWorldGeometry,registerWorldRegions,registerWorldWeather,registerWorldGarden,registerWorldLiving,registerWorldKitchen,registerWorldBedrooms,registerWorldDetails,registerActorsPetCare,registerBuilderHousing,registerBuilderTour,registerCoreNavigation,registerPortals,registerCoreControls,registerCoreQuality,registerPreferences,registerCorePerformance,registerCoreFrame,registerActorsLion,registerPeer,registerCoreCamera,registerCoreBoot,registerStateJournal,registerWorldNeighborhood,registerWorldVilla,registerActivitiesClinic,registerActivitiesVisitors,registerStateShop,registerMarketplace,registerMarketMenu,registerActorsOutfits,registerActivitiesFarm,registerWorldShops,registerWheel,registerActivitiesOutings,registerActorsTown,registerWorldTraffic,registerActivitiesTravel,registerTasksPlanner,registerActivitiesFishing,registerSummer,registerActivitiesCycling,registerActivitiesMarket,registerActivitiesBasketball,registerActorsResidents,registerUiYardMap,registerActorsCompanions,registerTasksGroceries,registerActivitiesTennis,registerTasksActions,registerWorldDistrict,registerCorePathfinding,registerUiMinimap,registerWorldCommunity,registerTasksQuick,registerCoreBounds,registerCoreSoftware,registerStorefront,registerVehicles,registerShopCards,registerDetailTools]
 const initializers = registrations.map(register => register(game))
 for (const initialize of initializers) initialize?.()
 game.boot11().catch(lionFail)

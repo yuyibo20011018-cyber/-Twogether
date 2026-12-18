@@ -5,16 +5,17 @@ export function registerPortals(game) {
     if(game.E13.running||game.playing9)return game.speak('请先结束当前活动')
     if(place==='quay')return game.quayIndex13()
     if(place==='story13')return game.lakeStory13()
-    if(['north','wheel','marina'].includes(place)){
+    if(['north','wheel','marina','pavilion'].includes(place)){
       if(game.auto10)game.halt11()
       game.wake();game.resetKeys()
       game.$('#district').classList.remove('large')
-      const [x,z]=place==='wheel'?[3,-74]:place==='north'?[2.5,-44]:[6,-19]
+      const [x,z]=place==='wheel'?[91,-58]:place==='pavilion'?[50,-57]:place==='north'?[2.5,-44]:[6,-19]
       if(place==='north'&&game.level===4&&game.onCauseway11(game.cat.position.x,game.cat.position.z))return game.causeway11()
       if(game.level!==4||Math.hypot(game.cat.position.x-x,game.cat.position.z-z)>3){
         game.shop7=game.keeper7=null
         game.go(4,x,z)
       }
+      if(place==='pavilion')return game.northView12()
       if(place==='wheel')return game.quick13('pier19')
       if(place==='marina')return game.marina11()
       return game.causeway11()
@@ -44,7 +45,7 @@ export function registerPortals(game) {
     else game.go(+place)
   }
   function choose(){
-    const rows=[['家门口 · 乘车去乐园','park'],['北岸 · 李公堤','north'],['逛六间小店','quay'],['相册里少了谁','story13'],['北岸摩天轮','wheel'],['水上码头','marina'],['松风澡堂','bath'],['邻居簿 · 串门','neighbors'],['北岸宠物医院','clinic'],['泡泡宠物美容','spa'],['夏日花径','summer'],['庭院','yard'],['客厅','home'],['小区','town'],['湖边','lake'],['二楼','2'],['三楼','3'],['南门街','street'],
+    const rows=[['家门口 · 乘车去乐园','park'],['北岸 · 李公堤','north'],['湖心双檐亭','pavilion'],['逛六间小店','quay'],['相册里少了谁','story13'],['望湖角摩天轮','wheel'],['水上码头','marina'],['松风澡堂','bath'],['邻居簿 · 串门','neighbors'],['北岸宠物医院','clinic'],['泡泡宠物美容','spa'],['夏日花径','summer'],['庭院','yard'],['客厅','home'],['小区','town'],['湖边','lake'],['二楼','2'],['三楼','3'],['南门街','street'],
       ...Object.entries(game.shops7).map(([id,s])=>[s.name,id])]
     game.show('去哪里','点地点直接到达，也可以走上门口的光圈。',rows.map(([name,id])=>[name,()=>jump(id)]))
   }
@@ -54,7 +55,7 @@ export function registerPortals(game) {
     const l=level=game.level
     const entries=l===1?[['去庭院',...game.arrival13,'yard']]:
       l===0?[['乘车去乐园',7.83,13.51,'park'],['进客厅',...game.front13,'home'],['去小区',9.95,15.84,'town']]:
-      l===4?[['乘车去乐园',-23.45,12.72,'park'],['李公堤 · 导览',2.5,-44,'north'],['水上码头',6,-19,'marina'],['乘坐摩天轮',3,-74,'wheel'],['进医院',-85,-91.6,'clinic'],['进美容院',-66,-91.6,'spa'],['进庭院',...game.gate13,'gate'],...Object.entries(game.shops7).map(([id,s])=>[s.name,s.x,30.08,id])]:
+      l===4?[['乘车去乐园',-23.45,12.72,'park'],['李公堤 · 导览',2.5,-44,'north'],['水上码头',6,-19,'marina'],['乘坐摩天轮',91,-58,'wheel'],['进医院',-85,-91.6,'clinic'],['进美容院',-66,-91.6,'spa'],['进庭院',...game.gate13,'gate'],...Object.entries(game.shops7).map(([id,s])=>[s.name,s.x,30.08,id])]:
       l===7&&game.shop7!=='drive'?[[game.shop7==='park'?'乘车回小区':game.shop7==='bath'?'回小区':game.inQuay13()?'回李公堤':game.visiting()?'离开邻居家':game.inCare8()?'回北街':'回南门街',0,4.84,'street']]:[]
     doors=entries.map(([name,x,z,to])=>{
       const button=document.createElement('button')
