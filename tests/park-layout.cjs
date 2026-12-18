@@ -1,0 +1,30 @@
+const assert=require('node:assert/strict')
+// West park layout: entrance, six stations and the exit, 56 directed routes, water and wall checks.
+module.exports=g=>{
+ g.arrive9('park')
+ assert.equal(g.shop7,'park')
+ const L=g.parkLayout12
+ assert(L&&L.STATIONS.length===6,'park layout table')
+ assert.deepEqual(L.STATIONS.map(s=>s.id),['carousel','chairs','pinball','kite','drum','lantern'],'old save indices')
+ const points=[L.GATE,...L.STATIONS.map(s=>s.queue),L.EXIT]
+ for(const [x,z] of points)assert(g.free(x,z),'stand point '+[x,z])
+ const clear=(a,b,c,d)=>{for(let t=0;t<=1;t+=.125){const x=a+(c-a)*t,z=b+(d-b)*t;if(!g.free(x,z)||L.onWater(x,z)&&!L.onBridge(x,z))return false}return true}
+ let routes=0,longest=0
+ for(const start of points)for(const dest of points){
+  if(start===dest)continue
+  const path=g.route(...dest,...start),[x,z]=path.at(-1)||start
+  assert(Math.hypot(x-dest[0],z-dest[1])<.45,start+' to '+dest+' ended at '+[x,z])
+  let prev=start
+  for(const step of path){assert(clear(...prev,...step),start+' to '+dest+' crosses water or a wall near '+step);prev=step}
+  longest=Math.max(longest,path.length);routes++
+ }
+ assert.equal(routes,56)
+ // water, tower piers, rides, arcade and outside the fence are all solid
+ for(const [x,z,what] of [[23.5,-19,'lake'],[20,-9,'south bay'],[19.4,-13.4,'shore beside boardwalk'],[1.4,-12.6,'tower pier'],[-12,-9.4,'carousel'],[11.8,-9.4,'chairs'],[-4,-31.9,'arcade'],[15.6,-29.8,'drum tower'],[22,-14.6,'lantern basin'],[0,-37,'theatre'],[-10,-2,'behind shops'],[-26,-10,'outside fence'],[10,-20,'hub woodland']])assert(!g.free(x,z),what+' should be blocked')
+ // the tower is walk-through under its arches, the lantern platform only by the boardwalk
+ assert(g.free(0,-14)&&g.free(0,-15.2)&&g.free(-1.2,-14),'tower passage')
+ assert(g.free(21,-14.6)&&g.free(19.2,-14.6),'boardwalk and platform')
+ g.parkGuide9()
+ g.dialog.close?.()
+ console.log('West park routes passed',routes,'longest',longest)
+}
