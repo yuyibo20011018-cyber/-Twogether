@@ -1,6 +1,6 @@
 # Twogether · Lion 的小家
 
-**1.2.0 Beta 12 北岸版**　[进入游戏](https://twogether-lion-play.quickactor2.chatgpt.site/) · [本版更新](docs/TEAM12.md) · [开发指南](docs/DEVELOPMENT.md) · [文档目录](docs/README.md)
+**1.2.0 Beta 13 湖畔相册**　[进入游戏](https://twogether-lion-play.quickactor2.chatgpt.site/) · [本版更新](docs/TEAM13.md) · [开发指南](docs/DEVELOPMENT.md) · [文档目录](docs/README.md)
 
 在 29 幢照顾 Lion，沿湖走到北岸，或跟家人开车去西郊风铃乐园。在线版沿用原站访问权限。离线试玩可下载根目录的 [index.html](index.html)，用浏览器打开。存档保存在当前浏览器，不同站点之间独立。
 
@@ -9,7 +9,7 @@
 |负责人|工作范围|状态|
 |---|---|---|
 |Claude|[风铃乐园总体重建](CLAUDE.md)，入口街、中央钟塔、环路、湖湾及园内导览|待接手|
-|Codex|李公堤、镜头、共享玩法、存档和发布|负责集成|
+|Codex|金鸡湖、六间小店、剧情、存档和发布|负责集成|
 
 从最新 main 开始新任务。dev 和旧 Beta 分支仅供回查。提交功能时提 PR 到 main，保留根目录成品给集成时统一更新。
 

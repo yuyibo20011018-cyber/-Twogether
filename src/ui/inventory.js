@@ -69,6 +69,7 @@ export function registerInventory(game) {
       add('玩具',id,title,1,desc,on?'收回玩具':'拿出来玩',()=>{if(on){game.prop?.removeFromParent();game.prop=null}else play(id)},on)
     }
     add('玩具','rod','湖畔鱼竿',1,'去湖边试试手气。钓到的鱼会放进鱼篓。','手动钓鱼',()=>game.quick13('fish',true))
+    if(game.quayCount13())add('纪念','album','北岸手作册',game.quayCount13(),'已带回 '+game.quayCount13()+' / 6 件手作纪念品。','翻开手作册',game.quayIndex13)
     add('纪念','fish','渔获图鉴',1,'按钓点查阅水中居民，记录每一种渔获的最大尺寸。','翻开图鉴',()=>game.atlas10())
     add('纪念','mail',mail.item!=null?game.tales20[mail.item][0]:'星邮差',mail.item!=null?1:null,mail.item!=null?'做个选择，开启这一段奇遇。':mail.guest!=null?'阿遥在'+game.places20[mail.guest][2]+'等你。':'下一班星邮车在路上。',mail.item!=null?'开启奇遇':'查看留言',game.guest20)
     for(const [i,name] of ['来喜罐头','鸡肉冻干'].entries()){

@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 module.exports=g=>{
  g.go(4,3,-9)
- const stops=[[15,-27.5],[23,-67],[8,-46],[17,-51],[22,-56],[26,-46],[3,-74],[14,-46]]
+ const stops=[...g.quayShops13.map(([,x,z])=>[x,z]),[15,-27.5],[23,-67],[8,-46],[17,-51],[22,-56],[26,-46],[3,-74],[14,-46]]
  for(const [x,z] of [...stops,[6,-19],[-23.45,12.72]]){
   const [a,b]=g.route16(x,z,3,-9).at(-1)||[3,-9]
   assert(Math.hypot(a-x,b-z)<.45,'town to '+[x,z])
@@ -17,4 +17,5 @@ module.exports=g=>{
  for(const [x,z] of [[8,-52],[14,-40],[24,-37],[22,-41],[26,-54]])assert(!g.free(x,z))
  assert(g.bridgeRise12(10,-46)>1&&g.bridgeRise12(15,-46)===0)
  console.log('Northern shore routes passed',routes)
+ require("./quay.cjs")(g)
 }

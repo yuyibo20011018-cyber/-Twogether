@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lion 的小家 · Twogether 1.2.0-beta.12</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lion 的小家 · Twogether 1.2.0-beta.13</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;background:#b6d7bf;color:#573827;font: bold 16px "PingFang SC","Microsoft Yahei",sans-serif;overflow:hidden}canvas{display:block;touch-action:none;cursor:pointer}button,input{font:inherit;color:inherit;border:0}button{cursor:pointer;transition:transform .18s;background:none}button:hover{transform:translateY(-3px)}button:active{transform:scale(.95)}.card,dialog,#say{background:#fff9ea;border:3px solid #fffef7;box-shadow:0 3px 0 #d6aa79,0 7px 20px #63341533;border-radius:26px}body>div,body>button{position:fixed}#pet{left:23px;top:22px;display:flex;align-items:center;gap:11px;padding:6px 18px 6px 6px;text-align:left}#pet img{width:72px;background:#ffda96;border-radius:50%}b{font-size:21px}#meters{display:flex;gap:9px;margin-top:5px}i{display:flex;align-items:center;gap:3px;font:800 14px system-ui}svg{width:23px;height:23px;vertical-align:middle}i svg{width:17px;height:17px}#where{top:23px;left:50%;transform:translateX(-50%);padding:11px 21px;border-radius:35px;white-space:nowrap}#tools{top:23px;right:24px;display:flex;gap:11px}.round{border-radius:50%;width:48px;height:48px}#floors{right:25px;top:49%;transform:translateY(-50%);display:grid;padding:6px;gap:4px;border-radius:32px}#floors button{width:50px;height:51px;border-radius:24px;font-size:17px}.on,.action{background:#ed8647;color:white;box-shadow:inset 0 -3px #d36836}#dock{bottom:25px;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center}#family{display:flex;padding:5px 14px 7px;gap:10px;border-radius:36px}#family button,#bag{font-size:14px}#family img{display:block;width:58px;border-radius:50%;margin:-13px 0 4px;border:3px solid #fffbef;box-shadow:0 2px 3px #683e1726}#bag{width:76px;height:76px;border-radius:30px}#bag svg{width:33px;height:33px;display:block;margin:auto auto 4px;color:#aa5a2f;fill:#ffc879}
 #say{pointer-events:none;transform:translate(-50%,-100%);padding:10px 18px;border:2px solid #efb072;color:#995429;white-space:nowrap;font-size:15px}#say:after{content:'';position:absolute;bottom:-7px;left:calc(50% - 6px);width:11px;height:11px;background:#fff9ea;border:solid #efb072;border-width:0 2px 2px 0;transform:rotate(45deg)}#hint{left:24px;bottom:29px;font-size:14px;color:white;text-shadow:0 1px 4px #65391b;background:#542c1855;padding:9px 14px;border-radius:18px}
@@ -5995,6 +5995,8 @@ function registerFair(game){
 
 // world/causeway
 function registerCauseway(game) {
+  const plaques=new Map()
+  let plaquePlane
   const bridges = [-46,-59,-74]
   // Shared shoreline slices for paving, navigation and the district map.
   const strips=game.quays12=[
@@ -6070,6 +6072,7 @@ function registerCauseway(game) {
   function guide(){
     const book=album()
     game.show('李公堤 · 北岸漫游','从廊桥上堤，往南走到听潮埠，往北穿月门、过茶街，到堤头看湖。每处留下一个选择，集满四枚游印得 18 金币。',[
+      ['逛六间小店',game.quayIndex13],['相册里少了谁',game.lakeStory13],
       ...tour.map(([name],i)=>[(book[i]?'✓ ':'')+name,()=>goTo(i)]),
       ['远眺湖城',game.northView12],['沿街近景',()=>{game.rot=-.36;game.tilt=.71;game.zoom=1.08}],
       ['南堤 · 听潮埠',()=>walkTo(15,-27.5,mooring)],
@@ -6182,94 +6185,142 @@ function registerCauseway(game) {
       }
     }
     for(const [x,z] of [[15.9,-43.1],[23.3,-49],[14.9,-54.5],[12.9,-29.7],[20.2,-38],[27.1,-62.2],[20.4,-65.05],[21,-34]])willow(x,z)
-    // Two distinct waterfront halls, with stepped gables and tiled, upturned eaves.
-    function hall(x,z,w,d,h){
-      game.block(x,z,w+.25,d+.72)
-      const building=game.makeObj13(()=>{
-        B(rice,x,h*.5,z,w,h,d)
-        B(ink,x,.24,z,w+.16,.39,d+.15)
-        const front=z+d/2
-        for(let i=-1;i<=1;i++){
-          const u=x+i*w*.288
-          B(beam,u,1.48,front+.09,w*.25,2.48,.18)
-          B(game.night?gold:0x79a29a,u,1.61,front+.2,w*.212,1.75,.06)
-          for(let j=-2;j<=2;j++)B(beam,u+w*.04*j,1.61,front+.25,.044,1.75,.054)
-          for(let j=0;j<3;j++)B(beam,u,1.14+.5*j,front+.25,w*.215,.052,.067)
-        }
+    // Local +Z points toward the customer. Only the artwork turns, so the
+    // historical street, collision rectangles and existing tour remain fixed.
+    const shops=[
+      ['桂香茶楼',0,0x335e51,1.61],
+      ['绣坊',-1,0x963f5d,0],
+      ['船点铺',1,0xc26433,0],
+      ['花窗书屋',-1,0x456575,.33],
+      ['评弹馆',-1,0x9d3029,1.43],
+      ['湖光照相馆',-1,0x2d5965,.13]
+    ]
+    function hall(id,x,z,width,depth,height){
+      game.block(x,z,width+.25,depth+.72)
+      const [name,turn,color,upper]=shops[id],w=turn?depth:width,d=turn?width:depth
+      const f=d/2,h=height+upper,wood=id===5?0x493e3a:0x60392e,plaster=id%2?0xf6f1e3:0xfff9e9
+      const glass=game.night?0xffc66e:[0x548781,0xbf8a7a,0xb0865e,0x769393,0xa7735a,0x446675][id]
+      const shop=game.makeObj13(g=>{
+        B(plaster,0,h/2,0,w,h,d)
+        B(ink,0,.22,0,w+.08,.37,d+.08)
+        B(wood,0,1.32,f+.035,w-.1,2.41,.07)
+        const door=Math.min(1.28,w*.39),bay=(w-door)*.5-.16,u=(door+bay)*.5
+        // A recessed pair of folding doors, brass bosses and two lit display bays.
+        B(0x382523,0,1.19,f+.075,door,2.28,.05)
+        B(stone,0,.115,f+.132,door+.12,.12,.24)
         for(const s of [-1,1]){
-          for(let j=0;j<3;j++){
-            const y=h+.13+j*.36
-            B(rice,x+s*w*.5,y,z,.23,.68,d+.38-j*.98)
-            B(ink,x+s*w*.5,y+.35,z,.32,.12,d+.55-j*.98)
+          const a=s*door*.25
+          B(0x845337,a,1.17,f+.109,door*.46,2.03,.04)
+          B(glass,a,1.51,f+.136,door*.37,1.19,.028)
+          for(let i=-1;i<2;i++)B(wood,a,1.55+i*.32,f+.16,door*.39,.033,.025)
+          E(gold,s*.081,.99,f+.18,.068,.068,.055)
+          B(glass,s*u,1.42,f+.077,bay*.91,1.53,.07)
+          for(let j=-1;j<2;j++)B(wood,s*u+bay*j*.28,1.89,f+.129,.032,.56,.04)
+          for(const y of [.64,1.63,2.16])B(wood,s*u,y,f+.138,bay,.056,.048)
+          B(0xa37350,s*u,.66,f+.14,bay,.09,.21)
+          B(wood,s*(w*.5-.09),height/2,f+.12,.13,height,.16)
+          // Side windows and cut stone plinths are visible from both bridges.
+          const edge=s*(w*.5+.035)
+          B(wood,edge,1.55,0,.076,1.69,d*.7)
+          B(glass,edge+s*.054,1.55,0,.04,1.49,d*.64)
+          for(let i=-3;i<=3;i++)B(wood,edge+s*.09,1.55,i*d*.094,.04,1.54,.045)
+          for(const y of [1.05,2.04])B(wood,edge+s*.09,y,0,.05,.043,d*.67)
+          // Merchandise sits inside the original collision envelope.
+          if(id===0){
+            E(0xb96938,s*u,.96,f+.18,.65,.41,.26)
+            C(wood,s*u,1.18,f+.18,.25,.074)
+            B(0xba6331,s*u+.33,1.05,f+.19,.28,.087,.074,0,.62)
+            for(let i=-1;i<2;i++)E(0x3d826b,s*u+i*.23,.76,f+.211,.18,.13,.13)
+          }else if(id===1){
+            for(let i=-1;i<2;i++)B([0xebb957,0xd78493,0x659e99][i+1],s*u+i*bay*.24,1.27,f+.19,bay*.21,.72-i*.13,.06)
+          }else if(id===2){
+            for(let j=0;j<3;j++){
+              C(0xdd9b53,s*u,.79+.16*j,f+.117,.43,.13)
+              C(0x926240,s*u,.86+.16*j,f+.117,.44,.028)
+            }
+            for(let i=-1;i<=1;i++)E(rice,s*u+i*.135,1.25,f+.13,.15,.16,.14)
+          }else if(id===3){
+            for(let j=0;j<2;j++){
+              B(wood,s*u,1.1+j*.43,f+.147,bay,.069,.13)
+              for(let i=-2;i<=2;i++)B([0xe4bb71,0x965643,0x5b7965,0x94a2aa,0xf2dec9][i+2],s*u+i*bay*.16,.89+.43*j,f+.16,bay*.136,.29+.04*Math.cos(i*7),.098)
+            }
+          }else if(id===4){
+            E(gold,s*u,.92,f+.166,.3,.39,.089)
+            B(0xe3a252,s*u,1.26,f+.17,.055,.54,.07)
+            for(let i=-1;i<=1;i++)B(wood,s*u+.031*i,1.09,f+.218,.013,.54,.02)
+          }else{
+            B(0x302e33,s*u,1,f+.154,.69,.42,.105)
+            B(0xaca789,s*u,1.21,f+.153,.58,.088,.102)
+            E(0xcab49a,s*u,1,f+.205,.35,.35,.06)
+            E(ink,s*u,1,f+.232,.26,.26,.062)
+            E(rice,s*u-.046,1.06,f+.259,.051,.051,.028)
           }
-          const side=x+s*(w*.5+.025)
-          B(beam,side,1.7,z,.08,1.6,d*.55)
-          B(game.night?gold:0x659298,side+s*.055,1.7,z,.06,1.4,d*.49)
-          for(let j=-2;j<=2;j++)B(beam,side+s*.1,1.7,z+d*j*.093,.06,1.45,.05)
-          const r=d*.5+.54
-          const pitch=Math.atan2(1.12,r)
-          B(tile,x,h+.6,z+s*r*.5,w+.38,.2,Math.hypot(r,1.12)).rotation.x=s*pitch
-          for(let i=0;i<=22;i++)
-            B(ink,x+(i/22-.5)*w,h+.74,z+s*r*.5,.065,.095,Math.hypot(r,1.12)).rotation.x=s*pitch
-          B(ink,x+s*(w/2+.2),h+1.42,z,.93,.16,.22,0,s*.48)
-          B(beam,x+s*(w/2-.37),h/2,front+.44,.17,h,.18)
-          lantern(x+s*(w/2-1.03),h-.59,front+.46)
+          // Shutters and a continuous balustrade on the taller halls.
+          if(upper>1){
+            const y=h-.9
+            if(s<0)B(wood,0,y,f+.04,w-.1,1.48,.1)
+            B(game.night?gold:glass,s*w*.238,y,f+.109,w*.438,1.23,.065)
+            for(let j=0;j<6;j++)B(wood,s*w*(.049+.077*j),y,f+.162,.041,1.26,.047)
+            B(wood,s*(w*.5-.1),y,f+.24,.14,1.96,.135)
+          }
+          const r=f+.41,rise=id===4?1.43:id===2?.75:1.09,pitch=Math.atan2(rise,r)
+          B(tile,0,h+rise/2,s*r/2,w+.33,.19,Math.hypot(r,rise)).rotation.x=s*pitch
+          const n=Math.ceil(w/.225)
+          for(let i=0;i<=n;i++)
+            B(ink,(i/n-.5)*w,h+rise/2+.12,s*r/2,.067,.073,Math.hypot(r,rise)).rotation.x=s*pitch
+          // Limewashed fire walls step back toward the black-tiled ridge.
+          for(let j=0;j<3;j++){
+            const y=h+.12+j*rise*.35,len=d*(1-j*.32)
+            B(plaster,s*w/2,y,0,.16,.61,len+.25)
+            B(ink,s*w/2,y+.33,0,.26,.113,len+.36)
+          }
+          B(ink,s*(w/2+.13),h+rise+.23,0,.78,.14,.19,0,s*.49)
+          if(s<0||w>3)lantern(s*(w*.5-.29),2.11,f+.373)
         }
-        B(ink,x,h+1.3,z,w+.5,.28,.29)
-      })
-      game.batch(building)
-      game.towers16.push({g:building,x,z,h:h+1.8})
-    }
-    hall(21.9,-60.76,6.4,3.5,3.82)
-    hall(25.9,-64.71,2.82,2.12,3.12)
-    hall(14.8,-31.35,3.45,2.52,3.23)
-    hall(19.64,-35.1,3.45,2.63,2.96)
-    hall(21.33,-43.42,4.22,2.19,3.05)
-    hall(21.05,-50.27,4.08,3.56,3.17)
-    // Across the open water the skyline has a pair of staggered glass towers.
-    const horizon=game.makeObj13(()=>{
-      const palette=game.night?[0x7a6981,0x2e436a]:[0xffdaa6,0xaccce3]
-      for(let i=0;i<24;i++){
-        const color=new game.T.Color(palette[0]).lerp(new game.T.Color(palette[1]),Math.min(i/16,1)).getHex()
-        const band=B(color,56,i-.25,-54,.1,1.03,130)
-        band.castShadow=band.receiveShadow=false
-      }
-    })
-    horizon.visible=false
-    game.motions.push(()=>{horizon.visible=game.northVista12()})
-    B(0x70978d,48,-.07,-48,5,.51,88)
-    for(let i=0;i<22;i++){
-      const z=-9-i*3.72,x=48+(i%3)*1.53,h=i===12?12.6:i===14?9.7:1.4+Math.sin(i*4.7)*2+i%5
-      const glass=[0x7295ad,0x8eb0c2,0x71899d,0xaeacae][i%4]
-      B(glass,x,h/2,z,3.2,h,2.51+i%3*.22)
-      for(let j=-1;j<=1;j++){
-        E(0x46725f,45.8,.57,z+j*1.22,1.4,.95+.34*Math.cos(i*7+j),1.75)
-        if(i%3!==1)B(0x7fb2ba,42.3+j*1.38,-.25,z+j*.25,.13,.014,2.26)
-      }
-      B(0xded6bf,x,h+.1,z,3,.19,3)
-      for(let y=1;y<h;y+=1.24)B(game.night&&((i+Math.floor(y))%3)?gold:0xb7ced6,x-1.61,y,z,.05,.12,2.48+i%3*.22)
-      if(h>9){
-        for(let j=-1;j<=1;j++)B(0xedd5af,x-1.64,h/2,z+j*1.48,.09,h,.086)
-        B(glass,x,h+.53,z,2.7,1,2.4)
-        C(0xbfcacc,x,h+1.34,z,.05,.84)
-      }
-    }
-    for(let i=0;i<90;i++){
-      const x=29+(i*3.63)%16,z=-24-(i*7.3)%47
-      B(i%3?0x96ced2:0xe8caa5,x,-.25,z,.045,.016,.52+i%5*.19).castShadow=false
-    }
-    for(const [x,z] of [[11,-28],[26,-52],[30,-62]]){
-      const boat=game.makeObj13(()=>{
-        E(0x492d27,0,0,0,1.4,.56,4.3)
-        B(0xb37d4f,0,.17,0,1.12,.12,3.24)
-        for(let i=-3;i<=3;i++){
-          const a=i*.42
-          B(i%2?ink:tile,.6*Math.sin(a),.44+.6*Math.cos(a),0,.28,.09,1.88,0,-a)
+        B(ink,0,h+(id===4?1.56:id===2?.88:1.22),0,w+.43,.23,.26)
+        if(upper>1){
+          B(wood,0,h-1.66,f+.21,w+.23,.13,.49)
+          B(wood,0,h-1.16,f+.43,w+.18,.08,.088)
+          for(let j=-8;j<=8;j++)B(wood,j*w/16,h-1.41,f+.43,.05,.54,.05)
         }
-        B(beam,0,.45,1.22,1.99,.065,.075,0,.12)
+        B(ink,0,2.85,f+.25,w+.21,.114,.71).rotation.x=.25
+        for(let j=-4;j<=4;j++)B(color,j*w/9,2.60,f+.34,w/9-.009,.235,.04)
+        const length=Math.min(w*.71,name.length*.406+.19)
+        B(wood,0,2.465,f+.39,length+.076,.497,.11)
+        B(color,0,2.465,f+.453,length,.439,.03)
+        if(game.r.isWebGLRenderer){
+          if(!plaques.has(name)){
+            const sheet=document.createElement('canvas')
+            sheet.width=512;sheet.height=128
+            const ctx=sheet.getContext('2d')
+            if(ctx?.fillText){
+              ctx.strokeStyle=ctx.fillStyle='#ffdf98';ctx.lineWidth=4
+              ctx.strokeRect(6,6,500,116)
+              ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 90px "STKaiti","KaiTi",serif'
+              ctx.fillText(name,256,68,481)
+              const t=new game.T.Texture(sheet);t.colorSpace='srgb';t.needsUpdate=true
+              plaques.set(name,new game.T.MeshBasicMaterial({map:t,alphaTest:.34}))
+            }
+          }
+          if(plaques.has(name)){
+            plaquePlane??=new game.T.PlaneGeometry()
+            const text=new game.T.Mesh(plaquePlane,plaques.get(name))
+            text.scale.set(length,.431,1);text.position.set(0,2.465,f+.471)
+            text.userData.dynamic=true;g.add(text)
+          }
+        }
       })
-      game.motions.push(()=>{boat.position.set(x,-.11+.045*Math.sin(game.clock*1.7+x),z);boat.rotation.y=.42*Math.sin(x)+.04*Math.sin(game.clock)})
+      shop.position.set(x,0,z);shop.rotation.y=turn*Math.PI/2
+      game.batch(shop)
+      game.towers16.push({g:shop,x,z,h:h+1.8})
     }
+    hall(0,21.9,-60.76,6.4,3.5,3.82)
+    hall(1,25.9,-64.71,2.82,2.12,3.12)
+    hall(2,14.8,-31.35,3.45,2.52,3.23)
+    hall(3,19.64,-35.1,3.45,2.63,2.96)
+    hall(4,21.33,-43.42,4.22,2.19,3.05)
+    hall(5,21.05,-50.27,4.08,3.56,3.17)
+    game.buildJinji13()
     // Circular passage opens onto the north teahouse.
     for(const s of [-1,1]){
       const x=17+s*2.17
@@ -6311,6 +6362,928 @@ function registerCauseway(game) {
     sign(23,-67,'望湖台',lookout)
     game.item('北岸漫游',14,2.1,-46,()=>game.causeway11(),()=>{},14,-46,5)
     tour.forEach(([name,x,z],i)=>sign(x,z,name,()=>visit(i)))
+  }
+}
+
+// world/jinji
+function registerJinji(game){
+  game.buildJinji13=()=>{
+    const {box:B,egg:E,cyl:C,T,night,phase}=game
+    const {sin,cos,PI}=Math, dusk=phase===2
+    const warm=night?0xffc272:dusk?0xffcc90:0xffefd2
+    const skyColors=[[0xffc598,0xf4a4a3,0x9db8e1],[0xffe1ae,0xa5deeb,0x63b6e9],[0xffcc7a,0xff8e70,0x8c7db0],[0x985f82,0x554e81,0x293b69]][phase]
+    // One instanced backdrop. Keep sky geometry out of ordinary street views.
+    const sky=game.makeObj13(()=>{
+      for(let i=0;i<45;i++){
+        const u=Math.min(i/22,1.99),j=Math.floor(u)
+        const color=new T.Color(skyColors[j]).lerp(new T.Color(skyColors[j+1]),u-j).getHex()
+        B(color,59,i*.56-.33,-56,.1,.568,161)
+      }
+      E(night?0xfff7ce:0xfff2aa,57.6,night?10.6:7.7,-56,.36,4.7,5.08)
+      // The remote shore continues behind the wheel in the northern panorama.
+      for(let i=0;i<19;i++){
+        const h=2+(i*5%11)*.48,z=-120+i*1.86
+        B(night?0x484673:dusk?0xb17d81:0x8db0bf,54,h/2-.5,z,1.8,h,1.86)
+        if(i%3===1)B(night?0xdec880:0xf8c7a3,53.08,h-1.2,z,.05,.1,1.5)
+      }
+      for(let i=0;i<31;i++){
+        const z=-122+i*4.12,y=3+sin(i*8)*1.1
+        E(night?0x554c70:dusk?0xec9f8a:0xa9bfcc,56.5,y-2,z,2,4+y*.85,11)
+        E(night?0x9599c7:dusk?0xffcd99:0xfff5de,57,6.7+6*sin(i*3.79),z,.34,.14+i%3*.13,2+i%7)
+        if(night)E(0xffedc3,56,10+6*cos(i*7),z,.136,.14,.14)
+      }
+    })
+    game.batch(sky)
+    sky.children.forEach(o=>o.castShadow=o.receiveShadow=false)
+    sky.visible=false
+    game.motions.push(()=>{sky.visible=game.northVista12()})
+    const glass=night?[0x314468,0x384e7c,0x555172]:dusk?[0x786e83,0x847987,0x997785]:[0x59829c,0x728fa1,0x83a4b7]
+    const rim=night?0xffb15c:dusk?0xffce97:0xd1e4e5
+    B(0x658478,49,-.07,-48,7,.5,88)
+    for(let i=0;i<27;i++){
+      const z=-8-i*3.15,x=48.2+(i%3)*1.23
+      for(let j=-1;j<=1;j++)E([0x57765b,0x43695c,0x829560][(j+i+1)%3],45.95,.49,z+j*1.04,1.49,.93+.34*cos(i*7+j),1.64)
+      if(Math.abs(z+61)<5.4||Math.abs(z+73)<2.45)continue
+      const h=Math.abs(z+50)<3?2:2.2+(i*7%9)*.66
+      B(glass[i%3],x,h/2,z,3,h,2.56)
+      B(rim,x,h,z,3,.18,2.61)
+      for(let y=1;y<h;y+=.84)B((night||dusk)&&(i+Math.floor(y))%3?warm:0x8eabb6,x-1.52,y,z,.055,.105,2.27)
+      if(i%2===0)B(glass[(i+1)%3],x,h+.37,z,1.8,.7,1.5)
+    }
+    // Twin curved glass piers, recessed arch, split roof and vertical fins.
+    const gate=game.makeObj13(()=>{
+      for(const sign of [-1,1]){
+        for(let j=0;j<34;j++){
+          const t=j/33,outer=4.18+.24*sin(t*PI)-.56*t*t
+          const inner=t<.87?1.94*Math.sqrt(1-(t/.87)**4):.02
+          const y=.22+j*.416,w=outer-inner
+          B(glass[0],sign*(outer+inner)/2,y,0,w,.422,2.28)
+          B(glass[2],sign*(outer+inner)/2,y,1.15,w,.335,.078)
+          B(rim,sign*outer,y,1.18,.13,.43,.12)
+          B(warm,sign*inner,y,1.18,.086,.43,.1)
+          if(j%5===0)B(rim,sign*(outer+inner)/2,y+.19,1.21,w,.051,.04)
+        }
+        for(let k=0;k<8;k++){
+          const x=.22+k*.45,h=14.12+.68*sin(k*.42)
+          B(glass[1],sign*x,14.01+(h-14)/2,0,.45,h-13.94,2.22)
+          B(rim,sign*x,h,0,.45,.083,2.24)
+          if(k>=5)B(0xc4d2cb,sign*x,h/2,1.25,.043,h,.053)
+        }
+      }
+    })
+    gate.position.set(49,0,-61)
+    gate.rotation.y=-1.16
+    game.batch(gate)
+    for(let j=0;j<6;j++){
+      const w=3.32-.39*j,y=j*2.27
+      B(glass[1],48.8,y+1.13,-73,w,2.28,w)
+      B(rim,48.8,y+2.25,-73,w,.092,w)
+      for(let k=-1;k<=1;k++)B(0xc4d6d4,48.79-w/2,y+1.13,-73+k*w*.41,.064,2.28,.072)
+    }
+    C(rim,48.8,14.44,-73,.078,1.89)
+    E(warm,48.8,15.4,-73,.17,.17,.17)
+    // Mirror the shoreline in short, broken strokes, not a second render pass.
+    for(const [z,length,tint] of [[-73,12,glass[1]],[-63,15,glass[0]],[-59,13,glass[1]],[-51,16,warm],[-41,7,glass[2]],[-29,9,glass[2]]]){
+      for(let j=0;j<length*2;j++){
+        const u=j*.5
+        B(j%5?tint:rim,45-u,-.252,z+u*.42+sin(j*2)*.64,.13+.068*cos(j*2),.012,(1-j/(length*2))*(2.53+cos(j*7))+.27)
+      }
+    }
+    const ripples=[]
+    for(let j=0;j<2;j++){
+      const g=game.makeObj13(()=>{
+        for(let i=0;i<76;i++){
+          const x=29+(i*3.63+j*4)%16,z=-24-(i*7.3+j*6)%55
+          B(i%4?(night?0x6782af:0x98cdd4):warm,x,-.242+j*.006,z,.05,.008,.52+i%5*.19)
+        }
+      })
+      game.batch(g);g.children.forEach(o=>o.castShadow=false)
+      ripples.push(g)
+    }
+    const sails=[]
+    for(let i=0;i<3;i++){
+      const paint=[0xe97149,0x2c8484,0xe8ad44][i]
+      const boat=game.makeObj13(()=>{
+        E(0x395067,0,.016,0,1.12,.56,3.76)
+        E(0xffedd4,0,.17,0,1.18,.43,3.71)
+        E(paint,0,.27,0,.97,.31,3.29)
+        C(0x553924,0,1.95,0,.068,3.8)
+        B(paint,0,3.78,.29,.047,.23,.59)
+        for(const side of [-1,1]){
+          const key='jinjiSail'+side
+          if(!game.geo[key]){
+            const geo=new T.BoxGeometry(.048,1,1,1,7,1),p=geo.attributes.position
+            for(let k=0;k<p.count;k++){
+              const u=p.getY(k)+.5
+              p.setX(k,p.getX(k)+.15*sin(u*PI))
+              p.setZ(k,side*(.08+.14*u)+(p.getZ(k)+side*.5)*(1-.97*u))
+            }
+            p.needsUpdate=true
+            geo.computeVertexNormals()
+            game.geo[key]=geo
+          }
+          const h=side===1?2.92:2.21
+          game.mesh(game.geo[key],side===1?0xffefcf:paint,0,.5+h/2,0,1,h,side===1?1.48:1.15)
+        }
+      })
+      game.batch(boat)
+      sails.push(boat)
+    }
+    for(const [x,z] of [[10,-29],[26,-52]]){
+      const boat=game.makeObj13(()=>{
+        E(0x492d27,0,0,0,1.4,.56,4.3)
+        B(0xb37d4f,0,.17,0,1.12,.12,3.24)
+        for(let i=-3;i<=3;i++){
+          const a=i*.42
+          B(i%2?0x364852:0x52616b,.6*sin(a),.44+.6*cos(a),0,.28,.09,1.88,0,-a)
+        }
+        B(0x703d2d,0,.45,1.22,1.99,.065,.075,0,.12)
+      })
+      game.batch(boat)
+      game.motions.push(()=>{boat.position.set(x,-.11+.045*sin(game.clock*1.7+x),z);boat.rotation.y=.42*sin(x)+.04*sin(game.clock)})
+    }
+    game.motions.push(()=>{
+      const t=game.clock
+      gate.visible=game.wide11||game.northVista12()||game.cat.position.x>-17&&game.cat.position.z<0&&sin(game.rot)<.48
+      ripples.forEach((g,i)=>{g.position.z=.44*sin(t*1.22+i*PI);g.position.x=.23*cos(t*.92+i*PI)})
+      sails.forEach((g,i)=>{
+        const u=t*.098+i*2.21
+        g.position.set(32+i*4+.92*cos(u),-.19+.048*sin(2*t+i),-58+i*7.7+8.1*sin(u))
+        g.rotation.set(.046*sin(t*2),.26*sin(u)-.25,.058*cos(t*2.2+i))
+      })
+    })
+  }
+}
+
+// world/quay
+function registerQuay(game){
+  // Positions are on the public side of each shop threshold.
+  const shops=game.quayShops13=[
+    ['桂香茶楼',22,-57.75,'候汤冲茶','桂花茶签','第一泡，先听水。你瞧，Lion 的耳朵已经竖起来了。','茶'],
+    ['绣坊',23.25,-64.75,'穿针引线','绣线花结','这根线怎么动个不停？哦，另一头被一只小爪子按住啦。','绣'],
+    ['船点铺',17.75,-31.25,'捏一笼船点','米糕纸模','船点是能吃的小摆件。今天这笼，请你做师傅。','点'],
+    ['花窗书屋',16.75,-35,'拼一首诗','花窗书签','风把诗稿吹乱了。幸好有只猫压住了最后一页。','书'],
+    ['评弹馆',18,-43.5,'试奏一曲','弦音小谱','掌声等一等，先听木头里的回声。','曲'],
+    ['湖光照相馆',17.75,-50.25,'给 Lion 拍照','湖光相纸','想拍一张不眨眼的？等我数到二，你就按。','影']
+  ]
+  const ink=['#346758','#a04752','#bb632a','#4f7392','#765181','#256679']
+  const current=()=>game.level===7&&/^quay[0-5]$/.test(game.shop7)?Number(game.shop7.slice(-1)):-1
+  game.inQuay13=()=>current()>=0
+  const collection=()=>game.data.quay13??={}
+  game.quayCount13=()=>shops.filter((_,i)=>collection()[i]).length
+  game.quayIndex13=()=>{
+    game.show('李公堤 · 六间小店','沿街收集手作纪念品　'+game.quayCount13()+' / 6',[])
+    const grid=document.createElement('div')
+    grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0;text-align:left'
+    game.$('section').append(grid)
+    for(const i of [2,3,4,5,0,1]){
+      const [name,,,act,memento,,seal]=shops[i],owned=collection()[i]
+      const b=document.createElement('button')
+      b.style.cssText='width:100%;min-width:0;padding:10px 6px 13px;margin:0;white-space:normal;line-height:1.6;border-radius:13px;color:'+ink[i]+';background:linear-gradient(145deg,#fffcf1,'+ink[i]+'22);border:1px solid '+ink[i]+'40'
+      b.innerHTML='<span style="display:block;margin:0 auto 6px;width:31px;height:31px;font:700 21px/31px serif;color:white;background:'+ink[i]+';border:2px double white;border-radius:9px;transform:rotate(-6deg)">'+seal+'</span><b>'+name+'</b><small style="display:block;font-size:12px">'+(owned?'✓ '+memento:act)+'</small>'
+      b.onclick=()=>{game.dialog.close();game.visitQuay13(i)}
+      grid.append(b)
+    }
+    game.btn('section','相册里少了谁 · 继续故事',game.lakeStory13,'action')
+  }
+  function enter(i){
+    if(!shops[i])return
+    game.shop7='quay'+i
+    game.keeper7=null
+    game.go(7,0,3.36)
+    game.hideLabels=false
+    game.cat.rotation.y=Math.PI
+    if(!game.opts.view){game.rot=0;game.tilt=.76;game.zoom=1.06}
+    game.focus.set(0,.72,.68)
+    game.$('#where').textContent='李公堤 · '+shops[i][0]
+    game.speak('点柜台体验「'+shops[i][3]+'」',3)
+  }
+  game.visitQuay13=i=>{
+    if(!shops[i]||game.playing9||game.E13.running||game.dining10)return game.speak('请先结束当前活动')
+    if(game.dialog.open)game.dialog.close()
+    if(game.auto10)game.halt11()
+    game.resetKeys();game.wake()
+    game.$('#district').classList.remove('large')
+    if(current()===i)return game.move(...game.quaySeats13[i],()=>game.quayCounter13(i))
+    if(current()>=0)game.leaveQuay13()
+    const [name,x,z]=shops[i],p=game.cat.position
+    if(game.level!==4||!game.onCauseway11(p.x,p.z)){
+      game.shop7=game.keeper7=null
+      game.go(4,14,-46)
+    }
+    if(game.wide11)game.overview11()
+    game.rot=-.36;game.tilt=.77;game.zoom=1.2
+    game.speak('沿堤走去'+name,2)
+    game.move(x,z,()=>{
+      if(game.level!==4)return
+      if(Math.hypot(game.cat.position.x-x,game.cat.position.z-z)>.58)return game.speak('走到店门前再试试。')
+      enter(i)
+    })
+  }
+  game.leaveQuay13=then=>{
+    const i=current()
+    if(i<0)return
+    const [,x,z]=shops[i]
+    game.shop7=game.keeper7=null
+    game.go(4,x,z)
+    game.hideLabels=false
+    if(!game.opts.view){game.rot=-.36;game.tilt=.77;game.zoom=1.2}
+    if(typeof then==='function')then()
+  }
+  game.quayNearby13=button=>{
+    const {x,z}=game.cat.position
+    if(!game.onCauseway11(x,z)||game.E13.running||game.moving.length)return
+    const i=shops.findIndex(([,u,v])=>Math.hypot(x-u,z-v)<1.66)
+    button.hidden=false
+    button.textContent=i>=0?'进'+shops[i][0]:'逛六间小店'
+    button.onclick=i>=0?()=>game.visitQuay13(i):game.quayIndex13
+  }
+  game.quayCounter13=i=>{
+    if(current()!==i)return
+    const [name,,,act,gift,line]=shops[i]
+    const play=()=>{
+      let paid=false
+      const finish=()=>{
+        if(paid||current()!==i)return
+        paid=true
+        const records=collection(),today=game.day(),newItem=!records[i],first=records[i]?.day!==today
+        records[i]={day:today,count:(records[i]?.count||0)+1}
+        game.lakeEvent13(i)
+        if(first)game.cash19(6,name+' · '+act)
+        game.save()
+        if(game.dialog.open)game.dialog.close()
+        game.show(name+' · '+gift,(newItem?'已放入背包的北岸手作册。':'这是你第 '+records[i].count+' 次完成。')+(first?' 今天首次完成，获得 6 金币。':''),[
+          ['翻开故事',game.lakeStory13],['逛下一家',game.quayIndex13],['再玩一次',play],['回到堤上',()=>game.leaveQuay13()]
+        ])
+      }
+      if(i<3)game.quayGame13(i,finish)
+      else game.quayCulture13(i,finish)
+    }
+    game.show(name,line,[[act,play],['翻开故事',game.lakeStory13],['店里转转',()=>{}]])
+  }
+  game.openQuayDemo13=enter
+}
+
+// world/quay-rooms
+function registerQuayRooms(game){
+  const seats=game.quaySeats13=[-1.8,1.85,0,-2.3,0,2.25].map(x=>[x,-.95])
+  const ivory=0xffedcf,oak=0x87492e,ink=0x492f2d,gold=0xf2b64b,jade=0x377d6b,rose=0xe2777e
+  const colors=[jade,0xad4767,0x317789,0x677653,0xab3631,0x3d555e]
+  game.buildQuay13=i=>{
+    const {box:b,egg:e,cyl:d,block,hoop,v,twig}=game
+    const [x,z]=seats[i],c=colors[i]
+    const sky=game.scene.children.find(o=>o.isHemisphereLight)
+    if(sky){sky.intensity=1.84;sky.color.setHex(0xfff1dd);sky.groundColor.setHex(0xffdab7)}
+    game.sun.intensity=1.17
+    const palette=[rose,gold,jade,0x739aca,0xc03738,ivory]
+    function tea(a,y,t){
+      e(0x974732,a,y+.21,t,.57,.42,.52)
+      d(ink,a,y+.41,t,.35,.055)
+      e(gold,a,y+.48,t,.1,.1,.1)
+      hoop(oak,a-.25,y+.24,t,.132,.035).rotation.x=0
+      twig(v(a+.17,y+.16,t),v(a+.42,y+.37,t),.11,oak)
+      for(let s of [-1,1]){
+        d(ivory,a+s*.41,y+.1,t+.33,.234,.2)
+        d(0xc47f24,a+s*.41,y+.204,t+.33,.184,.016)
+      }
+    }
+    function table(a,t,w=2,h=.83){
+      block(a,t,w,1.28)
+      b(oak,a,h-.075,t,w,.15,1.28,.045)
+      for(let s of [-1,1])b(ink,a+s*(w/2-.21),h/2,t,.16,h,1)
+    }
+    function flower(a,y,t,r){
+      for(let j=0;j<5;j++){
+        const k=j*Math.PI*.4
+        e(rose,a+Math.sin(k)*r,y+Math.cos(k)*r,t,r,r*1.57,.051,-k)
+      }
+      e(gold,a,y,t+.03,r,r,.08)
+    }
+    function books(a,y,t){
+      for(let j=0;j<9;j++){
+        const h=.39+.065*((j*7+Math.round(y*3))%5)
+        b(palette[j%6],a+(j-4)*.205,y+h/2,t,.19,h,.44)
+        b(ivory,a+(j-4)*.205,y+.1,t+.226,.13,.047,.018)
+      }
+    }
+    function cakes(a,y,t){
+      d(0xd38d46,a,y+.1,t,.99,.19)
+      d(ivory,a,y+.197,t,.89,.025)
+      for(let j=0;j<6;j++){
+        let k=j*Math.PI/3,u=a+Math.cos(k)*.29,w=t+Math.sin(k)*.29
+        e([0xffb3a6,0xaac887,ivory][j%3],u,y+.29,w,.19,.18,.3,0,k)
+        e(gold,u,y+.385,w,.065,.039,.067)
+      }
+    }
+    function pipa(a,y,t){
+      e(oak,a,y+.51,t,.87,1.11,.25)
+      e(0xe5a65c,a,y+.53,t+.095,.77,1.07,.14)
+      b(oak,a,y+1.34,t,.18,1.19,.13)
+      for(let j=0;j<4;j++){
+        b(ink,a+(j%2?1:-1)*.092,y+1.85-j*.13,t,.26,.065,.08)
+        b(ivory,a+(j-1.5)*.034,y+.99,t+.17,.014,1.27,.022)
+      }
+      b(ink,a,y+.36,t+.19,.42,.067,.034)
+    }
+    function camera(a,y,t){
+      b(ink,a,y+.24,t,.86,.48,.44,.044)
+      b(gold,a,y+.37,t+.22,.86,.039,.022)
+      b(ink,a+.23,y+.51,t,.21,.1,.26)
+      d(0x24252b,a,y+.23,t+.27,.41,.32).rotation.x=1.57
+      d(0x719dab,a,y+.23,t+.435,.297,.029).rotation.x=1.57
+    }
+    function embroidery(a,y,t){
+      d(ivory,a,y,t,1.55,.068).rotation.x=1.57
+      hoop(oak,a,y,t,.8,.053).rotation.x=0
+      twig(v(a-.31,y-.66,t+.049),v(a+.2,y+.23,t+.049),.04,jade)
+      flower(a+.2,y+.23,t+.073,.2)
+      e(jade,a-.21,y-.25,t+.05,.17,.44,.069,.77)
+    }
+    b(ink,0,-.155,0,12,.28,8.92)
+    for(let j=0;j<18;j++)b(j%2?0xe9b979:0xf3c78c,0,.007,j*.49-4.16,11.96,.055,.48)
+    b(oak,0,-.034,4.92,2.18,.1,1.13)
+    b(c,0,.05,3.9,2.09,.03,.93)
+    b(ivory,0,2.13,-4.44,12,4.35,.17)
+    for(const y of [.2,1,3.94])b(oak,0,y,-4.29,12,.13,.16)
+    for(const s of [-1,1]){
+      b(oak,s*5.91,.44,0,.2,.9,8.92)
+      for(const a of [1.83,5.78])b(ink,s*a,2.14,-4.23,.17,4.34,.24)
+      const a=4.91*s
+      d(ink,a,3.76,-3.4,.048,1.03)
+      e(0xe65b35,a,3.02,-3.4,.68,.89,.68)
+      for(const y of [2.61,3.42])d(gold,a,y,-3.4,.39,.089)
+      d(gold,a,2.4,-3.4,.08,.41)
+    }
+    d(0x94cbd1,0,2.46,-4.27,2.65,.09).rotation.x=1.57
+    hoop(oak,0,2.46,-4.19,1.35,.079).rotation.x=0
+    e(0xffdf87,.49,2.84,-4.16,.54,.54,.066)
+    for(let j=-3;j<=3;j++)b(oak,j*.34,2.46,-4.09,.04,2*Math.sqrt(1.75-j*j*.116),.05)
+    // Woven runners and seasonal stems frame the aisle without covering the shopkeeper.
+    b(c,0,.042,1.53,2.05,.012,3.82)
+    for(let s of [-1,1]){
+      b(gold,.91*s,.052,1.53,.045,.005,3.75)
+      for(let j=0;j<11;j++)b(ivory,.78*s,.053,j*.34-.15,.087,.005,.087,0,0,.785)
+      let a=s*5.12
+      block(a,3.48,.68,.68)
+      d(ink,a,.16,3.48,.55,.31)
+      e(c,a,.53,3.48,.71,.83,.71)
+      d(gold,a,.92,3.48,.42,.115)
+      for(let k=-1;k<=1;k++){
+        const u=a+k*.31,t=1.64+.25*Math.cos(k*3)
+        twig(v(a,.92,3.48),v(u,t,3.48),.035,oak)
+        e(jade,u-.11,t-.18,3.48,.15,.39,.14,.96)
+        e(0x80a252,u+.12,t-.11,3.48,.16,.33,.15,-.87)
+        flower(u,t,3.55,.115)
+      }
+    }
+    b(c,x,.53,-2.09,3.1,1,.91,.06)
+    b(oak,x,1.06,-2.09,3.23,.14,1.04,.04)
+    for(let j=-3;j<=3;j++)b(gold,x+j*.42,.54,-1.62,.18,.18,.037,0,.785)
+    block(x,-2.09,3.26,1.04)
+    block(x,-3.17,1.15,1.26)
+    if(i===0){
+      tea(x+.8,1.14,-2.18)
+      for(const [a,t] of [[-3.46,1.4],[3.08,.23]]){
+        table(a,t);tea(a,.83,t)
+        for(const s of [-1,1]){
+          d(oak,a+s*1.41,.29,t,.62,.55)
+          d(jade,a+s*1.41,.59,t,.65,.09)
+          block(a+s*1.41,t,.65,.65)
+        }
+      }
+      for(let j=0;j<4;j++){
+        d(c,2+j*.62,.74,-3.41,.54,1.39)
+        d(gold,2+j*.62,1.47,-3.41,.57,.09)
+      }
+      block(2.93,-3.41,2.5,.64)
+    }else if(i===1){
+      table(-2.91,-.17,2.63);embroidery(-2.91,1.66,-.17)
+      table(3.46,1.41,2.58)
+      block(-3.7,-3.93,2.22,.16)
+      for(let j=0;j<6;j++){
+        const a=j*.37
+        b(palette[j],-4.63+a,2.1,-3.93,.345,2.11,.16)
+        d(palette[j],2.48+a,1.26,1.41,.33,.86)
+        for(let y of [.88,1.68])d(oak,2.48+a,y,1.41,.36,.062)
+        d(palette[j],x-.94+a*.32,1.3,-2,.1,.32)
+      }
+    }else if(i===2){
+      cakes(x+.93,1.13,-2.09)
+      for(let s of [-1,1]){
+        table(3.57*s,.68,2.72)
+        for(let k of [-1,1])cakes(3.57*s+k*.64,.83,.68)
+        for(let j=0;j<7;j++)d(j%2?0xe8b460:0xc37d3d,3.57*s,.2+.238*j,-2.6,1.49,.22)
+        block(3.57*s,-2.6,1.49,1.49)
+      }
+    }else if(i===3){
+      for(let j=0;j<4;j++)b(palette[j],x+.94,1.19+j*.115,-2.15,.74,.107,.52,0,0,.12*j)
+      for(const a of [-4.62,1.55,3.73]){
+        b(oak,a,1.5,-4.02,2.08,3,.12)
+        for(let j=0;j<4;j++){
+          b(oak,a,.2+j*.75,-3.65,2.08,.085,.69)
+          books(a,.25+j*.75,-3.63)
+        }
+        block(a,-3.73,2.08,.91)
+      }
+      table(3.19,.46,2.42)
+      for(let s of [-1,1])b(ivory,3.19+s*.37,.92,.46,.75,.14,.91,0,-s*.13)
+      b(c,-3.61,.39,1.28,2.52,.74,1.19,.19)
+      b(c,-3.61,.91,.8,2.52,.93,.38,.16)
+      block(-3.61,1.28,2.52,1.23)
+    }else if(i===4){
+      tea(x-.95,1.13,-2.2)
+      for(let s of [-1,1]){
+        for(let j=0;j<8;j++)d(j%2?c:0x852e2b,s*(2+j*.44),2.09,-3.89,.55,4.14)
+        d(oak,s*2.8,.19,-2.24,1.55,.33)
+        pipa(s*2.8,.36,-2.24)
+        block(s*2.8,-2.24,1.55,1.55)
+        for(let t of [.28,2.23]){
+          table(s*2.97,t,3,.57)
+          b(c,s*2.97,.6,t,3.03,.09,1.22,.04)
+        }
+      }
+    }else{
+      camera(x+.98,1.13,-2.14)
+      b(0x85b1bc,-2.79,1.62,-3.49,4.29,3.23,.13)
+      for(let j=0;j<3;j++)e(0x487c78,-4+j*1.26,.36,-3.33,1.7,1.71+.48*Math.sin(j),.19)
+      e(ivory,-3.61,2.48,-3.28,.91,.91,.1)
+      block(-2.79,-3.44,4.29,.34)
+      for(let t of [-1,1])twig(v(-2.79,1.52,1.48),v(-2.79+t*.62,.04,1.9),.085,ink)
+      twig(v(-2.79,1.52,1.48),v(-2.79,.04,.96),.085,ink)
+      const cam=game.makeObj13(()=>camera(0,0,0))
+      cam.position.set(-2.79,1.52,1.48);cam.rotation.y=Math.PI
+      block(-2.79,1.48,1.26,1.02)
+      table(3.5,1.33)
+      for(let j=0;j<3;j++){
+        b(ivory,2.94+j*.53,1.07,1.32,.43,.48,.092)
+        e(palette[j],2.94+j*.53,1.08,1.38,.3,.36,.03)
+      }
+    }
+    const o=game.inkPerson([0,5,6,7,3,1][i],true)
+    o.position.set(x,.07,-3.03)
+    const hand=o.getObjectByName('Wave')
+    game.motions.push(()=>{
+      o.rotation.y=Math.max(-.82,Math.min(.82,Math.atan2(game.cat.position.x-x,game.cat.position.z+3.03)))
+      hand.rotation.x=-.84+.23*Math.sin(game.clock*2.4+i)
+    })
+    const talk=()=>game.quayCounter13(i)
+    game.targets.push([o,x,z,talk])
+    game.mark(['桂香茶楼','绣坊','船点铺','花窗书屋','评弹馆','湖光照相馆'][i]+' · 柜台',x,2.61,-2.58,()=>game.move(x,z,talk),9)
+  }
+}
+
+// world/lake-story
+function registerLakeStory(game) {
+  // Each stamp is an actual world event. Reading a page never creates a stamp.
+  const stops = [
+    ['桂香茶楼','冲好三盏茶'],
+    ['绣坊','穿好三根针'],
+    ['船点铺','做一份船点'],
+    ['花窗书屋','补齐湖边小诗'],
+    ['评弹馆','弹完《小桥流水》'],
+    ['湖光照相馆','完成三分构图拍摄'],
+    ['回家','陪家人吃完晚餐']
+  ]
+  const opening = [3,'书页里掉出的夏天',3,
+    '姐姐在旧相册的封底摸到一张照片。爸爸、小波、姐姐，还有一团刚学会洗脸的 Lion。背面写着「全家都在」。小波数了三遍。“那妈妈在哪儿？”',
+    '姐姐把照片夹回那本书。窗边的光照透相纸，桌上有一只亮亮的茶杯，桌下露出半朵蓝花。霖霖说：“放大看看？来喜，别舔，照片上那块糕吃不到！”']
+  const paths = [
+    {
+      name:'听听茶杯', title:'三下半',
+      scenes:[
+        [0,'茶盖敲了几下',2,
+          '小波翻出同一天的旧录像。镜头对着屋顶，只有声音。叮、叮、叮，最后半声像有人打了个嗝。“茶楼还用这种杯子吗？”',
+          '茶盖碰了三下，来喜立刻坐好。霖霖笑得茶都洒了。“它以为开饭了。”小波摇摇头，把最后那半声又放了一遍。Lion 的耳朵竖了起来。'],
+        [4,'漏了半拍',0,
+          '爸爸说：“妈妈从前听评弹，总在同一个地方敲茶杯。你去跟一段，听听是哪一句。”',
+          '弦一停，小波学着叩了三下。Lion 刚好叫了半声。爸爸发来语音：“对啦！小时候给你拍照，妈妈得这样喊你回头。”']
+      ],
+      reveal:'放大茶杯，杯肚里弯着一个举相机的人。妈妈正拿小指头敲杯盖。小波把耳朵贴到相纸上，像是还想再听一遍。',
+      ending:'饭后，妈妈举起茶杯。叮、叮、叮。小波抢在 Lion 前面喵了一声。妈妈笑得趴在桌上，姐姐正好按下快门。后来，每次翻到这一页，Lion 都要等那半声。'
+    },
+    {
+      name:'追那朵蓝花', title:'一块会跑的桌布',
+      scenes:[
+        [1,'一针歪出去',3,
+          '姐姐说家里从没用过绣花桌布。霖霖从口袋里摸出一小截线，比了比照片。“这花绣反了，叶尖朝着根呢。咱们也试试？”',
+          '针脚一收，霖霖把绣片搭在膝盖上。来喜一下钻到底下，只露出个摇得飞快的尾巴。小波忽然想起来：“那天也是这样，桌布跑了！”'],
+        [2,'有尾巴的小船',2,
+          '小波记得照片里有一盘船点，一只小船的尾巴特别长。“我小时候非要师傅捏成猫，不然不肯回家。”',
+          '师傅捏起一条翘尾巴。“还记得呀？那天你妈来学，围裙上绣着朵蓝花。你们拍照，她刚蹲下来，那只小白猫就扑到她脚上了。”']
+      ],
+      reveal:'照片的下沿多洗出一小截。蓝花旁边，两只白爪紧紧抱住围裙。姐姐把照片转了半圈。“原来妈妈一直都在 Lion 这边。”',
+      ending:'饭后，妈妈正解围裙，Lion 又抱住了那朵蓝花。这回小波趴在地板上，从下往上拍。相册里终于多了一张妈妈的正脸，旁边还有两只好大的猫鼻孔。'
+    }
+  ]
+  const book = () => game.data.lakeStory13 ??= {stamps:{}, route:null, page:0, ends:[]}
+  game.lakeEvent13 = id => {
+    if (!Number.isInteger(id) || !stops[id]) return false
+    const b=book()
+    if (b.stamps[id]) return false
+    b.stamps[id]=game.day()
+    game.save()
+    return true
+  }
+
+  function show(title, words, actions, who) {
+    if (game.dialog.open) game.dialog.close()
+    game.show(title, words, actions, who)
+  }
+  function journal(b) {
+    const options=[]
+    if (b.ends.length<2) options.push(['继续读',game.lakeStory13])
+    for (const i of b.ends) {
+      const path=paths[i]
+      options.push(['重读《'+path.title+'》',()=>show(path.title,path.ending,[['回到相册',()=>journal(b)]],1)])
+    }
+    const list=stops.map(([name],id)=> (b.stamps[id]?'✓ ':'○ ')+name).join('　')
+    show('湖畔相册 · '+b.ends.length+' / 2',list+'。已完成的活动会一直保留，可以分几天慢慢玩。',options)
+  }
+  function choose(b) {
+    const options=[]
+    paths.forEach((path,i)=>{
+      if(b.ends.includes(i)) return
+      options.push([path.name,()=>{
+        if(b.route!==null || b.ends.includes(i))return
+        b.route=i
+        b.page=1
+        game.save()
+        game.lakeStory13()
+      }])
+    })
+    options.push(['查看相册',()=>journal(b)])
+    show('相册里少了谁 · 选线索',opening[4],options,3)
+  }
+  function collect(b,i) {
+    if(!paths[i] || b.ends.includes(i) || b.route!==i || b.page!==4 || !b.stamps[6])return
+    b.ends.push(i)
+    b.route=null
+    b.page=0
+    // cash19 persists the wallet and the collection marker in one save.
+    game.cash19(12,'湖畔相册 · '+paths[i].title)
+    const options=b.ends.length===1?[['再找另一条线索',()=>choose(b)]]:[]
+    options.push(['翻开相册',()=>journal(b)])
+    show('终章 · '+paths[i].title,paths[i].ending+'　照片已收好，获得 12 金币。',options,1)
+  }
+  game.lakeStory13 = () => {
+    const b=book()
+    if (b.ends.length===2) return journal(b)
+    if (b.ends.length===1 && b.route===null) return choose(b)
+    const path=paths[b.route], page=b.page
+    const scene = page===0 ? opening : page<3 ? path.scenes[page-1] : page===3 ?
+      [5,'再洗一张',3,'姐姐把底片交给照相馆。“这回别裁边。小波，站到我旁边来，我们也留一张。”',path.reveal] :
+      [6,'给妈妈留个位子',2,'小波给家里发消息：“晚上谁也不许站在相机后面。爸爸，你那个定时拍照的按钮还好使吗？”','饭桌边，小波把旧照片翻到背面，在「全家都在」下面补了一行小字。妈妈凑近一看，上面写着「这次不用找」。']
+    const [id,title,who,before,after]=scene
+    const [place,action]=stops[id]
+    const done=!!b.stamps[id]
+    const options=[]
+    if (!done) {
+      options.push([id===6?'一起吃晚餐':'去'+place,()=>id===6?game.dinner10():game.visitQuay13(id)])
+    } else if (page===0) {
+      options.push(['把照片迎着光举起',()=>choose(b)])
+    } else if (page===4) {
+      options.push(['收好照片 · 12 金币',()=>collect(b,b.route)])
+    } else {
+      options.push([page===3?'翻到晚餐那一页':'翻到下一页',()=>{
+        if (b.page!==page) return
+        b.page++
+        game.save()
+        game.lakeStory13()
+      }])
+    }
+    options.push(['查看相册',()=>journal(b)])
+    const words=done ? (page===0?before:after) : before+'　下一步，到'+(id===6?'家里':place)+action+'，再点「翻开故事」续读。'
+    show((page+1)+' / 5 · '+title,words,options,who)
+  }
+}
+
+// activities/quay-games
+function registerQuayGames(game) {
+  const shops = [
+    ['桂香茶楼 · 三盏春','按住注水，茶面进入绿带时松手。三杯水位各不同。'],
+    ['绣坊 · 一线牵','丝线移入针眼时点穿针。穿过三根针，失手两次就得重新理线。'],
+    ['船点铺 · 花样蒸笼','按左边的样品做右边的船点。依次选面皮、塑形、点蕊，连做三道。']
+  ]
+  const colors=['#ffddd1','#fdf1ce','#a9d4b7'],toppings=['#ae4855','#efaa35','#55474a']
+  const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+  const oval=(x,y,a,b,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+a+'" ry="'+b+'" fill="'+c+'"/>'
+  function sweet(x,parts){
+    const [skin,shape,center]=parts, color=colors[skin]||'#d4ad7f'
+    const count=[5,8,2][shape]||1
+    return '<g transform="translate('+x+' 100)">'+oval(0,6,72,68,'#af6845')+oval(0,0,72,68,'#f4c489')+
+      oval(0,0,63,59,'#ca905f')+many(9,i=>'<path d="M'+(i*12-48)+' -'+(53-Math.pow(i-4,2)*1.4)+'v'+(106-Math.pow(i-4,2)*2.8)+'" stroke="#e5ad74" stroke-width="8"/>')+
+      (skin==null?'':oval(0,5,43,42,'#71432e47')+oval(0,0,37,37,color)+
+      (shape==null?'':many(count,i=>'<g transform="rotate('+(360*i/count)+')">'+oval(0,-26,shape===2?29:19,23,color)+'<path d="M0 -39Q5 -27 0 -14" stroke="#ab6d5e66" fill="none" stroke-width="3" stroke-linecap="round"/></g>'))+
+      (center==null?'':oval(0,0,13,13,toppings[center])+oval(-4,-5,4,3,'#ffffff96')))+ '</g>'
+  }
+  game.quayGame13=(id,done)=>{
+    if(!shops[id]||typeof done!=='function')return
+    const [title,hint]=shops[id]
+    game.show(title,hint,[])
+    const root=document.createElement('div')
+    root.id='quayCraft'
+    root.innerHTML=`<style>
+      dialog:has(#quayCraft){width:min(94vw,510px);max-height:94dvh;overflow:auto;padding:20px 16px}
+      dialog:has(#quayCraft) section>h2{margin:3px 0 8px;font-size:20px}
+      dialog:has(#quayCraft) section>p{margin:5px;font-size:14px;line-height:1.45}
+      #quayCraft svg{display:block;width:100%;height:auto;max-height:43dvh;border-radius:16px}
+      #quayCraft text{font:bold 14px sans-serif;fill:#fff4d5;text-anchor:middle}
+      #quayCraft output{display:block;color:#6b4531;font-size:14px;font-weight:bold;margin:8px 0}
+      #quayCraft footer{display:flex;gap:6px}
+      #quayCraft button{flex:1;min-height:46px;touch-action:none;user-select:none;-webkit-touch-callout:none;margin:0;padding:6px 3px;background:#23685a;color:#fff6e3;border-radius:12px;font-size:15px;transform:none}
+      #quayCraft button:active{background:#b15738}
+      @media(max-height:450px){dialog:has(#quayCraft){padding:7px 12px}dialog:has(#quayCraft) section>p{font-size:12px}#quayCraft output{margin:4px 0}}
+    </style><svg viewBox="0 0 380 192"></svg><output aria-live="polite"></output><footer></footer>`
+    game.$('section').append(root)
+    game.dialog.scrollTop=0
+    const svg=root.querySelector('svg'),status=root.querySelector('output'),controls=root.querySelector('footer')
+    let ended=false,frame,round=0,mistakes=0,last=performance.now(),clock=0,held=false,amount=0,thread=68
+    const alive=()=>!ended&&root.isConnected&&game.dialog.open
+    function finish(reason){
+      if(!alive())return
+      ended=true
+      cancelAnimationFrame(frame)
+      game.dialog.close()
+      if(!reason)return done()
+      game.show(title,reason,[['再试一次',()=>game.quayGame13(id,done)],['先歇一会',()=>{}]])
+    }
+    function next(){
+      game.ding(660+80*round)
+      if(++round===3)return finish()
+      setup()
+    }
+    function button(label,action){
+      const b=document.createElement('button')
+      b.type='button';b.textContent=label
+      if(action)b.onclick=()=>{if(alive()&&b.isConnected)action()}
+      controls.append(b)
+      return b
+    }
+    const bg='<rect width="380" height="192" rx="16" fill="'+['#325a51','#594257','#794735'][id]+'"/>'+
+      many(24,i=>'<path d="M'+(i*22-150)+' 192l150 -192" stroke="#ffe7a50c" stroke-width="9"/>')+
+      many(2,i=>'<g transform="translate('+(i?352:28)+' '+(i?166:26)+')">'+many(5,j=>'<g transform="rotate('+j*72+')">'+oval(0,-10,5,9,'#f7c67666')+'</g>')+oval(0,0,4,4,'#fff4c2')+'</g>')
+    const water=[58,77,46],eye=[190,138,234],width=[26,23,21]
+    let sample,parts,moving,stream,surface
+    function say(s){status.textContent='第 '+(round+1)+' / 3 道　'+s}
+    function setup(){
+      controls.replaceChildren()
+      if(id===0){
+        const target=water[round]
+        amount=0;held=false
+        svg.innerHTML=bg+`<path d="M238 67C329 39 304 151 239 139" fill="none" stroke="#c1d5c4" stroke-width="14"/>
+          <ellipse cx="190" cy="163" rx="107" ry="16" fill="#1e3c35"/>
+          <ellipse cx="190" cy="158" rx="98" ry="12" fill="#abc9b5"/>
+          <rect x="125" y="49" width="130" height="110" rx="13" fill="#ffefd0"/>
+          <rect x="132" y="52" width="116" height="100" rx="5" fill="#d5b690"/>
+          <rect class="water" x="132" width="116" y="152" height="0" fill="#d77f26"/>
+          <path class="jet" d="M190 4V151" stroke="#ffe387" stroke-width="8" opacity="0"/>
+          <rect x="117" y="${152-target-10}" width="146" height="20" rx="6" fill="#32906c88" stroke="#167457" stroke-width="2"/>
+          <path d="M131 152h118" stroke="#fff6de" stroke-width="3"/>
+          <path d="M153 8H188Q189 19 178 20L150 19" fill="#f0ca83"/>
+          <text x="77" y="${157-target}">停在这里</text>`
+        moving=svg.querySelector('.water');stream=svg.querySelector('.jet')
+        say('按住注水 · 松开停水')
+        const b=button('按住注水')
+        const start=()=>{if(alive()&&b.isConnected)held=true}
+        const release=()=>{
+          if(!alive()||!held||!b.isConnected)return
+          held=false
+          if(amount<target-10)return finish('茶水还没到绿带。等茶面再升高一点。')
+          if(amount>target+10)return finish('水位太高，下次早点松手。')
+          next()
+        }
+        b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);start()}
+        b.onpointerup=release
+        b.onlostpointercapture=b.onpointercancel=b.onblur=()=>{if(b.isConnected)held=false}
+        b.onkeydown=e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();start()}}
+        b.onkeyup=e=>{if(e.code==='Space'||e.code==='Enter')release()}
+        b.focus({preventScroll:true})
+      }else if(id===1){
+        const x=eye[round],r=width[round]
+        clock=0;thread=68
+        svg.innerHTML=bg+`<path d="M27 79H353" stroke="#edd4bb88" stroke-width="2" stroke-dasharray="4 5"/>
+        <g transform="translate(${x} 79)">
+          <path d="M-6 33L0 104 6 33Z" fill="#fff6d3"/>
+          <ellipse rx="${r+5}" ry="36" fill="#fff6d3"/>
+          <ellipse rx="${r}" ry="29" fill="#7da98b"/>
+          <ellipse rx="${r-3}" ry="26" fill="#346356"/>
+        </g>
+        <g class="thread"><path d="M0 0C-28 26 20 52 0 79" fill="none" stroke="#ff9b7e" stroke-width="5"/>
+          <circle cy="79" r="8" fill="#ff774e" stroke="#ffe3ae" stroke-width="3"/></g>`
+        moving=svg.querySelector('.thread')
+        moving.setAttribute('transform','translate(68 0)')
+        say('橙点进入绿圈时穿针')
+        button('穿针',()=>{
+          if(Math.abs(thread-x)<=r)return next()
+          if(++mistakes===2)return finish('线头散了。下一次让橙点靠近绿圈中心。')
+          game.ding(220);say('偏了一点，还能再试一次')
+        }).focus({preventScroll:true})
+      }else{
+        sample=Array.from({length:3},()=>Math.floor(Math.random()*3))
+        parts=[]
+        recipe()
+      }
+    }
+    function recipe(){
+      const groups=[['桃粉','米白','青团'],['五瓣','八瓣','双叶'],['红豆','桂花','芝麻']]
+      const step=parts.length
+      svg.innerHTML=bg+sweet(94,sample)+sweet(286,parts)+'<text x="94" y="21">样品</text><text x="286" y="21">我的船点</text>'
+      controls.replaceChildren()
+      if(step===3){
+        say('核对样品，准备上笼')
+        button('重做这道',()=>{parts=[];recipe()})
+        button('上笼',()=>parts.every((v,i)=>v===sample[i])?next():finish('这道船点的配方是 '+sample.map((v,i)=>groups[i][v]).join('、')+'。'))
+      }else{
+        say(['选面皮','捏花形','点花蕊'][step])
+        groups[step].forEach((label,i)=>button(label,()=>{parts.push(i);game.ding(380+i*90);recipe()}))
+      }
+    }
+    function tick(now){
+      if(!alive())return
+      const dt=document.hidden?0:Math.min(.08,(now-last)/1000)
+      last=now;clock+=dt
+      if(id===0){
+        if(held)amount+=dt*(35+round*7)
+        if(amount>=100)return finish('茶水漫出来了。看准绿带就松手。')
+        moving.setAttribute('y',152-amount)
+        moving.setAttribute('height',amount)
+        stream.setAttribute('opacity',held?.8:0)
+      }else{
+        thread=190-122*Math.cos(clock*(1.65+round*.28))
+        moving.setAttribute('transform','translate('+thread+' 0)')
+      }
+      frame=requestAnimationFrame(tick)
+    }
+    setup()
+    if(id!==2)frame=requestAnimationFrame(tick)
+  }
+}
+
+// activities/quay-culture
+function registerQuayCulture(game){
+  // The same ink landscape becomes the bookshop's frontispiece and the studio's print.
+  const lake=`<defs><linearGradient id="qcSky" x2="0" y2="1"><stop stop-color="#91cfce"/><stop offset=".6" stop-color="#fff1c7"/><stop offset="1" stop-color="#7ab8ae"/></linearGradient></defs>
+    <rect width="600" height="300" fill="url(#qcSky)"/>
+    <circle cx="450" cy="85" r="39" fill="#ff9873"/>
+    <path fill="#a5c4ad" d="M0 120Q96 5 162 78T269 88Q333 12 407 99T600 54V156H0Z"/>
+    <path fill="#679b8c" d="M0 63Q83 55 142 113T309 115Q332 96 389 132T600 81V159H0Z"/>
+    <path fill="#38685c" d="M0 100L222 154L0 166ZM600 82Q528 134 425 150L600 160Z"/>
+    <g fill="#284e49"><path d="M111 141V86L107 83H122L118 86V142ZM149 141V86H156V142Z"/><path d="M78 76Q122 80 133 45Q146 80 187 76L174 88H91Z"/></g>
+    <path d="M0 160H600M396 171H506M420 182H482M408 194H484M434 214H462" stroke="#fff3c6" stroke-width="5"/>
+    <path d="M345 191l17 12h75l22 -12zM367 192q12 -38 46 0z" fill="#79503d"/>
+    <path d="M288 52q12 -3 17 5q1 -10 15 -13M318 73q8 -3 13 3q1 -10 11 -11" stroke="#375450" stroke-width="3" fill="none"/>
+    <path d="M0 259 Q160 230 330 272T600 231V300H0Z" fill="#537c54"/>
+    <path d="M0 292 Q210 223 405 300" fill="#efbd80"/>
+    ${Array.from({length:14},(_,i)=>'<ellipse fill="'+(i%2?'#fff5bd':'#feb087')+'" cx="'+(i*37+50)+'" cy="'+(279+12*Math.sin(i*41))+'" rx="5" ry="4"/>').join('')}`
+  const lion=`<g stroke="#735543" stroke-width="3" stroke-linejoin="round" fill="#fffaed">
+    <path d="M-23 49Q-83 50 -64 3Q-51 -11 -49 13Q-56 38 -21 30Z"/>
+    <path d="M-21 13Q-47 43 -26 49Q-19 57 -9 49H9Q19 57 26 49Q47 43 21 13Z"/>
+    <path d="M-31 15Q0 38 31 15L23 32L0 44L-26 30Z" fill="#dd6040"/>
+    <path d="M-36 -9L-33 -40L-14 -25Q0 -29 14 -25L33 -40L36 -9Q52 26 0 26T-36 -9Z"/>
+    <path d="M-29 -16L-29 -31L-20 -22M29 -16L29 -31L20 -22" stroke="none" fill="#f5b3a0"/>
+    <path d="M-5 6Q-4 10 0 6Q4 10 5 6M-37 2L-48 0M37 2L48 0M-36 7L-46 10M36 7L46 10" fill="none" stroke-width="2"/>
+    <g stroke="none"><circle cx="-15" cy="-2" r="5" fill="#392f35"/><circle cx="15" cy="-2" r="5" fill="#392f35"/><circle cy="3" r="3" fill="#dc8d83"/><circle cy="34" r="5" fill="#ffcc46"/></g></g>`
+  const scripts=[
+    ['花窗书屋 · 湖边小诗','看上句，依次点字补齐下句。点错可以退回。'],
+    ['评弹馆 · 小桥流水','看谱拨弦，依次弹亮两行音符。按错可接着试。'],
+    ['湖光照相馆 · 三分构图','拖动 Lion，把眼睛移入金圈。调焦让脸宽与圆环相近，再按快门。']
+  ]
+  game.quayCulture13=(id,done)=>{
+    if(!scripts[id-3])return
+    game.show(...scripts[id-3],[])
+    const root=document.createElement('div')
+    root.id='quayCulture'
+    root.innerHTML=`<style>
+    dialog:has(#quayCulture){width:min(534px,96vw);padding:14px}
+    dialog:has(#quayCulture) section>h2{margin:4px 24px;font:700 20px LionSerif,serif}
+    dialog:has(#quayCulture) section>p{font-size:14px;margin:7px auto}
+    #quayCulture{color:#285950;touch-action:manipulation}
+    #quayCulture svg{display:block;width:100%;height:auto;border-radius:15px;touch-action:none}
+    #quayCulture output{display:block;font-size:14px;margin:10px 0}
+    #quayCulture button,#quayCulture a{display:inline-block;margin:2px;padding:10px 12px;border-radius:12px;background:#27685d;box-shadow:inset 0 -3px #13352c44;color:#fff8de;min-height:40px;text-decoration:none;touch-action:manipulation}
+    #quayCulture button:disabled{opacity:.32}
+    #quayCulture button:hover{transform:none}
+    #quayCulture button:active{background:#b6543a}
+    #quayCulture .tiles button{min-width:0;padding:9px 2px;font-size:clamp(13px,3.8vw,17px)}#quayCulture .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));font:700 21px LionSerif,serif}
+    #quayCulture .score{background:#f5e5bc;padding:8px;border-radius:14px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+    #quayCulture .score span{border-radius:50%;padding:6px 0;font-size:18px}
+    #quayCulture .score .next{background:#b84c34;color:white}
+    #quayCulture .score .past{background:#a9c8a1}
+    @media(max-height:500px){#quayCulture svg{max-height:43dvh}dialog:has(#quayCulture){padding:8px}#quayCulture output{margin:4px}}
+    </style><div class="scene"></div><output></output><div class="controls"></div><div class="actions"></div>`
+    game.$('section').append(root)
+    game.dialog.scrollTop=0
+    const $=s=>root.querySelector(s),scene=$('.scene'),controls=$('.controls'),actions=$('.actions')
+    const status=s=>{$('output').textContent=s}
+    let settled=false
+    const active=()=>!settled&&game.dialog.open&&root.isConnected
+    function finish(){
+      if(!active())return
+      settled=true
+      game.dialog.close()
+      done()
+    }
+    function button(text,fn,parent=controls){
+      const b=document.createElement('button')
+      b.textContent=text;b.type='button';b.onclick=()=>{if(active())fn(b)}
+      parent.append(b)
+      return b
+    }
+    if(id===3){
+      const pairs=[['一叶轻舟过','半湖明月摇','星云'],['白猫眠柳下','黄鸟唱枝头','水光'],['雨落青石巷','风吹纸伞斜','花船']]
+      const [line,answer,extra]=pairs[Math.floor(Math.random()*pairs.length)]
+      const tiles=[...answer+extra],chosen=[]
+      for(let i=tiles.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1))
+        ;[tiles[i],tiles[j]]=[tiles[j],tiles[i]]
+      }
+      scene.innerHTML=`<svg viewBox="0 0 600 216">${lake}<rect width="306" height="152" x="148" y="31" rx="6" fill="#fffae9" opacity=".93"/><g font-family="LionSerif,serif" letter-spacing="9" fill="#244a43" text-anchor="middle" font-size="36"><text x="305" y="90">${line}</text><text id="poem13" x="305" y="148"></text></g></svg>`
+      controls.classList.add('tiles')
+      function update(){
+        const word=chosen.map(b=>b.textContent).join('')
+        $('#poem13').textContent=word.padEnd(5,'□')
+        status(word===answer?'上下句合上了，收进诗笺吧。':answer.startsWith(word)?'下句共五字，首字为「'+answer[0]+'」':'读起来有点别扭，试试退一字。')
+        submit.disabled=word!==answer
+        undo.disabled=!word
+      }
+      for(const tile of tiles)button(tile,b=>{if(chosen.length<5){b.disabled=true;chosen.push(b);update()}})
+      const undo=button('退',()=>{chosen.pop().disabled=false;update()})
+      button('提示',()=>{const n=chosen.findIndex((b,i)=>b.textContent!==answer[i]);status(n<0?chosen.length===5?'诗已齐，收下吧。':'再接一个「'+answer[chosen.length]+'」':'第 '+(n+1)+' 字应为「'+answer[n]+'」')})
+      const submit=button('收下诗笺',finish)
+      update()
+    }else if(id===4){
+      const notes='宫商角徵羽',tune=[0,2,1,3,4,3,2,1,2,3,1,0]
+      let index=0
+      scene.innerHTML='<div class="score">'+tune.map(i=>'<span>'+notes[i]+'</span>').join('')+'</div>'
+      const score=scene.querySelectorAll('span')
+      controls.classList.add('tiles')
+      function cue(){
+        if(index===tune.length){
+          status('余音绕梁，十二音齐了。')
+          controls.innerHTML=''
+          button('谢幕',finish,actions)
+          return
+        }
+        score[index].className='next'
+        status('第 '+(index+1)+' / 12 音　拨「'+notes[tune[index]]+'」弦')
+      }
+      Array.from(notes).forEach((n,i)=>{
+        const key=button(n,()=>{
+          if(index>=tune.length)return
+          const f=[392,440,494,587,659][i]
+          if(game.data.sound&&window.AudioContext){
+            const ac=game.ac??=new AudioContext(),t=ac.currentTime
+            if(ac.state==='suspended')ac.resume().catch(()=>{})
+            for(const harmonic of [1,2,3]){
+              const o=ac.createOscillator(),g=ac.createGain()
+              o.frequency.value=f*harmonic;g.gain.setValueAtTime(.09/harmonic,t)
+              g.gain.exponentialRampToValueAtTime(.0001,t+.7/harmonic)
+              o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.71)
+            }
+          }
+          if(i!==tune[index])return status('慢一点，这一拍拨「'+notes[tune[index]]+'」。')
+          score[index++].className='past'
+          cue()
+        })
+        key.style.cssText='background:linear-gradient(90deg,#8c4e36 47%,#ffdc90 48% 52%,#8c4e36 53%);height:clamp(72px,19dvh,146px);text-shadow:0 1px 4px #3a150e,1px 1px 2px black'
+      })
+      cue()
+    }else{
+      let x=310,y=188,zoom=.84,lock=null
+      const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
+      const print=()=>`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 600 300">${lake}<g transform="translate(${x} ${y}) scale(${zoom})">${lion}</g><text x="570" y="270" font-family="serif" font-size="19" fill="#fffde3" text-anchor="end">湖光照相馆 · Lion</text></svg>`
+      scene.innerHTML=`<svg viewBox="0 0 600 300" style="cursor:grab">${lake}<g id="qcLion">${lion}</g><path d="M200 0V300M400 0V300M0 100H600M0 200H600" stroke="#fff" opacity=".65" stroke-width="2" stroke-dasharray="6 5"/><circle cx="200" cy="200" r="54" fill="none" stroke="#ffde65" stroke-width="5"/></svg>`
+      const frame=$('svg')
+      function update(){
+        x=clamp(x,80*zoom,600-54*zoom);y=clamp(y,44*zoom,300-54*zoom)
+        $('#qcLion').setAttribute('transform','translate('+x+' '+y+') scale('+zoom+')')
+        const msg=Math.hypot(x-200,y-200)>24?'把脸移到左下方金圈':zoom<1.21?'再拉近一点':zoom>1.55?'稍微拉远':'构图正好，按下快门！'
+        status(zoom.toFixed(2)+' 倍　'+msg)
+      }
+      function drag(e){
+        if(e.pointerId!==lock)return
+        const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(frame.getScreenCTM().inverse())
+        x=p.x;y=p.y;update()
+      }
+      frame.onpointerdown=e=>{if(lock===null){lock=e.pointerId;frame.setPointerCapture(lock);drag(e)}}
+      frame.onpointermove=drag
+      frame.onpointerup=frame.onpointercancel=frame.onlostpointercapture=e=>{if(lock===e.pointerId)lock=null}
+      button('拉远',()=>{zoom=Math.max(.6,zoom-.14);update()})
+      button('快门',()=>{
+        if(Math.hypot(x-200,y-200)>24||zoom<1.21||zoom>1.55){update();return}
+        game.ding(830)
+        const image=print()
+        scene.innerHTML=image.replace('width="1200" height="600"','')
+        controls.innerHTML=''
+        status('相片冲洗好了，保存一张作纪念吧。')
+        const link=document.createElement('a')
+        link.download='Lion-湖光照相馆.svg';link.href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(image)
+        link.textContent='保存相片';controls.append(link)
+        button('收好留影',finish)
+      })
+      button('拉近',()=>{zoom=Math.min(1.82,zoom+.14);update()})
+      update()
+    }
   }
 }
 
@@ -7528,6 +8501,7 @@ function registerDinner10(game){
       for(const [label,fn] of options)button(buttons,label,fn)
     }
     function finish(story){
+      game.lakeEvent13(6)
       p.wide=true
       const first=game.data.dinnerDay10!==game.day()
       if(first){
@@ -7539,7 +8513,7 @@ function registerDinner10(game){
         game.stats()
         game.event9?.('dinner')
       }
-      say(4,'呼噜噜……'+(first?'四位家人好感各加 2，饱腹和心情得到照顾。':'今天已经领过奖励，再陪大家坐一会儿吧。'),[['收好小碗',game.closeDinner10]])
+      say(4,'呼噜噜……'+(first?'四位家人好感各加 2，饱腹和心情得到照顾。':'今天已经领过奖励，再陪大家坐一会儿吧。'),[['收好小碗',game.closeDinner10],...(game.quayCount13()?[['翻开湖畔相册',()=>{game.closeDinner10();game.lakeStory13()}]]:[])])
     }
     function toast(story){
       say(1,'小碗里那份是清蒸的，刺都挑好啦。慢慢吃，今天谁也不急着走。',[['蹭蹭妈妈的手',()=>finish(story)]])
@@ -7677,6 +8651,7 @@ function registerInventory(game) {
       add('玩具',id,title,1,desc,on?'收回玩具':'拿出来玩',()=>{if(on){game.prop?.removeFromParent();game.prop=null}else play(id)},on)
     }
     add('玩具','rod','湖畔鱼竿',1,'去湖边试试手气。钓到的鱼会放进鱼篓。','手动钓鱼',()=>game.quick13('fish',true))
+    if(game.quayCount13())add('纪念','album','北岸手作册',game.quayCount13(),'已带回 '+game.quayCount13()+' / 6 件手作纪念品。','翻开手作册',game.quayIndex13)
     add('纪念','fish','渔获图鉴',1,'按钓点查阅水中居民，记录每一种渔获的最大尺寸。','翻开图鉴',()=>game.atlas10())
     add('纪念','mail',mail.item!=null?game.tales20[mail.item][0]:'星邮差',mail.item!=null?1:null,mail.item!=null?'做个选择，开启这一段奇遇。':mail.guest!=null?'阿遥在'+game.places20[mail.guest][2]+'等你。':'下一班星邮车在路上。',mail.item!=null?'开启奇遇':'查看留言',game.guest20)
     for(const [i,name] of ['来喜罐头','鸡肉冻干'].entries()){
@@ -13759,7 +14734,8 @@ function registerBuilderTour(game) {
       let b = game.btn('#nav10', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>', game.panel13, 'd11 task13');
       b.title = '安排活动';
       b.setAttribute('aria-label', '安排活动');
-      if(game.shop7==='park')game.dock11('乐园导览','wide',game.parkGuide9)
+      if(game.inQuay13())game.dock11('逛小店','wide',game.quayIndex13)
+      else if(game.shop7==='park')game.dock11('乐园导览','wide',game.parkGuide9)
       else if(game.shop7==='bath')game.dock11('调汤温','wide',game.tub9)
       else game.dock11(game.shop7==='mall'?'导览图':game.buddy8?'同行中':'找伙伴', 'wide', game.shop7==='mall'?game.overview11:game.invite8);
       game.dock11('更多', 'more', game.more13);
@@ -14065,6 +15041,8 @@ function registerPortals(game) {
   const distance=d=>Math.hypot(game.cat.position.x-d.x,game.cat.position.z-d.z)
   function jump(place) {
     if(game.E13.running||game.playing9)return game.speak('请先结束当前活动')
+    if(place==='quay')return game.quayIndex13()
+    if(place==='story13')return game.lakeStory13()
     if(['north','wheel','marina'].includes(place)){
       if(game.auto10)game.halt11()
       game.wake();game.resetKeys()
@@ -14104,7 +15082,7 @@ function registerPortals(game) {
     else game.go(+place)
   }
   function choose(){
-    const rows=[['家门口 · 乘车去乐园','park'],['北岸 · 李公堤','north'],['北岸摩天轮','wheel'],['水上码头','marina'],['松风澡堂','bath'],['邻居簿 · 串门','neighbors'],['北岸宠物医院','clinic'],['泡泡宠物美容','spa'],['夏日花径','summer'],['庭院','yard'],['客厅','home'],['小区','town'],['湖边','lake'],['二楼','2'],['三楼','3'],['南门街','street'],
+    const rows=[['家门口 · 乘车去乐园','park'],['北岸 · 李公堤','north'],['逛六间小店','quay'],['相册里少了谁','story13'],['北岸摩天轮','wheel'],['水上码头','marina'],['松风澡堂','bath'],['邻居簿 · 串门','neighbors'],['北岸宠物医院','clinic'],['泡泡宠物美容','spa'],['夏日花径','summer'],['庭院','yard'],['客厅','home'],['小区','town'],['湖边','lake'],['二楼','2'],['三楼','3'],['南门街','street'],
       ...Object.entries(game.shops7).map(([id,s])=>[s.name,id])]
     game.show('去哪里','点地点直接到达，也可以走上门口的光圈。',rows.map(([name,id])=>[name,()=>jump(id)]))
   }
@@ -14115,7 +15093,7 @@ function registerPortals(game) {
     const entries=l===1?[['去庭院',...game.arrival13,'yard']]:
       l===0?[['乘车去乐园',7.83,13.51,'park'],['进客厅',...game.front13,'home'],['去小区',9.95,15.84,'town']]:
       l===4?[['乘车去乐园',-23.45,12.72,'park'],['李公堤 · 导览',2.5,-44,'north'],['水上码头',6,-19,'marina'],['乘坐摩天轮',3,-74,'wheel'],['进医院',-85,-91.6,'clinic'],['进美容院',-66,-91.6,'spa'],['进庭院',...game.gate13,'gate'],...Object.entries(game.shops7).map(([id,s])=>[s.name,s.x,30.08,id])]:
-      l===7&&game.shop7!=='drive'?[[game.shop7==='park'?'乘车回小区':game.shop7==='bath'?'回小区':game.visiting()?'离开邻居家':game.inCare8()?'回北街':'回南门街',0,4.84,'street']]:[]
+      l===7&&game.shop7!=='drive'?[[game.shop7==='park'?'乘车回小区':game.shop7==='bath'?'回小区':game.inQuay13()?'回李公堤':game.visiting()?'离开邻居家':game.inCare8()?'回北街':'回南门街',0,4.84,'street']]:[]
     doors=entries.map(([name,x,z,to])=>{
       const button=document.createElement('button')
       button.className='stepGate'
@@ -14159,6 +15137,7 @@ function registerPortals(game) {
     const visit=game.$('#knock7')
     visit.hidden=true
     if(level===4&&!hide&&!game.wide11){
+      game.quayNearby13(visit)
       const house=game.homes16.find(([n,x,z])=>Math.abs(game.cat.position.x-x)<3.85&&(n===24?Math.abs(game.cat.position.z-z)<6.4:Math.abs(game.cat.position.z-z-4.4)<1.8))
       if(house){
         visit.hidden=false;visit.textContent=house[0]+' 幢 · 敲门'
@@ -15114,6 +16093,8 @@ function registerCoreBoot(game) {
     if (["#mall","#soft-mall"].includes(location.hash))game.jumpTo("mall")
     if (["#fish","#soft-fish"].includes(location.hash)) {game.jumpTo("lake");game.quick13("fish",true)}
     if(demo==='#market'){game.summerDay=true;game.go(4,-11.85,9.15);game.rot=-.53;game.tilt=.56;game.zoom=.94;game.preferredView()}
+    if(demo==='#quay'||demo==='#album'){game.go(4,14,-46);game.afterStart9=demo==='#album'?game.lakeStory13:game.quayIndex13}
+    if(/^#quay[0-5]$/.test(demo))game.openQuayDemo13(+demo.slice(-1))
     if(demo==='#north'){game.go(4,14,-46);game.northView12()}
     if(demo==='#wheel')game.afterStart9=()=>game.jumpTo('wheel')
     if(demo==='#marina')game.afterStart9=()=>game.jumpTo('marina')
@@ -21533,6 +22514,7 @@ function registerStorefront(game) {
     game.ding(880);
   }
   function leave7(then) {
+    if(game.inQuay13())return game.leaveQuay13(then)
     if(game.isTrip9())return game.return9(then)
     if(game.visiting()||game.inCare8())return game.exitHouse(then)
     let s = game.shops7[game.shop7];
@@ -21645,6 +22627,7 @@ function registerStorefront(game) {
     });
   }
   function shopRoom7() {
+    if(game.inQuay13())return game.buildQuay13(+game.shop7.slice(-1))
     if(game.shop7==='park')return game.buildPark9()
     if(game.shop7==='drive')return game.buildDrive9()
     if(game.shop7==='bath')return game.buildBath9()
@@ -22886,7 +23869,7 @@ function registerDetailTools(game) {
 }
 
 const game = {}
-const registrations = [registerCoreRenderer,registerSharedAssets,registerMall,registerWest,registerBath,registerPark,registerFair,registerCauseway,registerWorldMarina,registerPortrait9,registerQuest,registerSpecimens,registerAtlas,registerEncounters,registerDinner10,registerEvening,registerInventory,registerBoutiques,registerNeighbors,registerLife,registerMotoring,registerHouseholds,registerStories,registerIllustration,registerForecast,registerArcadeMall,registerStateSave,registerUiHud,registerActivitiesStudio,registerActivitiesArcade,registerActorsFamily,registerWorldLakeside,registerActorsPlacement,registerWorldRooms,registerWorldGeometry,registerWorldRegions,registerWorldWeather,registerWorldGarden,registerWorldLiving,registerWorldKitchen,registerWorldBedrooms,registerWorldDetails,registerActorsPetCare,registerBuilderHousing,registerBuilderTour,registerCoreNavigation,registerPortals,registerCoreControls,registerCoreQuality,registerPreferences,registerCorePerformance,registerCoreFrame,registerActorsLion,registerPeer,registerCoreCamera,registerCoreBoot,registerStateJournal,registerWorldNeighborhood,registerWorldVilla,registerActivitiesClinic,registerActivitiesVisitors,registerStateShop,registerMarketplace,registerMarketMenu,registerActorsOutfits,registerActivitiesFarm,registerWorldShops,registerWheel,registerActivitiesOutings,registerActorsTown,registerWorldTraffic,registerActivitiesTravel,registerTasksPlanner,registerActivitiesFishing,registerSummer,registerActivitiesCycling,registerActivitiesMarket,registerActivitiesBasketball,registerActorsResidents,registerUiYardMap,registerActorsCompanions,registerTasksGroceries,registerActivitiesTennis,registerTasksActions,registerWorldDistrict,registerCorePathfinding,registerUiMinimap,registerWorldCommunity,registerTasksQuick,registerCoreBounds,registerCoreSoftware,registerStorefront,registerVehicles,registerShopCards,registerDetailTools]
+const registrations = [registerCoreRenderer,registerSharedAssets,registerMall,registerWest,registerBath,registerPark,registerFair,registerCauseway,registerJinji,registerQuay,registerQuayRooms,registerLakeStory,registerQuayGames,registerQuayCulture,registerWorldMarina,registerPortrait9,registerQuest,registerSpecimens,registerAtlas,registerEncounters,registerDinner10,registerEvening,registerInventory,registerBoutiques,registerNeighbors,registerLife,registerMotoring,registerHouseholds,registerStories,registerIllustration,registerForecast,registerArcadeMall,registerStateSave,registerUiHud,registerActivitiesStudio,registerActivitiesArcade,registerActorsFamily,registerWorldLakeside,registerActorsPlacement,registerWorldRooms,registerWorldGeometry,registerWorldRegions,registerWorldWeather,registerWorldGarden,registerWorldLiving,registerWorldKitchen,registerWorldBedrooms,registerWorldDetails,registerActorsPetCare,registerBuilderHousing,registerBuilderTour,registerCoreNavigation,registerPortals,registerCoreControls,registerCoreQuality,registerPreferences,registerCorePerformance,registerCoreFrame,registerActorsLion,registerPeer,registerCoreCamera,registerCoreBoot,registerStateJournal,registerWorldNeighborhood,registerWorldVilla,registerActivitiesClinic,registerActivitiesVisitors,registerStateShop,registerMarketplace,registerMarketMenu,registerActorsOutfits,registerActivitiesFarm,registerWorldShops,registerWheel,registerActivitiesOutings,registerActorsTown,registerWorldTraffic,registerActivitiesTravel,registerTasksPlanner,registerActivitiesFishing,registerSummer,registerActivitiesCycling,registerActivitiesMarket,registerActivitiesBasketball,registerActorsResidents,registerUiYardMap,registerActorsCompanions,registerTasksGroceries,registerActivitiesTennis,registerTasksActions,registerWorldDistrict,registerCorePathfinding,registerUiMinimap,registerWorldCommunity,registerTasksQuick,registerCoreBounds,registerCoreSoftware,registerStorefront,registerVehicles,registerShopCards,registerDetailTools]
 const initializers = registrations.map(register => register(game))
 for (const initialize of initializers) initialize?.()
 game.boot11().catch(lionFail)
