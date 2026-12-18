@@ -525,6 +525,7 @@ export function registerPark(game){
         else if(k==='wave'){for(const r of [-1,1])for(const q of [-1,1])M(arc,c,x+q*.065,y+r*.06,z,.13,.13,.2,q>0?Math.PI:0)}
         else{b(c,x,y+.03,z,.15,.15,.03,0,Math.PI/4);twig(v(x,y-.075,z),v(x+.05,y-.19,z),.014,c);b(red,x+.03,y-.13,z,.05,.03,.03,0,.6)}
       }
+      const g0=game.holder.children.length
       // ── the gate: two piers with lantern cupolas, a low elliptical arch, the name board and swinging chimes
       for(const s of [-1,1]){
         const px=s*2.95
@@ -573,6 +574,11 @@ export function registerPark(game){
         o.position.set(cx,top,1.2);chimes.push([o,k])
       }
       game.motions.push(()=>{for(const [o,k] of chimes)o.rotation.z=.13*Math.sin(game.clock*1.6+k*1.3)+.05*Math.sin(game.clock*3.3+k)})
+      // the arch crown and name board cut away while Lion walks the middle of the street behind them
+      const crownG=game.group()
+      for(const o of game.holder.children.slice(g0,-1))if(o!==crownG&&o.position.y>3.05&&Math.abs(o.position.x)<2.7)crownG.add(o)
+      game.batch(crownG)
+      game.motions.push(()=>{const p=game.cat.position;crownG.visible=!(Math.cos(game.rot)>.7&&p.z<-1.6&&p.z>-5.6&&Math.abs(p.x)<2.6)})
       // ── shop street: four narrow houses a side, each with its own crown, shopfront, awning and sign
       const shops=[ // wall, trim, crown, height, sign icon, awning
         [0xf3b39a,0x9a4a3c,'gable',3.85,'bell',red],
