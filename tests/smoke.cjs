@@ -150,9 +150,25 @@ Object.assign(global, {
     assert(Number.isFinite(runtime.cam.position.x));
   }
   runtime.go(4);
+  if (process.env.CHECK_SHOP_DOORS === '1') {
+    const blocked = [];
+    for (const x of [-99,-90,-81,-72,-63,-54]) {
+      const path = runtime.route16(x,30.2,-22,14.6);
+      const [a,b] = path.at(-1) || [-22,14.6];
+      const distance = Math.hypot(a-x,b-30.2);
+      console.log('shop',x,'distance',distance.toFixed(2));
+      if (distance > .8) blocked.push(x);
+    }
+    assert.deepEqual(blocked,[], 'Unreachable storefronts at X = '+blocked.join(', '));
+  }
   runtime.startFish13();
   assert.equal(runtime.E13.props.type, 'fish');
-  runtime.cleanProps13();
+  runtime.E13.running = true;
+  runtime.stop13();
+  assert.equal(runtime.E13.props,null);
+  assert.equal(runtime.done,null);
+  assert.equal(runtime.moving.length,0);
+  assert.equal(runtime.E13.running,false);
   runtime.tennis13();
   assert.equal(runtime.E13.props.type, 'tennis');
   runtime.cleanProps13();
@@ -167,6 +183,7 @@ Object.assign(global, {
     assert(runtime.canvas.width > 0 && runtime.canvas.height > 0);
   }
   console.log('Scene changes, fishing, tennis, save and mobile layout sizes passed');
+  require("./town.cjs")(runtime);
   process.exit(0);
 })().catch(e => {
   console.error(e.stack.slice(-900));

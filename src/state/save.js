@@ -23,7 +23,8 @@ export function registerStateSave(game) {
     game.save = () => {
       try {
         localStorage.lionFamily8 = JSON.stringify(game.data);
-      } catch {}
+        return true;
+      } catch { return false; }
     };
   };
 }

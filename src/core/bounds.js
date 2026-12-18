@@ -1,4 +1,9 @@
 export function registerCoreBounds(game) {
+  // Door extension only on the street side. Furniture uses game.blocks separately.
+  function insideShop(x, z) {
+    return (Math.abs(x) < 5.62 && z > -4.05 && z < 4.1) ||
+      (Math.abs(x) < .78 && z >= 4.1 && z < 5.4);
+  }
   function allowed13(x, z) {
     // Sidewalks, courts, house garden, public road junctions. Boundary prevents walking into lake and outside compound.
     if (x >= 4.5 && x < 7.66 && z > -21.12 && z < -16.6) return true;
@@ -11,6 +16,6 @@ export function registerCoreBounds(game) {
     return rect(.16, 4.79, -38.4, 19.3) || rect(-15.5, -10.5, -37, 19.6) || rect(-15.5, .4, -2.4, 2.4) || [-12, -24, -34].some(k => rect(-15.5, .4, k - 2.2, k + 2.2)) || rect(-40.8, -10.5, 14.1, 18.5) || rect(-27.7, -16.42, 10.72, 14.5) || rect(-24.0, -20.0, 12.7, 16.8) || rect(-11.4, 0, 9.4, 15.8) || rect(-13, -.1, 1.8, 10.8) || rect(-27, -17, -17.0, -6) || rect(-30.3, -17, -30.0, -20) || rect(-18.0, -10.5, -15.8, -10.0) || rect(-17.8, -10.5, -26.8, -23.4) || rect(-17.8, -10.5, -13, -10.3) || rect(-11.5, -2.2, -22.4, -13.6) || rect(-11.5, -2.2, -33.4, -24.6);
   }
   Object.assign(game, {
-    allowed13
+    allowed13, insideShop
   });
 }

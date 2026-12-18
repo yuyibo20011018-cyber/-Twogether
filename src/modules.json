@@ -33,6 +33,8 @@
   "activities/clinic",
   "activities/visitors",
   "state/shop",
+  "state/marketplace",
+  "ui/marketplace",
   "actors/outfits",
   "activities/farm",
   "world/shops",
