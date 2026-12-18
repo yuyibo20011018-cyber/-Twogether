@@ -77,7 +77,7 @@ export function registerParkLife(game){
     game.go=Object.assign(function(...a){const r=go.apply(this,a);if(game.shop7!=='park')drop();return r},{life12:true})
   }
   const done=id=>SHOPS.includes(id)?!!bag().today[id]:undefined
-  {const prev=game.parkDone12;game.parkDone12=id=>done(id)??prev?.(id)}
+  for(const id of SHOPS)(game.parkDoneBy12??={})[id]=()=>done(id)
   function shopping(){
     const A=game.parkActs12??={}
     const broke=()=>game.speak('金币不够啦，去玩项目攒一点再来吧。',2.6)

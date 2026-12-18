@@ -12,8 +12,7 @@ export function registerParkRides(game){
     bumper:{name:'碰碰猫车场',coins:5,go:'开车入场',text:'每人一辆猫耳朵碰碰车，四十秒里看谁撞得最多。方向键或 WASD 开车，手机按住左下角的圆盘。',hello:'绿灯亮了，开撞！'}
   }
   // guide ticks: a ride counts as done once it has been ridden to the end
-  const prevDone=game.parkDone12
-  game.parkDone12=id=>IDS.includes(id)?!!book()[id]?.n:prevDone?.(id)
+  for(const id of IDS)(game.parkDoneBy12??={})[id]=()=>!!book()[id]?.n
   let R=null,api={},last=0,MAT=null,Q=null
   const v=(x=0,y=0,z=0)=>new game.T.Vector3(x,y,z)
   // orient o so its local z follows f and local y leans to u (returns the side vector)

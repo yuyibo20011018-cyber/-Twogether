@@ -102,6 +102,9 @@ export function registerPark(game){
   game.parkLayout12={HUB,GATE,EXIT,STATIONS,SPOTS,PARADE,WALK,BRIDGE,LAKE,OUTLINE,onWater,onBridge,onWalk}
   // add-on modules push builders here (called with the park kit) and register spot actions by id
   game.parkAddons12??=[];game.parkActs12??={}
+  // add-ons tick their own spots in the guide: game.parkDoneBy12[id]=()=>bool
+  game.parkDoneBy12??={}
+  game.parkDone12=id=>game.parkDoneBy12[id]?.()
   game.parkVisit12=id=>{
     const sp=SPOTS.find(s=>s.id===id);if(!sp)return
     const [x,z]=sp.queue

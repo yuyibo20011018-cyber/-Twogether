@@ -196,6 +196,9 @@ Object.assign(global, {
   require("./supper15.cjs")(runtime)
   require("./lake15.cjs")(runtime)
   require("./park-layout.cjs")(runtime);
+require("./park-rides.cjs")(runtime);
+require("./park-games.cjs")(runtime);
+require("./park-life.cjs")(runtime);
   process.exit(0);
 })().catch(e => {
   console.error(e.stack.slice(-900));

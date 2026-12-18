@@ -103,7 +103,7 @@ module.exports=g=>{
  assert.equal(api.chests.length,0,'no chests after the hunt')
  // guide ticks, shelf and save shape
  assert.equal(g.parkDone12('balloon'),true);assert.equal(g.parkDone12('rings'),true)
- assert.equal(g.parkDone12('icecream'),undefined)
+ assert.equal(g.parkDone12('nosuch'),undefined,'unknown spots have no tick')
  assert(park.prizes12.points>0&&Object.keys(park.prizes12.items).length>=4)
  api.showShelf();g.dialog.close?.()
  g.parkGuide9();g.dialog.close?.()

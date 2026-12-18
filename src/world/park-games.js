@@ -590,8 +590,7 @@ export function registerParkGames(game){
   const acts=game.parkActs12??={}
   for(const id of IDS)acts[id]=()=>play(id)
   acts.treasure=treasureAct
-  const prevDone=game.parkDone12
-  game.parkDone12=id=>IDS.includes(id)?!!book().rec.won[id]:prevDone?.(id)
+  for(const id of IDS)(game.parkDoneBy12??={})[id]=()=>!!book().rec.won[id]
   // ── 3D: five booths on the midway plots, fronts facing south toward the avenue ──
   ;(game.parkAddons12??=[]).push(kit=>{
     const {P,night,dusk,cream,wood}=kit,T=game.T,G=game.geo,lit=night||dusk
