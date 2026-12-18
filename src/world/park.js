@@ -595,7 +595,8 @@ export function registerPark(game){
       ]
       const goodsC=[0xff9db8,0xffd56a,0x7cc6d9,0xf27b6b,0xb79be0,0x8fd17c]
       // everything above the shopfronts goes into one cut-away group per side
-      const upper={'-1':game.group(),'1':game.group()}
+      const upper={'-1':game.group(),'1':game.group()},back={'-1':game.group(),'1':game.group()}
+      const caps={'-1':game.group(),'1':game.group()},capBack={'-1':game.group(),'1':game.group()}
       for(const s of [-1,1])for(let j=0;j<4;j++){
         const n=j+(s>0?4:0),[wall,trim,crown,h,ic,aw]=shops[n],c0=game.holder.children.length
         const zc=-.15-j*1.8,x=s*4.5,F=o=>s*(2.62-o),south=zc+.87
@@ -708,13 +709,19 @@ export function registerPark(game){
           M(cone,trim,tx,th+.8,tz,1.18,1.5,1.18);d(gold,tx,th+1.7,tz,.04,.5)
           pb(gold,tx,th+1.6,tz,.12,.12,.12);b(aw,tx+s*.14,th+1.84,tz,.26,.15,.02)
         }
-        for(const o of game.holder.children.slice(c0))if(o.isMesh&&o.position.y>2.3)upper[s].add(o)
+        // the plaza-end house goes whole into its own group: right behind it even the shopfront would hide Lion
+        for(const o of game.holder.children.slice(c0))if(o.isMesh&&(j===3?o!==upper[s]&&o!==back[s]&&o!==caps[s]:o.position.y>2.3))(j===3?back[s]:upper[s]).add(o)
+        // a roof-coloured cap closes each cut-away body so the rows read as low shopfronts, not open boxes
+        {const P0=game.holder;game.holder=j===3?capBack[s]:caps[s];b(trim,x,2.33,zc,3.9,.07,1.78);b(cream,x,2.38,zc,3.7,.04,1.6);game.holder=P0}
       }
-      for(const s of [-1,1]){block(s*4.5,-2.85,3.6,7.4);game.batch(upper[s])}
+      for(const s of [-1,1]){block(s*4.5,-2.85,3.6,7.4);for(const g of [upper[s],back[s],caps[s],capBack[s]])game.batch(g)}
       // Lion behind a row (on the plaza or the south ring) cuts away that row's upper floors
       game.motions.push(()=>{
         const p=game.cat.position
-        for(const s of [-1,1])upper[s].visible=!(Math.cos(game.rot)>.7&&p.z<-6.3&&p.z>-13.5&&p.x*s>1.9&&p.x*s<7.2)
+        for(const s of [-1,1]){
+          const behind=Math.cos(game.rot)>.7&&p.z<-6.3&&p.z>-13.5&&p.x*s>1.9&&p.x*s<7.2,close=behind&&p.z>-9.6
+          upper[s].visible=!behind;back[s].visible=!close;caps[s].visible=behind;capBack[s].visible=behind&&!close
+        }
       })
       // lamps sit on the shop frontage line, inside the shop collision strip
       for(let j=0;j<4;j++)for(const s of [-1,1]){
@@ -1480,7 +1487,7 @@ export function registerPark(game){
     // ── Zone: woodland belts, garden shrubs and the northern ridge ──
     // Trees never stand within a sightline south of a walkable cell, so Lion stays in view.
     function zoneForest(){
-      const trees=[],reserved=[[-7.6,7.6,-6.4,3.4],[-16.6,-7.4,-14,-1.2],[7.2,16.4,-14,-1.2],[-12,9,-38,-30.2],[13,18.4,-32.4,-27.2],[-22,-17.6,-25,-22],...P.SPOTS.filter(s=>s.plot).map(s=>s.plot)]
+      const trees=[],reserved=[[-7.6,7.6,-6.4,3.4],[-16.6,-7.4,-14,-1.2],[7.2,16.4,-14,-1.2],[-12,9,-38,-30.2],[13,18.4,-32.4,-27.2],[-22,-17.6,-25,-22],...P.SPOTS.filter(s=>s.plot).map(s=>s.kind==='ride'?[s.plot[0]-1,s.plot[1]+1,s.plot[2],s.plot[3]+3.2]:s.plot),[-24,-19.4,-7.5,-2.3]]
       const walkNear=(x,z,r)=>{for(let a=0;a<8;a++){const u=x+r*Math.cos(a*tau/8),w=z+r*Math.sin(a*tau/8);if(P.onWalk(u,w)||P.onBridge(u,w))return true}return P.onWalk(x,z)}
       const hidesWalk=(x,z,h)=>{for(let k=.8;k<h*1.35;k+=.7)for(const dx of [-1,0,1])if(P.onWalk(x+dx,z-k)||P.onBridge(x+dx,z-k))return true;return false}
       const nearWater=(x,z,r)=>{for(let a=0;a<6;a++)if(P.onWater(x+r*Math.cos(a*tau/6),z+r*Math.sin(a*tau/6)))return true;return false}
