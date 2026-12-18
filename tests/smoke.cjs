@@ -202,6 +202,7 @@ Object.assign(global, {
   require("./park-life.cjs")(runtime);
   require("./park-events.cjs")(runtime);
   require("./park-night.cjs")(runtime);
+  require("./park-postcard.cjs")(runtime);
   process.exit(0);
 })().catch(e => {
   console.error(e.stack.slice(-900));
