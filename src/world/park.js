@@ -1045,7 +1045,7 @@ export function registerPark(game){
       const flag=(c,x,y,z,w,h,ry)=>game.mesh(G.flag12n??=new T.ConeGeometry(.5,1,3,1),c,x,y,z,w,h,.04,Math.PI,ry)
       const bunting=(p,k=0)=>{for(let j=1;j<p.length-1;j++){const a=p[j-1],q=p[j+1];flag(colors[(j+k)%6],p[j].x,p[j].y-.17,p[j].z,.3,.36,Math.atan2(q.x-a.x,q.z-a.z)+Math.PI/2)}}
       // rolling hill of overlapping mounds; H() samples the surface so props stand on the grass
-      const hills=[[-23,-30.2,6.6,4.4,2.5,0x8cc56d],[-26.8,-23.6,3.9,6.2,1.8,0x9ed27a],[-17.4,-33.8,5.2,3,1.7,0x93ca72],[-26,-33.6,4,3.4,2.3,0x86bf68]]
+      const hills=[[-21.8,-30.4,5.6,4.2,2.5,0x8cc56d],[-23.6,-25.8,2.4,3.6,1.6,0x9ed27a],[-16.4,-33.8,5.2,3,1.7,0x93ca72],[-22.6,-35.2,3,2.6,2.1,0x86bf68]]
       const H=(x,z)=>{let y=0;for(const [cx,cz,rx,rz,h] of hills){const q=((x-cx)/rx)**2+((z-cz)/rz)**2;if(q<1)y=Math.max(y,h-1.6*h+1.6*h*Math.sqrt(1-q))}return y}
       for(const [cx,cz,rx,rz,h,c] of hills){e(c,cx,-.6*h,cz,rx*2,3.2*h,rz*2);e(0xa5d681,cx-rx*.18,-.6*h+.06,cz+rz*.12,rx*1.5,3.2*h,rz*1.4)}
       // wildflowers and grass tufts on the slopes
@@ -1057,22 +1057,35 @@ export function registerPark(game){
         else game.mesh(tuft,0x6aa457,x,y+.15,z,.24,.34,.24)
       }
       // ridge bunting rides up and down over the crest on short poles
-      const ridge=[[-29,-25.2],[-26.7,-27.8],[-24.6,-30.3],[-22,-31.4],[-19.4,-33.2],[-16.4,-34],[-13.4,-33.6]],tops=[]
+      const ridge=[[-24.4,-28.6],[-24.4,-31.4],[-22,-32.6],[-19.4,-33.2],[-16.4,-34],[-13.4,-33.6]],tops=[]
       for(let i=1;i<ridge.length;i++){
         const [a,c0]=ridge[i-1],[x,z]=ridge[i],len=Math.hypot(x-a,z-c0),n=Math.max(1,Math.round(len/1.5))
         for(let k=i>1?1:0;k<=n;k++){const u=a+(x-a)*k/n,w=c0+(z-c0)*k/n,y=H(u,w);rod(0x6a4a33,u,y+.78,w,.07,1.6);ball(gold,u,y+1.6,w,.09);tops.push(v(u,y+1.55,w))}
       }
       for(let j=1;j<tops.length;j++)bunting(festoon(tops[j-1],tops[j],.22,4),j)
       // summit mast with pennant lines running down the slope like a maypole
-      const sx=-23,sz=-30.2,sy=H(sx,sz)
-      d(0x8a5a3c,sx,sy+2.3,sz,.16,4.6);d(0x6a4a33,sx,sy+.12,sz,.6,.24);ball(gold,sx,sy+4.66,sz,.22)
-      for(const [x,z,k] of [[-20.4,-26.8,0],[-26.3,-26.6,2],[-19.2,-29.4,4]]){
+      const sx=-21.8,sz=-30.4,sy=H(sx,sz)
+      // 纸鸢风塔 — the zone landmark: a timber lattice tower with a turning kite-wing pinwheel and a cat-paw vane
+      d(0x6a4a33,sx,sy+.14,sz,1.5,.28)
+      for(const q of [0,1,2,3]){const a=q*tau/4+tau/8,ox=.55*Math.cos(a),oz=.55*Math.sin(a);const o=rod(0x8a5a3c,sx+ox*.6,sy+2.6,sz+oz*.6,.12,5.3);o.rotation.set(oz*.12,0,-ox*.12)}
+      for(const y of [1.2,2.4,3.6])b(0x6a4a33,sx,sy+y,sz,1.1-y*.12,.08,1.1-y*.12)
+      b(0xe9a23a,sx,sy+5.2,sz,.56,.5,.56);game.mesh(G.pyr12k??=new T.ConeGeometry(.5,1,4,1),0xc0533a,sx,sy+5.75,sz,.95,.6,.95,0,tau/8)
+      ball(gold,sx,sy+6.12,sz,.16);rod(0x6a4a33,sx,sy+6.5,sz,.04,.8)
+      const wheel=game.makeObj13(()=>{
+        ball(gold,0,0,0,.24,.24,.18)
+        for(let q=0;q<4;q++){const w=game.makeObj13(()=>{rod(0x6a4a33,0,.75,0,.04,1.5);b(colors[q],0,1.15,.02,.7,.7,.03).rotation.z=tau/8;b(cream,0,1.15,.04,.34,.34,.03).rotation.z=tau/8;for(let j=0;j<3;j++)flag(colors[(q+j+1)%6],0,.5-j*.22,.05,.16,.2,0)},game.holder);w.rotation.z=q*tau/4;game.batch(w)}
+      })
+      wheel.position.set(sx,sy+5.2,sz+.36);wheel.userData.dynamic=true;game.batch(wheel)
+      const pawVane=game.makeObj13(()=>{ball(0xffb4c8,.25,0,0,.3,.26,.04);for(let q=0;q<4;q++)ball(0xffb4c8,.12+q*.09,.17+Math.abs(q-1.5)*-.04,0,.1,.11,.04);b(0x6a4a33,-.15,0,0,.4,.03,.03)})
+      pawVane.position.set(sx,sy+6.85,sz);pawVane.userData.dynamic=true
+      game.motions.push(()=>{wheel.rotation.z=game.clock*.9;pawVane.rotation.y=.7*Math.sin(game.clock*.3)})
+      for(const [x,z,k] of [[-19.8,-27.2,0],[-24.2,-27,2],[-18.6,-29.6,4]]){
         const y=H(x,z);rod(0x6a4a33,x,y+.6,z,.08,1.2)
-        bunting(festoon(v(sx,sy+4.3,sz),v(x,y+1.15,z),.5,8),k)
+        bunting(festoon(v(sx,sy+4.6,sz),v(x,y+1.15,z),.5,8),k)
       }
       // wind-socks swing with the breeze
       const socks=[]
-      for(const [x,z,hgt] of [[sx,sz,4.55],[-26.2,-25.2,2.4],[-15.8,-33.4,2.4]]){
+      for(const [x,z,hgt] of [[-24.3,-24.6,2.4],[-15.8,-33.4,2.4]]){
         const y=H(x,z)
         if(x!==sx){d(0x9aa3a2,x,y+hgt/2,z,.08,hgt);d(0x6a4a33,x,y+.08,z,.4,.16)}
         const s=game.makeObj13(()=>{
@@ -1515,7 +1528,7 @@ export function registerPark(game){
           const h=(3.4+r*1.2)*s
           game.mesh(stem,0x6d4a36,x,h*.3,z,.34*s,h*.6,.34*s,lean)
           C(pick(k,r),x,h*.86,z,2.2*s,1.1*s,2.1*s)
-          game.mesh(droop,pick(k,1-r),x,h*.56,z,1.25*s,h*.72,1.2*s,Math.PI)
+          game.mesh(droop,pick(k,1-r),x,h*.5,z,1.15*s,h*.66,1.1*s)
           return h
         }
         // round crowns: oak, maple and the blossom trees (plum blossom in winter)
@@ -1560,6 +1573,56 @@ export function registerPark(game){
       }
     }
     // ── Lamps: along every path, on the outer edge, plus a few warm point lights after dusk ──
+    const inPlot=(x,z,m=0)=>P.SPOTS.some(({plot:p})=>p&&x>p[0]-m&&x<p[1]+m&&z>p[2]-m&&z<p[3]+m)
+    // ── Street furniture between the lamps, and the landmarks that give each zone its own look ──
+    function zoneDetails(){
+      const bead=game.geo.bead12??=new game.T.SphereGeometry(.5,6,4),pb=(c,...r)=>game.mesh(bead,c,...r)
+      const iron=0x37504f,plank=0x9c6a43,flowers=[0xff9db8,0xffd56a,0xffffff,0xf27b6b,0xc79bf0,0xff9e6b]
+      const bench=(x,z,ry)=>{
+        const g=game.makeObj13(()=>{
+          for(let q=0;q<3;q++)b(plank,0,.44,-.12+q*.12,1.5,.05,.1)
+          for(let q=0;q<2;q++)b(plank,0,.7+q*.16,-.24,1.5,.09,.04)
+          for(const sx of [-.66,.66]){b(iron,sx,.22,0,.06,.44,.42);b(iron,sx,.62,-.24,.06,.5,.05);b(iron,sx,.56,.06,.06,.05,.36)}
+        })
+        g.position.set(x,0,z);g.rotation.y=ry;game.batch(g)
+      }
+      const bed=(x,z,ry,k)=>{
+        const g=game.makeObj13(()=>{
+          b(0xc9a77f,0,.13,0,1.7,.26,.8);b(0x5d9a4e,0,.27,0,1.56,.05,.66)
+          for(let q=0;q<7;q++)pb(flowers[(q+k)%6],-.62+q*.21,.38+(q%2)*.05,(q%2?.16:-.14),.2,.18,.2)
+          game.mesh(game.geo.tuft12d??=new game.T.ConeGeometry(.5,1,5,1),0x4f8a46,0,.5,0,.3,.5,.3)
+        })
+        g.position.set(x,0,z);g.rotation.y=ry;game.batch(g)
+      }
+      const bin=(x,z)=>{d(iron,x,.38,z,.36,.7);d(teal,x,.62,z,.4,.12);d(iron,x,.77,z,.3,.06)}
+      let k=0
+      for(const s of P.WALK){
+        if(s.k!=='s'||s.t==='spoke'||s.t==='market')continue
+        const [pts,w]=s.v
+        for(let i=1;i<pts.length;i++){
+          const [a,c]=pts[i-1],[x,z]=pts[i],len=Math.hypot(x-a,z-c),nx=(z-c)/len,nz=-(x-a)/len
+          for(let t=len>9?5.5:len*.55;t<len-1.2;t+=6.2){
+            // prefer the north/far side so nothing tall-ish sits between Lion and the camera
+            for(const side of nz>0?[-1,1]:[1,-1]){
+              const off=w/2+.62,u=a+(x-a)*t/len+side*nx*off,q=c+(z-c)*t/len+side*nz*off
+              if([[0,0],[.75*nz,-.75*nx],[-.75*nz,.75*nx]].some(([du,dq])=>P.onWalk(u+du,q+dq)||P.onWater(u+du,q+dq)||P.onBridge(u+du,q+dq))||inPlot(u,q,.8))continue
+              const ry=Math.atan2(-side*nx,-side*nz),kind=k++%3
+              if(kind===1)bed(u,q,ry,k);else{bench(u,q,ry);if(kind===2)bin(u+Math.cos(ry)*1.05,q-Math.sin(ry)*1.05)}
+              game.parkFurniture12=k
+              break
+            }
+          }
+        }
+      }
+      // 暖阳花园: warm parterres round the carousel's west side
+      for(const [x,z] of [[-16.8,-6],[-17.2,-9.4],[-16.6,-12.4]])if(!P.onWalk(x,z))bed(x,z,Math.PI/2,Math.round(x))
+      // 月牙湖: a little chime lighthouse on the far shore, its lamp glowing after dusk
+      {const x=27.6,z=-11
+        d(0x9aa3a2,x,.25,z,1.6,.5);d(0xf7f1e4,x,2.1,z,.9,3.4);for(const y of [1.2,2.4])d(0xd9574a,x,y,z,.93,.4)
+        d(0x37504f,x,3.95,z,1.1,.12);const lit=d(night||dusk?0xfff1c4:0xbfe6ee,x,4.3,z,.62,.6);if(night||dusk)lit.material=game.glow20
+        game.mesh(game.geo.cone12??=new game.T.ConeGeometry(.5,1,12),0xd9574a,x,4.9,z,1,.7,1);pb(gold,x,5.32,z,.16,.16,.16)
+        block(x,z,1.6,1.6)}
+    }
     function zoneLights(){
       // low-poly primitives keep this zone's triangle budget small; E and D are the smooth originals for big shapes
       const E=game.egg,D=game.cyl
@@ -1589,7 +1652,7 @@ export function registerPark(game){
           for(let t=2.4;t<len-1;t+=6.2){
             for(const side of [1,-1]){
               const u=a+(x-a)*t/len+side*nx*(w/2+.4),q=c+(z-c)*t/len+side*nz*(w/2+.4)
-              if(P.onWalk(u,q)||P.onWater(u,q)||P.onBridge(u,q))continue
+              if(P.onWalk(u,q)||P.onWater(u,q)||P.onBridge(u,q)||inPlot(u,q,.5))continue
               lamp(u,q)
               break
             }
@@ -1608,7 +1671,7 @@ export function registerPark(game){
       for(const [x,y,z,p] of [[0,3.2,-9.9,1.1],[-2,3,-29,1.2],[0,3,1.8,1],[22,2.3,-14.6,1],[-12,3.2,-9.4,1],[11.8,3.2,-9.4,1],[15.6,3.4,-27.6,.9],[-18.8,2.6,-21.6,.8]])game.lightAt(x,y,z,p)
       return n
     }
-    zoneForest();zoneLights()
+    zoneDetails();zoneForest();zoneLights()
     // queue rings and labels for the new spots (games add their own booth labels), then the add-on builders
     for(const sp of P.SPOTS){
       const [x,z]=sp.queue
