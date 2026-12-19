@@ -3,7 +3,7 @@ function home18(){
   // FULL19-BEGIN
   window.lionDone()
   // FULL19-END
-  document.title='Twogether · 为你留盏灯'
+  document.title='Twogether · Lion 的小家'
   document.querySelectorAll('style').forEach(s=>s.remove())
   document.body.innerHTML=`<style>
   *{box-sizing:border-box}body{margin:0;color:#354b43;background:white;font:15px/1.6 system-ui,"PingFang SC",sans-serif}
@@ -16,24 +16,11 @@ function home18(){
   .primary{background:#226354;color:white;border-color:transparent}.primary:hover{background:#134b3c}
   .plain{border:0;padding:6px 9px;background:transparent}.brand{font:25px Georgia;padding:0}
   input,textarea{width:100%;margin:4px 0 12px;border-radius:12px}textarea{resize:vertical;display:block}
-  .launch{min-height:82vh;min-height:82svh;display:grid;justify-items:center;align-content:center;text-align:center;gap:10px}
-  .launch>button,.launch>.resume{width:min(318px,87vw);border-radius:32px}.launch .primary{padding:14px}
-  .launch nav{justify-content:center}.launch nav button{width:auto}
-  .resume{display:grid;gap:6px}.resume button{border-radius:32px;overflow-wrap:anywhere}
+  /*OPENING*/
   .world{display:grid;gap:6px;margin:6px 0 16px}
   .world button{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:13px 17px}
   .world button::after{content:'›';font:24px/1 Georgia}.world small{text-align:center}
   button:focus-visible{outline:3px solid #d39c56;outline-offset:2px}
-  .launch p{font-size:15px}.launch>small{margin-top:6px}
-  @media(max-height:560px) and (min-width:640px){
-    .launch{grid-template-columns:1fr 1fr;gap:4px 12px;min-height:88svh}
-    .launch>button,.launch>.resume,.launch>nav,.launch>small{grid-column:2;width:min(310px,100%)}
-    .launch .hero{grid-column:1;grid-row:1/3;max-height:29vh}
-    .launch h1{grid-column:1;grid-row:3;font-size:clamp(36px,7vw,58px)}
-    .launch p{grid-column:1;grid-row:4}
-  }
-  .launch h1{margin:0}.launch p{letter-spacing:3px;color:#758982;margin:0 0 18px}
-  .hero{width:210px;max-height:22vh}.wink{transform-origin:100px 82px;animation:wink 5s infinite}@keyframes wink{0%,90%,96%,100%{transform:scaleY(1)}93%{transform:scaleY(.05)}}
   .split{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:center}
   #scene svg{display:block;width:100%;height:auto;max-height:63vh}
   .panel{background:#faf8f1;border:1px solid #f0ede2;border-radius:28px;padding:24px;overflow-wrap:anywhere}
@@ -72,49 +59,90 @@ function home18(){
     main.innerHTML=(head?`<header>${b('start','Twogether','plain brand')}<nav>${b('homes','我的小家','plain')}${b('friends','好友','plain')}${b('open','收卡片','plain')}</nav></header>`:'')+html+(volatile?'<p>临时模式，请导出备份后再离开。</p>':'')
     window.scrollTo(0,0)
   }
-  let tourButton='',storyLink='',worldHint='',worldButton=()=>'',backupHint=''
+  let tourButton='',storyLink=false,worldHint='',worldButton=()=>'',backupHint=''
   // FULL19-BEGIN
-  storyLink=b('lion','去 29 幢找 Lion 玩  ›','plain')
-  tourButton=b('tour','进屋看看 · 3D')
+  storyLink=true
   worldHint='<small>出门去金鸡湖，逛累了随时回来。</small>'
+  tourButton=b('tour','进屋看看 · 3D')
   backupHint='小屋备份不含 3D 世界进度和 Lion 的故事。'
   worldButton=()=>p&&!volatile?b('world','进入 3D 小家','primary'):''
   // FULL19-END
   function start(){
-    page(`<div class="launch"><svg class="hero" viewBox="0 0 210 144" fill="none" stroke="#536c61" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <ellipse cx="105" cy="131" rx="84" ry="7" fill="#eff3ef" stroke="none"/>
-    <path d="M140 125Q199 135 186 88C174 62 206 66 202 99Q200 142 138 131" fill="#fff"/>
-    <path fill="#fff" d="M52 103Q39 89 52 61L50 25Q51 14 61 20L85 36Q105 31 126 36L151 19Q160 16 158 30L156 61Q172 98 151 106Q169 132 140 131H66Q42 131 52 103Z"/>
-    <path fill="#ffcfbf" stroke="none" d="M59 53L58 29L77 42M132 42L151 29L149 53"/>
-    <g class="wink" stroke-width="9"><path d="M79 76v4M128 76v4"/></g>
-    <path d="M98 85q6 5 12 0M104 89q-5 9-11 3M104 89q5 9 11 3M62 86l-27 -5M62 94l-23 6M146 86l27 -5M146 94l23 6"/>
-    <rect x="73" y="102" width="62" height="32" rx="3" fill="#ffedc8" stroke="#bf884a"/><path d="M74 104l30 19 30-19" stroke="#bf884a"/>
-    <circle cx="104" cy="122" r="5" fill="#cd795e" stroke="none"/><path fill="#fff" d="M58 119q9-20 24-9q10 11-3 17H63M149 119q-9-20-24-9q-10 11 3 17h16"/>
-    </svg><h1>Twogether</h1><p>给远方的你，留一盏灯</p>
-    <div class="resume">${p?worldButton()+b('home','回到「'+esc(p.title)+'」',worldButton()?'':'primary'):b('new','布置我的第一间小家','primary')+worldHint}</div>
-    ${b('open','收到朋友的邀请或回信')}${storyLink}
-    <nav>${b('homes','我的小家','plain')}${b('friends','好友与来信','plain')}</nav><small>Beta 19　·　本机存档</small></div>`,false)
+    const paw='<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><ellipse cx="5" cy="13" rx="3.4" ry="5"/><ellipse cx="12" cy="7" rx="3.5" ry="5"/><ellipse cx="21" cy="7" rx="3.5" ry="5"/><ellipse cx="28" cy="13" rx="3.4" ry="5"/><path d="M6 23Q16 5 26 23Q30 32 19 29Q16 28 13 29Q2 32 6 23"/></svg>'
+    const house='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M2 15L16 3L30 15M6 12V28H13V19H19V28H26V12"/></svg>'
+    const primary=p&&worldButton()?'world':storyLink?'lion':p?'home':'new'
+    const extra=primary==='world'?b('lion',paw+'去找 Lion'):primary==='lion'?b(p?'home':'new',house+(p?'我的小屋':'布置我的小屋')):''
+    page(`<section class="porch">
+      <div class="logo"><h1>${[...'Twogether'].map((c,i)=>'<span style="transform:rotate('+[-6,4,-4,3,-2,5,-5,3,7][i]+'deg)">'+c+'</span>').join('')}</h1><b>Lion 的小家</b></div>
+      <div class="choices">${b(primary,(primary==='lion'?paw:house)+(primary==='world'?'继续回家':primary==='lion'?'和 Lion 玩':'进入小屋'),'play')}${extra}</div>
+      <button class="petLion" aria-label="摸摸 Lion"></button>
+      <nav>${b('homes','小屋管理')}${b(p?'friends':'open',p?'好友与来信':'收邀请')}</nav>
+      ${volatile?'<strong style="position:absolute;bottom:0;background:white">临时模式，请导出备份。</strong>':''}
+    </section>`,false)
+    const cat=$('.petLion')
+    cat.onclick=()=>{
+      if(cat.childElementCount>9)return
+      for(let i=-1;i<=1;i++){
+        const heart=document.createElement('i')
+        heart.textContent='♥';heart.style.setProperty('--dx',i*44+'px')
+        heart.style.animationDelay=(i+1)*.09+'s'
+        cat.append(heart);setTimeout(()=>heart.remove(),1350)
+      }
+    }
   }
+  window.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&!e.repeat&&!e.isComposing&&document.activeElement===document.body) $('.porch .play')?.click()
+  })
   const center=html=>page('<div class="panel center">'+html+'</div>')
   function edit(fresh){
-    let h=fresh?blank():p
-    center(`<em>MY HOME</em><h2>${fresh?'从一间小屋开始':'小家档案'}</h2>
-      <label>怎么称呼你？<input id="nick" maxlength="12" placeholder="给朋友看的昵称" value="${esc(h.name)}"></label>
+    const h=fresh?blank():{...p}
+    page(`<section class="moving"><div class="nest">
+      <div class="viewRoom"><h2 id="plate"></h2><div id="preview"></div>
+        <div class="bar">${b('paint','换墙色')}${b('fur','换毛色')}${b('lamp','开关灯')}</div></div>
+      <form><h2>${fresh?'搬进新家啦！':'换块小门牌'}</h2>
+      <label>你的昵称<input id="nick" maxlength="12" placeholder="取个昵称吧" value="${esc(h.name)}"></label>
+      <div class="row">${b('together','和猫咪住')}${b('solo','自己住')}</div>
+      <div id="catrow"><label>猫咪叫<input id="cat" maxlength="12" value="${esc(h.cat)}"></label></div>
+      <details ${fresh?'':'open'}><summary>改屋名，写张便签</summary>
       <label>家的名字<input id="title" maxlength="16" value="${esc(h.title)}"></label>
-      <label>谁住在这里？<select id="pet"><option value="y">和猫咪一起</option><option value="n" ${h.pet?'':'selected'}>先不养宠物</option></select></label>
-      <div id="catrow" ${h.pet?'':'hidden'}><label>猫咪名字<input id="cat" maxlength="12" value="${esc(h.cat)}"></label></div>
-      <label>给访客的便签<textarea id="note" maxlength="60">${esc(h.note)}</textarea></label>
-      <small>档案存在此浏览器。分享时以上内容会出现在卡片中，请使用昵称。</small>
-      <div class="row">${b('cancel','返回')}${b('finish','进屋布置','primary')}</div>`)
-    $('#pet').onchange=()=>$('#catrow').hidden=$('#pet').value==='n'
-    $('[data-a=finish]').onclick=()=>guard(()=>{
-      const next={...h,name:$('#nick').value.trim(),title:$('#title').value.trim(),pet:$('#pet').value==='y',cat:$('#pet').value==='y'?$('#cat').value.trim()||'团子':'团子',note:$('#note').value.trim()}
-      if(!next.name||!next.title)throw Error('先写下昵称和家的名字吧。')
-      api.invite(next)
-      if(fresh)data.homes.push(next);else Object.assign(p,next)
-      if(fresh)p=next
-      save();home()
-    })
+      <label>给访客的便签<textarea id="note" maxlength="60">${esc(h.note)}</textarea></label></details>
+      <small>存档保存在本机。分享卡片时，朋友能看到昵称、屋名、猫名和便签。</small>
+      <div class="row">${b('cancel','返回')}<button class="primary" type="submit">进屋布置</button></div></form>
+    </div></section>`,false)
+    const form=$('.moving form')
+    for(const btn of form.querySelectorAll('[data-a]'))btn.type='button'
+    const plate=()=>$('#plate').textContent=$('#title').value.trim()||'我的小屋'
+    function preview(){
+      plate()
+      $('#preview').innerHTML=room18(h)
+      $('#catrow').hidden=$('[data-a=fur]').hidden=!h.pet
+      for(const a of ['solo','together']){
+        const btn=$('[data-a='+a+']'),active=h.pet===(a==='together')
+        btn.classList.toggle('on',active);btn.setAttribute('aria-pressed',active)
+      }
+    }
+    $('#title').oninput=plate
+    for(const a of ['solo','together','paint','fur','lamp'])$('[data-a='+a+']').onclick=()=>{
+      if(a==='paint')h.theme=(h.theme+1)%3
+      else if(a==='lamp')h.night=!h.night
+      else if(a==='fur'){
+        h.coat=(h.coat+1)%4
+        if(h.decor)h.decor=[...h.decor.slice(0,4),'']
+      }else h.pet=a==='together'
+      preview()
+    }
+    preview()
+    form.onsubmit=e=>{
+      e.preventDefault()
+      guard(()=>{
+        const next={...h,name:$('#nick').value.trim(),title:$('#title').value.trim(),cat:h.pet?$('#cat').value.trim()||'团子':'团子',note:$('#note').value.trim()}
+        if(!next.name){$('#nick').focus();throw Error('先取个昵称吧。')}
+        if(!next.title){form.querySelector('details').open=true;$('#title').focus();throw Error('给小家起个名字吧。')}
+        api.invite(next)
+        if(fresh){data.homes.push(next);p=next}else Object.assign(p,next)
+        save();home()
+      })
+    }
   }
   const scenes=['奶油绿','杏花粉','晴空蓝'],coats=['白猫','橘猫','黑猫','灰猫'],gifts=['','一束花','一封信','小蛋糕']
   function room(h,g){return '<div id="scene">'+room18({...h,gift:g})+'</div>'}

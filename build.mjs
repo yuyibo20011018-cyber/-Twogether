@@ -1,3 +1,4 @@
+import { opening } from './scripts/opening.mjs'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { Script } from 'node:vm'
 import { fileURLToPath } from 'node:url'
@@ -16,7 +17,7 @@ const code = modules.map(path => {
 const game = [
   ';(() => {',
   ...code,
-  read('src/home/letters.js'), read('src/home/room.js'), read('src/home/entry.js'),
+  read('src/home/letters.js'), read('src/home/room.js'), opening(read('src/home/entry.js')),
   `if(typeof document!=="undefined" && document.body?.nodeType===1 && (!location.hash || /^#(home|TW18_|friends)/.test(location.hash)) && !document.querySelector('meta[name="twogether-local"]')) return home18()`,
   'const game = {}',
   'const registrations = [' + Array.from(names).join(',') + ']',

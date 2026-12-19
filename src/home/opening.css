@@ -1,0 +1,52 @@
+.porch,.moving{position:fixed;inset:0;overflow:auto;background:#ffe6ae url(data:image/webp;base64,VERANDA) 50% 52%/cover no-repeat;color:#65381f;font-family:ui-rounded,"Arial Rounded MT Bold","PingFang SC",system-ui,sans-serif}
+.porch{display:grid;grid-template-rows:54% 46%;justify-items:center;padding-right:51%}
+.logo{align-self:center;position:relative;text-align:center;transform:rotate(-4deg);top:8%;filter:drop-shadow(0 3px 0 #88462b45)}
+.logo h1{font:1000 min(8vw,16vh)/1.24 ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;letter-spacing:-.078em;color:#fff7d3;-webkit-text-stroke:.085em #834020;paint-order:stroke fill;text-shadow:0 .063em #a54e27,0 .09em #73331b;margin:0 .06em .09em 0}
+.logo h1 span{display:inline-block}
+.logo b{display:inline-block;border-radius:45% 30% 38% 35%;background:#b44d28;color:#fffadc;padding:.12em 1.35em;font-size:clamp(16px,min(2.1vw,4vh),40px);letter-spacing:.15em;box-shadow:0 0 0 3px #ffefbe;transform:rotate(2deg)}
+.choices{display:grid;gap:clamp(9px,2vh,24px);width:min(31vw,350px);align-self:center;justify-items:stretch}
+.porch button,.moving button{color:#69381e;background:#fff6de;border:2px solid #fffef3;border-radius:100px;box-shadow:0 4px #b67944,0 7px 12px #65260844;font-weight:800;transition:transform .14s;line-height:1.35}
+.porch button:hover,.moving button:hover{transform:translateY(-2px);background:#ffe7ad}
+.porch button:active,.moving button:active{transform:translateY(3px)}
+.porch .play,.moving .primary{background:linear-gradient(#ff9a46,#ef5c32);color:white;text-shadow:0 2px #a33717;border:3px solid #fff4cd;box-shadow:0 5px #ac471f,0 8px 16px #8b411e50}
+.porch .play:hover,.moving .primary:hover{background:#ee6228}
+.choices button{font-size:clamp(15px,min(1.45vw,3vh),22px);padding:.55em}
+.choices .play{font-size:clamp(19px,min(2vw,3.9vh),29px);letter-spacing:.08em}
+.porch svg{width:1.25em;height:1.25em;vertical-align:-.24em;margin-right:.45em}
+.porch nav{position:absolute;right:max(2vw,env(safe-area-inset-right));top:max(3vh,env(safe-area-inset-top));gap:12px}
+.porch nav button{padding:9px 15px;font-size:15px}
+.porch .petLion{position:absolute;left:66%;top:54%;transform:translate(-50%,-50%)!important;width:23%;height:37%;background:transparent!important;box-shadow:none;border:none;touch-action:manipulation}
+.petLion i{position:absolute;left:48%;top:20%;color:#ff6657;text-shadow:0 0 5px ivory;font:36px system-ui;animation:purr 1s ease-out forwards;pointer-events:none}
+@keyframes purr{to{opacity:0;transform:translate(var(--dx),-85px) rotate(16deg)}}
+.moving{padding:max(14px,3vh) 4vw;display:flex}
+.moving:before{content:'';position:fixed;inset:0;background:#70371547;backdrop-filter:blur(6px)}
+.nest{position:relative;display:grid;grid-template-columns:1.3fr 1fr;margin:auto;width:min(100%,1000px);background:#fff7de;border:5px solid ivory;box-shadow:0 8px 0 #cd904f,0 20px 65px #55270455;border-radius:36px;overflow:hidden}
+.viewRoom{display:grid;align-content:center;text-align:center;background:linear-gradient(#ffdda0,#ffefc9);padding:20px 3%}
+.viewRoom h2{transform:rotate(-3deg);margin:0 auto;background:#915735;color:#fff3d2;border-radius:14px;padding:5px 22px;font-size:22px;overflow-wrap:anywhere}
+.viewRoom svg{display:block;width:100%;max-height:50vh}
+.moving form{padding:clamp(18px,2.5vw,36px);align-self:center}
+.moving input,.moving textarea{font-size:16px;border:2px solid #efd6af;color:#573323;background:#fffdf6;min-height:42px;padding:8px 12px}
+.moving label,.moving summary{font-weight:bold}
+.moving summary{cursor:pointer;margin:8px 0}
+.moving .row{margin:8px 0 14px}
+.moving .on{background:#ffda91;border-color:#ac612e;box-shadow:0 3px #ac612e}
+.moving small{display:block;color:#795a41}
+@media(max-aspect-ratio:1/1){
+ .porch{background-position:74% 52%;grid-template-rows:36% 1fr;padding:0 0 max(5vh,env(safe-area-inset-bottom))}
+ .logo h1{font-size:min(16vw,11vh)}
+ .choices{width:min(70vw,320px);align-self:end}
+ .porch .petLion{left:59%;width:55%;height:30%}
+ .porch nav{top:max(12px,env(safe-area-inset-top));right:12px;gap:7px}
+ .porch nav button{font-size:13px;min-height:38px;padding:6px 11px}
+ .logo{top:16%}
+}
+@media(max-height:490px) and (orientation:landscape){
+ .choices{width:38vw;gap:10px}
+ .choices button,.porch nav button{padding:6px 12px;min-height:34px;font-size:14px}
+ .choices .play{font-size:17px}
+ .porch{grid-template-rows:48% 52%}
+}
+@media(max-width:740px){
+ .nest{display:block}.viewRoom svg{max-height:23vh}.viewRoom{padding:12px 2%}.viewRoom h2{font-size:16px}
+ .moving form{padding:16px}.moving h2{font-size:19px}.moving button{min-height:38px;padding:7px 11px}
+}
