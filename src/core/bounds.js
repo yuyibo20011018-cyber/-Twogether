@@ -2,6 +2,7 @@ export function registerCoreBounds(game) {
   // Door extension only on the street side. Furniture uses game.blocks separately.
   function insideShop(x, z) {
     if(game.visiting())return Math.abs(x)<6.55&&z> -5.62&&z<4.1||Math.abs(x)<1&&z>=4.1&&z<5.34
+    if(game.shop7==='park'&&game.parkInside12)return game.parkInside12(x,z)
     if(game.shop7==='mall'||game.shop7==='park')return Math.abs(x)<17.7&&z>-20.7&&z<4.1||Math.abs(x)<1.35&&z>=4.1&&z<5.35
     return (Math.abs(x) < 5.62 && z > -4.05 && z < 4.1) ||
       (Math.abs(x) < .78 && z >= 4.1 && z < 5.4);
