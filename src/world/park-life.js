@@ -84,7 +84,7 @@ export function registerParkLife(game){
     }
     A.souvenir=()=>{
       const b=bag(),items=[['风铃小礼帽','hat',0x267877,'戴上会轻轻叮当响'],['小风铃挂件','charm',0xf18b79,'挂在项圈上'],['乐园明信片','postcard',0xffe7a6,'寄给未来的自己']]
-      const rows=items.map(([name,k,c])=>b.owned[k]&&k!=='postcard'?['再戴上'+name,()=>life.wear(k,c,name)]:[name+' · '+PRICE[k],()=>life.buy('souvenir',name,c,k)])
+      const rows=items.map(([name,k,c])=>b.owned[k]&&k!=='postcard'?['再戴上'+name,()=>life.wear(k,c,name)]:k==='postcard'&&game.parkCard12?['寄自风铃乐园 · 明信片',()=>game.parkCard12.open()]:[name+' · '+PRICE[k],()=>life.buy('souvenir',name,c,k)])
       game.show('风铃纪念品店','货架上挂满会唱歌的小风铃。'+items.map(i=>i[0]+'：'+i[3]).join('；')+'。',[...rows,['只是看看',()=>{}]])
     }
     A.balloons=()=>{
