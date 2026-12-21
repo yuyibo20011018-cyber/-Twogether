@@ -1,11 +1,11 @@
 {
   "name": "twogether",
-  "version": "1.2.0-beta.19",
+  "version": "1.2.0-beta.20",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node build.mjs && node tests/smoke.cjs && node tests/modules.mjs && node tests/lan.mjs && node tests/smart.mjs && node tests/letters18.cjs && node tests/world19.cjs",
+    "test": "node build.mjs && node tests/smoke.cjs && node tests/modules.mjs && node tests/lan.mjs && node tests/smart.mjs && node tests/letters18.cjs && node tests/world19.cjs && node tests/catch20.cjs && node tests/compare20.cjs && node tests/angling20.cjs",
     "release:check": "node build.mjs && node scripts/release.mjs check",
     "release:prepare": "npm test && node scripts/release.mjs prepare"
   }

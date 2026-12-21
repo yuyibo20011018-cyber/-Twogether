@@ -172,9 +172,14 @@ export function registerCoreBoot(game) {
     if(demo==="#race17")game.garage17()
     if(demo==="#bonds17")game.bonds17()[0].go()
     if(demo==="#visit17")game.enterHouse(17)
+    if(demo==='#aquarium20')game.afterStart9=()=>game.aquarium20()
+    if(demo==='#compare20')game.afterStart9=()=>game.compare20()
+    if(demo==='#mischief20')game.afterStart9=()=>game.mischief20()
+    const card=demo.replace(/^#world-[0-9a-f]{32}~fish20-/,'#fish20-')
+    if(card.startsWith('#fish20-'))game.afterStart9=()=>game.openCatchLink20(card)
     requestAnimationFrame(game.tick);
     setInterval(() => {
-      if (document.hidden || game.dialog.open || game.playing9 || game.level >= 5) return;
+      if (document.hidden || game.dialog.open || game.compareOpen20 || game.playing9 || game.level >= 5) return;
       game.data.time++;
       if (game.data.time % 60 === 0) {
         game.data.litter++;

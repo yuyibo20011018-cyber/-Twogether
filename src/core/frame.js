@@ -12,6 +12,7 @@ export function registerCoreFrame(game) {
     let dt = Math.min(.33, (time - game.last) / 1000);
     game.last = time;game.dt8=dt;
     if (game.dialog.open || game.playing9 && game.paused9 || game.E13.paused) dt = 0;
+    if(game.compareOpen20){game.resetTiming();return requestAnimationFrame(tick)}
     game.clock += dt;
     game.smart16.tick(dt);
     if (game.dialog.open) { game.resetTiming(); return requestAnimationFrame(tick); }
@@ -93,6 +94,7 @@ export function registerCoreFrame(game) {
     game.activityTick13(dt);
     if (game.E13.paused && game.E13.props?.id === 'pier19') game.E13.props.play(game.E13.elapsed);
     game.poseTick13();
+    if(game.mischiefActive20)game.tickMischief20(dt)
     if (game.petObj10) {
       game.petObj10.position.copy(p);
       game.petObj10.rotation.y = game.cat.rotation.y;
@@ -152,6 +154,7 @@ export function registerCoreFrame(game) {
     game.map15();
     game.drawDoors();
     if(game.profile19)game.hud19();else game.dayViewTick()
+    game.activitiesTick20()
     if ((game.level < 5 || game.level === 7) && !game.mini10 && !game.hideLabels && !game.E13.running) game.labels();
     let b = game.$('#say');
     if (b.hidden !== game.clock > game.until) b.hidden = game.clock > game.until;

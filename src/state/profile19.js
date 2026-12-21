@@ -25,7 +25,7 @@ export function registerProfile19(game) {
   }
 
   const key = 'twogether.homes.v1'
-  const id = /^#(?:soft-)?world-([a-f0-9]{32})$/.exec(hash)?.[1]
+  const id = /^#(?:soft-)?world-([a-f0-9]{32})(?:~fish20-F20_[a-zA-Z0-9_-]{12,300})?$/.exec(hash)?.[1]
   const prefix = 'twogether.world.v1.' + id + '.'
   const seen = new Map()
   let api, snapshot, locked = false

@@ -127,5 +127,11 @@
   "ui/day-view",
   "actors/avatar19",
   "world/cottage19",
-  "home/world19"
+  "home/world19",
+  "state/catch20",
+  "activities/aquarium20",
+  "activities/compare20",
+  "activities/mischief20",
+  "world/tank20",
+  "ui/activities20"
 ]

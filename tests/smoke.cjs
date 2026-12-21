@@ -196,6 +196,7 @@ Object.assign(global, {
   require("./supper15.cjs")(runtime)
   require("./lake15.cjs")(runtime)
   require("./verify17.cjs")(runtime,step)
+  require("./mischief20.cjs")(runtime,step)
   require("./park-layout.cjs")(runtime);
   require("./park-rides.cjs")(runtime);
   require("./park-games.cjs")(runtime);

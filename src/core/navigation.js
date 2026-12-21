@@ -1,5 +1,5 @@
 export function registerCoreNavigation(game) {
-  function go(l, x = l === 4 ? 3.55 : l === 0 ? 9.91 : l === 2 ? 5.21 : l === 3 ? .49 : -1.53, z = l === 4 ? .36 : l === 0 ? 13.4 : l === 2 ? 4.32 : l === 3 ? 3.57 : 1) {
+  function go(l, x = l === 4 ? 3.55 : l === 0 ? 9.91 : l === 2 ? 5.21 : l === 3 ? .49 : -1.53, z = l === 4 ? .36 : l === 0 ? 13.4 : l === 2 ? 4.32 : l === 3 ? 3.57 : l === 1 ? .78 : 1) {
     game.closeDinner10?.()
     game.closePortrait9?.()
     game.clearDrive9()
@@ -67,6 +67,7 @@ export function registerCoreNavigation(game) {
     }
     if(l===0||l===4)game.parkedCar11()
     game.batch(game.world, l === 4);
+    if(l===1||l===7&&game.shop7==="cottage19")game.buildTank20?.()
     if (game.data.tidy === game.day()) game.crumbs.forEach(o => o.visible = false);
     if (l === 4) game.hideLabels = true;
     if (l === 0 && !game.E13.running) game.hideLabels = false;

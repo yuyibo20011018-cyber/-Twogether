@@ -8,6 +8,7 @@ export function registerTasksPlanner(game) {
     if (game.E13.running && j) {
       game.$('#activityName13').textContent = j.name + (!q.instant10 && game.E13.queue.length > 1 ? ' · 待办 ' + (game.E13.queue.length - 1) : '');
       game.$('#activityInfo13').textContent = (game.E13.paused ? '已暂停 · ' : game.E13.stage === 'travel' ? '正在前往 · ' : '') + (game.E13.summary || '') + (game.E13.stage === 'action' ? '  ' + game.time13(q.seconds - game.E13.elapsed) : '');
+      game.$('#stop13').textContent = q.id==='fish'&&q.manual?'收竿':'结束';
       game.$('#pause13').textContent = game.E13.paused ? '继续' : '暂停';
     }
   }
@@ -272,7 +273,7 @@ export function registerTasksPlanner(game) {
   }
   function stop13() {
     if (!game.E13.running) return;
-    if(game.E13.queue[0]?.instant10){game.E13.queue.shift();game.persist13()}
+    if(game.E13.queue[0]?.instant10){game.fishingRecap20(game.E13.props);game.E13.queue.shift();game.persist13()}
     game.E13.running = false;
     game.E13.paused = false;
     game.E13.retry = null;
@@ -311,6 +312,7 @@ export function registerTasksPlanner(game) {
       game.data.history13 = game.data.history13.slice(0, 60);
       game.save();
     }
+    if(q.instant10)game.fishingRecap20(game.E13.props)
     cleanProps13();
     game.wake();
     game.E13.queue.shift();

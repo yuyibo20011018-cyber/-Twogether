@@ -43,6 +43,7 @@ module.exports=(g,run)=>{
  for(let i=0;i<1200 && g.E13.running && !g.E13.paused;i++){
    run()
    const p=g.E13.props
+   if(p?.stage==='aim') g.$('#hookNow').onclick()
    if(p?.stage==='wait'&&spots.size<3){
      p.tabs[spots.size].onclick()
      spots.add(p.spot)

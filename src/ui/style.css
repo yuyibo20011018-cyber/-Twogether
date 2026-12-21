@@ -366,3 +366,19 @@ dialog .dialogue7 h2{font:700 24px LionSerif,serif;color:#225846}
 #phone16 p,#phone16 h4{margin:10px 0}
 #phone16 footer{border-top:1px solid #d6d8cb;padding-top:12px;margin-top:12px}
 #phone16 small{display:block;margin-top:6px}
+
+/* Activity shortcuts in the existing room and lake HUD. */
+#play20:not([hidden]){position:fixed;display:flex;gap:2px;z-index:23;right:max(14px,env(safe-area-inset-right));top:calc(82px + env(safe-area-inset-top));padding:4px;border:1px solid #fffef1;border-radius:22px;box-shadow:0 4px 17px #153a3526;background:#fffbebf5}
+body.lionDay #play20,body.private19 #play20{left:max(14px,env(safe-area-inset-left));top:calc(70px + env(safe-area-inset-top));right:auto}
+#play20 button{display:grid;gap:1px;justify-items:center;align-content:center;min-width:52px;min-height:52px;font:700 13px/1.3 system-ui;color:#295548;border-radius:17px;padding:3px}
+#play20 svg{width:26px;height:26px}
+#play20 button:hover,#play20 button:focus-visible{background:#ffe2a6}
+body.swat20 #play20,body.mini10 #play20,body.summerView #play20,body.road9 #play20{display:none!important}
+@media(max-width:770px),(max-height:510px){
+  #play20:not([hidden]){right:max(9px,env(safe-area-inset-right));top:calc(62px + env(safe-area-inset-top));border-radius:18px;padding:3px;gap:0}
+  #play20 button{min-width:44px;min-height:44px;font-size:12px}
+  #play20 svg{width:22px;height:22px}
+}
+@media(max-width:520px){
+  body.lionDay #play20:not([hidden]){display:grid;grid-template-columns:repeat(2,44px);top:calc(111px + env(safe-area-inset-top));left:max(9px,env(safe-area-inset-left));right:auto}
+}
