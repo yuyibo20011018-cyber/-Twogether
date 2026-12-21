@@ -34,6 +34,13 @@ export function registerFishingBank21(game) {
     const w = Math.abs(dx)*1.44 + Math.abs(dz)*1.06
     const d = Math.abs(dz)*1.44 + Math.abs(dx)*1.06
     if (a - w <= 5) return false
+    // Include the broken shelf around each main rock in all three lanes.
+    // The angler can still cast obliquely into a channel between two reefs.
+    if (a > 90 && b < -40 && game.reefs23) {
+      for (const [rx, rz, r] of game.reefs23) {
+        if (Math.abs(a-rx) <= w + 1.56*r && Math.abs(b-rz) <= d + 1.32*r) return false
+      }
+    }
     // Mooring platform, dinghy and SUP beside the western boardwalk.
     if (a - w <= 13.5 && b + d >= -23.4 && b - d <= -14.6 && a + w >= 7.8) return false
     if (a - w <= 7.66 && b + d >= -21.12 && b - d <= -16.6) return false
@@ -47,7 +54,15 @@ export function registerFishingBank21(game) {
     for (const [dx, dz] of directions) {
       if (!clearLane(x,z,dx,dz)) continue
       const {name, spot} = district(x,z)
-      return {name, spot, x, z, dx, dz, angle:Math.atan2(dz, dx), rise:game.bridgeRise12(x,z)}
+      // Extend the cast where the terrain allows it. Check every half metre
+      // along all three lanes, so a long throw cannot skip an intervening dock.
+      const rise = game.bridgeRise12(x,z)
+      let reach22 = 0
+      for (let d=.5; d<=3+Math.floor(rise*2); d+=.5) {
+        if (!clearLane(x+d*dx,z+d*dz,dx,dz)) break
+        reach22=d
+      }
+      return {name, spot, x, z, dx, dz, reach22, angle:Math.atan2(dz, dx), rise}
     }
     return null
   }
@@ -102,12 +117,11 @@ export function registerFishingBank21(game) {
     return true
   }
 
-  // The fishing simulation runs along +X in the painted view. In the live
-  // view rotate the same rig about the player for this render only. No physics,
-  // collision or save coordinates change, and no geometry is duplicated.
+  // Local +X is down the line and local +Z is the angler's right.
+  // The camera, reel and line all use the same bank-to-world transform.
   game.bankView21 = p => {
     const bank = p?.bank21
-    if (!bank || !p.near || (!bank.angle && !bank.rise)) return
+    if (!bank || (!bank.angle && !bank.rise)) return
     const {x,z,dx,dz,angle,rise} = bank
     const rig = p.bankRig21 ??= new game.T.Group()
     rig.rotation.y = -angle

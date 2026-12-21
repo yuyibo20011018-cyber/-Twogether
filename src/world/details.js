@@ -23,12 +23,12 @@ export function registerWorldDetails(game) {
       range,
       label
     } of game.pins) {
-      let q = point.clone().project(game.cam),
+      let q = point.clone().project(game.viewCam22||game.cam),
         x = (q.x + 1) * innerWidth / 2,
         y = (1 - q.y) * innerHeight / 2;
       let hot = label === ['', '自动饮水机', '逗猫棒', '换鞋', '连廊尽头', '向左进庭院', '进客厅'][game.stepNo];
       let far = Math.hypot(point.x - game.cat.position.x, point.z - game.cat.position.z) > range;
-      let h = game.level === 0 && label.startsWith("佛堂") && !game.opened || game.hideLabels && !hot || far && game.zoom < 1.65 && !hot && !(game.level === 4 && game.wide11) || x < 38 || (innerWidth <= 660 && innerHeight > 570 ? y < 205 : x < 310 && y < 209) || x > innerWidth - 67 || y < 85 || y > innerHeight - 98 || !hot && placed.some(([a, b]) => Math.abs(a - x) < 65 && Math.abs(y - b) < 35);
+      let h = q.z>1 || q.z< -1 || game.level === 0 && label.startsWith("佛堂") && !game.opened || game.hideLabels && !hot || far && game.zoom < 1.65 && !hot && !(game.level === 4 && game.wide11) || x < 38 || (innerWidth <= 660 && innerHeight > 570 ? y < 205 : x < 310 && y < 209) || x > innerWidth - 67 || y < 85 || y > innerHeight - 98 || !hot && placed.some(([a, b]) => Math.abs(a - x) < 65 && Math.abs(y - b) < 35);
       el.hidden = h;
       if (!h) {
         placed.push([x, y]);

@@ -9,7 +9,7 @@
     ready = false;
   retry.textContent = lionSoft ? '以普通模式重试' : '兼容模式启动';
   retry.onclick = () => {
-    const home=location.hash.match(/^#(?:soft-)?(world-[0-9a-f]{32}|tour19-TW18_[a-zA-Z0-9_-]+)$/)
+    const home=location.hash.match(/^#(?:soft-)?(fish|(?:walk|home|bridge|willow|causeway|pavilion|lotus)22|(?:waters|shop|bay|river|pit|sea|lake)23|world-[0-9a-f]{32}|tour19-TW18_[a-zA-Z0-9_-]+)$/)
     location.hash = home ? (lionSoft?'':'soft-')+home[1] : lionSoft ? 'normal' : 'soft';
     location.reload();
   };

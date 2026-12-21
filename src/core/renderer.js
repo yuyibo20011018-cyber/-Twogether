@@ -4,10 +4,12 @@ export function registerCoreRenderer(game) {
       const canvas = document.createElement('canvas');
       const context = canvas.getContext('webgl2', {
         alpha: true,
+        failIfMajorPerformanceCaveat: true,
         antialias: true,
         preserveDrawingBuffer: false
       }) || canvas.getContext('webgl2', {
         alpha: true,
+        failIfMajorPerformanceCaveat: true,
         antialias: false,
         preserveDrawingBuffer: false
       });

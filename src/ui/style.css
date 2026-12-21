@@ -282,7 +282,6 @@ body>canvas{cursor:grab}body>canvas:active{cursor:grabbing}
 #destinations[hidden],#fishView[hidden],.stepGate[hidden]{display:none!important}
 @media(max-width:940px){#destinations{left:10px;top:108px;font-size:14px;padding:9px 13px}}
 @media(max-width:940px) and (orientation:landscape){#destinations{left:206px;top:9px}}
-#summerBank{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
 body.summerView{background:transparent}
 body.summerView #district,body.summerView #fold18,body.summerView #pins,body.summerView #nav10,body.summerView #home15{display:none!important}
 body.summerView #fishControls:not([hidden]){bottom:max(4%,env(safe-area-inset-bottom));width:min(248px,62vw);padding:10px 16px}
@@ -440,3 +439,65 @@ canvas.prizeLake21[data-grade21="2"]{--tint21:#ab7338}
 body.trophy21 #skyFX{display:none!important}
 #trophy21 .story21{color:#bcfbe6;letter-spacing:.06em;font-size:clamp(12px,2vh,18px);margin-bottom:1vh}
 @media(max-height:550px){#trophy21 .story21{display:none}}
+
+#eyes22{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(99px + env(safe-area-inset-bottom));z-index:19;border:1px solid #fffbed80;color:#fffbed;background:#133732da;box-shadow:0 2px 12px #10282829;padding:10px 16px;border-radius:24px;min-height:42px;font:600 14px system-ui;cursor:pointer}
+#eyes22[hidden],body:is(.inShot9,.angling21,.road9,.swat20,.mini10) #eyes22{display:none!important}
+@media(max-width:520px){#eyes22{bottom:calc(94px + env(safe-area-inset-bottom));right:10px;padding:8px 12px;font-size:13px}}
+@media(max-height:510px){#eyes22{bottom:calc(80px + env(safe-area-inset-bottom));right:10px;font-size:13px}}
+
+/* The water chart shares the home dialog but keeps its own touch spacing. */
+dialog:has(#waters23){width:min(890px,96vw);max-height:94dvh;padding:clamp(10px,2vw,24px);background:#fffcf0;color:#18413e;overflow:auto}
+dialog:has(#waters23) section{padding:0;margin:0;max-width:none;width:100%}
+#waters23{font-size:14px;text-align:left}
+#waters23 header,#waters23 footer,#waters23 .when23{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#waters23 button{border:0;min-height:38px;padding:7px 13px;font-weight:600;line-height:1.26;font-family:inherit;font-size:14px;color:#215958;background:#e1eee3;box-shadow:none;border-radius:14px;margin:0;cursor:pointer}
+#waters23 header strong{font-size:22px;letter-spacing:.08em;margin-right:auto}
+#waters23 header span{font-size:13px;color:#47726c}
+#waters23 header button{background:#ffd78f;color:#5a3c21}
+#waters23 .sheet23{display:grid;grid-template-columns:1.63fr 1fr;gap:18px;margin:12px 0;align-items:center}
+#waters23 article{display:grid;gap:9px}
+#waters23 h3,#waters23 p{margin:0}
+#waters23 h3{font-size:21px;color:#204946}
+#waters23 p{font-size:14px;line-height:1.5;min-height:3em}
+#waters23 small{color:#57736e;line-height:1.45;font-size:12px}
+#waters23 .chart23{position:relative;aspect-ratio:510/355;isolation:isolate;overflow:hidden;border:2px solid #d0ddbc;border-radius:18px}
+#waters23 .chart23 svg{position:absolute;width:100%;height:100%;inset:0;z-index:-1}
+#waters23 .chart23 button{position:absolute;transform:translate(-50%,-50%);background:#fffdf2;color:#28524a;font-weight:700;border:2px solid #ffffed;white-space:nowrap;box-shadow:0 3px 6px #17494947;min-height:34px;padding:5px 10px}
+#waters23 .chart23 button[aria-pressed=true]{background:#145252;color:#fff7dd;border-color:#ffe5a2;z-index:1}
+#waters23 .chart23 button:after{content:"";position:absolute;bottom:-8px;left:45%;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid #fffdf2}
+#waters23 .catch23{display:grid;gap:4px}
+#waters23 .catch23 div{display:flex;justify-content:space-between;padding:4px 10px;background:linear-gradient(90deg,#b3e1ca var(--chance),#edf3e8 var(--chance));border-radius:8px;font-size:14px}
+#waters23 .depart23{color:#fff7d8;font-size:16px;background:#145753;min-height:45px}
+#waters23 .when23 button,#waters23 footer button{flex:auto}
+#waters23 footer button:last-child{background:#efe6ce}
+#fishControls .bar23 button[hidden]{display:none!important}
+#fishControls .bar23 button:last-child{color:#164645!important;background:#fff0c6!important;padding:5px 12px!important}
+#fishControls .place21 .fishInfo23{font-size:13px;color:white;text-shadow:0 1px 3px #04282d;background:#0c3b43a6;border-radius:11px;padding:4px 8px;width:fit-content;margin-top:5px}
+@media(max-width:830px){#fishControls .bar23.spots21{top:calc(var(--top21) + 86px)}}
+@media(max-width:700px){
+ #waters23 .sheet23{grid-template-columns:1fr;gap:10px;margin:9px 0}
+ #waters23 article{gap:6px}#waters23 article h3{font-size:17px}
+ #waters23 p{font-size:13px;min-height:0}#waters23 header strong{font-size:17px}#waters23 header span{font-size:12px}
+ #waters23 .chart23{max-height:33dvh;min-height:197px;width:100%}
+ #waters23 .chart23 button{font-size:12px;min-height:31px;padding:4px 6px}
+ #waters23 button{font-size:13px;padding:7px 9px}
+ #waters23 footer{gap:4px}#waters23 footer button{font-size:12px;padding:5px 6px}
+ #waters23 .catch23 div{padding:3px 9px;font-size:13px}
+ #fishControls .place21 .fishInfo23{font-size:12px;line-height:1.35}
+ #fishControls .bar23.spots21{top:calc(var(--top21) + 100px)}
+ #fishControls .bar23.spots21 button{min-width:46px;font-size:12px!important;padding:5px!important}
+ #fishControls .bar23.spots21 button:last-child{padding:5px!important}
+}
+@media(max-width:385px){#fishControls .bar23.spots21{top:calc(var(--top21) + 132px)}}
+@media(max-height:500px) and (min-width:570px){
+ #fishControls .bar23.spots21{top:var(--top21);left:49%;transform:translateX(-50%)}
+ #fishControls .bar23.spots21 button{min-width:44px;padding:3px!important}
+ #fishControls .place21{max-width:30vw}
+}
+
+#waters23 header{padding-right:40px}
+@media(max-width:540px){
+ #waters23 header{display:grid;grid-template-columns:1fr auto;gap:2px 5px}
+ #waters23 header span{grid-column:1}
+ #waters23 header button{grid-area:1 / 2 / 3 / 3}
+}

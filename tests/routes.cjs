@@ -35,7 +35,7 @@ module.exports=(g,run)=>{
  g.quick13('fish',true)
  let misses=0,successes=0,losses=0
  const spots=new Set()
- for(let k=0;k<18;k++){
+ for(let k=0;k<g.species10.length;k++){
    const model=g.fishModel13(k)
    assert(model.children.length>4)
    model.removeFromParent()

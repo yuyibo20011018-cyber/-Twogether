@@ -6,6 +6,32 @@ export function registerActivitiesFishing(game) {
     ['黄颡鱼',9,26],['黑鱼',22,49],['鳊鱼',16,34],['河虾',4,10],['小龙虾',7,14],
     ['河蟹',5,12],['泥鳅',9,21],['鳗鲡',28,65],['银鱼',6,14]
   ].map((a,i)=>[...a,i%3]);
+  // Append only. The original 18 indices, cm limits and ranked codes never
+  // move. Habitat is separate from the three classic reel profiles (spot).
+  // Name, cm bounds, primary habitat, mass curve, 3D body and pigments.
+  const newcomers=[
+    ['马口鱼',9,26,'river',10,[1.25,.252,.161,0x275c62,0x8fbfbc,0xf7edda,0xcf6245]],
+    ['江团',27,92,'river',11,[1.25,.316,.242,0x35414e,0x8f9fac,0xece6d6,0x766679]],
+    ['赤眼鳟',17,55,'river',12,[1.25,.293,.218,0x4f5542,0xbab48b,0xf3e6cb,0xbc5335]],
+    ['罗非鱼',14,46,'pit',21,[1.25,.554,.255,0x31473e,0x85977c,0xded9ba,0x9c644b]],
+    ['镜鲤',25,89,'pit',19,[1.25,.474,.329,0x473529,0xbb8042,0xf4dca6,0x8d4b31]],
+    ['加州鲈',18,53,'pit',16,[1.25,.403,.272,0x273d28,0x82985c,0xede6c6,0x537046]],
+    ['黑鲷',16,56,'sea',21,[1.25,.515,.217,0x162834,0x798791,0xdadbd8,0x323d43]],
+    ['真鲷',18,72,'sea',21,[1.25,.502,.247,0x8e3d3b,0xe08e86,0xf9e8dc,0xbc413f]],
+    ['鲐鱼',16,43,'sea',11,[1.25,.253,.213,0x174457,0x70a6a5,0xeff3ed,0x4e6877]],
+    ['鲅鱼',30,115,'sea',6.2,[1.25,.216,.185,0x112840,0x779cba,0xe9f1f5,0x31516b]],
+    ['黄姑鱼',15,48,'sea',15,[1.25,.331,.211,0x75603b,0xdab766,0xffedbd,0xd18b3f]],
+    ['石斑鱼',21,83,'sea',18,[1.25,.452,.335,0x3d3029,0xb27e60,0xe2c5a1,0x824633]],
+    ['鳙鱼',27,98,'lake',14,[1.25,.417,.315,0x2f363d,0x919b9e,0xe0e4de,0x505968]],
+    ['湖鲚',8,23,'lake',4.8,[1.25,.161,.096,0x456778,0xb0d6df,0xf4ffff,0x95afb1]],
+    ['团头鲂',13,46,'lake',20,[1.25,.559,.191,0x2f4550,0x97afaf,0xf4f0dc,0x596879]]
+  ];
+  for(const [name,low,high] of newcomers)species.push([name,low,high,species.length%3]);
+  game.fishTraits23=newcomers;
+  const areas={river:'河道',lake:'湖泊',bay:'洄水湾',sea:'近海',pit:'黑坑'};
+  game.speciesWater23=kind=>newcomers[kind-18]?.[3]||'lake';
+  game.speciesArea23=kind=>kind<18?names[species[kind]?.[3]]:areas[game.speciesWater23(kind)];
+  game.catchArea23=f=>Object.hasOwn(areas,f.water23)?areas[f.water23]:game.speciesArea23(f.kind);
   game.species10=species;
   game.fishSpots10=names;
   const tips=['浅滩 · 稳稳收线','急流 · 小心连续冲刺','深水 · 留力遛大鱼'];
@@ -22,70 +48,13 @@ export function registerActivitiesFishing(game) {
     else if(['aim','wait','cast'].includes(p.stage))p.changeSpot(i);
     else game.speak('下一竿去'+names[i]);
   };
-  function paintShore(p){
-    if(game.paintShore21?.(p))return;
-    const sky=game.$('#summerBank'),layer=p.scenery;
-    if(p.near||!sky?.width||!sky?.height||!layer?.getContext){if(layer)layer.hidden=true;return}
-    layer.hidden=false;
-    const key=[sky.width,sky.height,p.spot].join('/');
-    if(key===p.backdrop)return;
-    p.backdrop=key;
-    game.canvas.before(layer);
-    const c=layer.getContext('2d');
-    layer.width=sky.width;layer.height=sky.height;
-    const w=820*layer.width/layer.height,spot=p.spot;
-    let seed=612;
-    const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-    c.scale(layer.height/820,layer.height/820);
-    const dot=(x,y,a,b,t,color)=>{
-      c.fillStyle=color;c.beginPath();c.ellipse(x,y,a,b,t,0,Math.PI*2);c.fill()
-    };
-    const stem=(x,y,u,v,d,color)=>{
-      c.strokeStyle=color;c.lineWidth=d;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()
-    };
-    if(spot===0){
-      for(let j=0;j<41;j++){
-        const x=w*(.25*rand()-.03),h=125+rand()*238;
-        for(let y=0;y<h;y+=10){
-          const u=x+Math.sin(y/72)*18;
-          stem(u,y,x+Math.sin((y+10)/72)*18,y+10,1.3,'#487b4e');
-          dot(u+(y%20?-6:6),y,3.6,14,y%20?.48:-.48,['#7fb838','#35764c','#a8ce52'][j%3]);
-        }
-      }
-      for(let i=0;i<19;i++){
-        const x=w*(.02+rand()*.25),y=641+rand()*100;
-        dot(x,y+3,29,8,.04,'#174342aa');dot(x,y,29,8,.04,i%3?'#508d50':'#97c44c');
-        if(i%4===0)for(let n=-2;n<=2;n++)dot(x+n*4,y-9,5,12,n*.36,n%2?'#f4a7a6':'#ffefdf');
-      }
-    }else if(spot===1){
-      c.fillStyle='#f6b75c36';c.fillRect(0,0,w,820);
-      for(let i=0;i<140;i++){
-        const x=w*(i%2?rand()*.23:1-rand()*.22),y=620+rand()*240,h=98+rand()*226,d=rand()*57;
-        stem(x,y,x+d,y-h,2.4,'#816b38');
-        dot(x+d,y-h,6,29,d/h,i%3?'#ffefca':'#dcad67');
-        dot(x+d*.4,y-h*.36,5,43,.56,i%2?'#a2a835':'#4d763d');
-      }
-    }else{
-      const g=c.createLinearGradient(0,0,0,820);
-      ['#413074bc','#f98f6a80','#5d436d8c','#0e2b58d1'].forEach((color,i)=>g.addColorStop([0,.33,.68,1][i],color));
-      c.fillStyle=g;c.fillRect(0,0,w,820);
-      for(let i=0;i<85;i++)dot(rand()*w,rand()*163,1,1,0,'#fffbdbbc');
-      for(let i=4;i>=0;i--)dot(w*.27,136,43+i*16,43+i*16,0,i?'#ffd49a23':'#fff7cf');
-      for(let i=0;i<155;i++){
-        const y=575+rand()*245;
-        dot(w*.27+(rand()-.5)*(y-415)*.4,y,rand()*24,1.4,0,'#ffd19180');
-      }
-    }
-  }
   function setupShore(p,panel){
-    p.scenery=document.createElement('canvas');
-    p.scenery.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1';
     const row=document.createElement('div');
     row.style.cssText='display:flex;gap:4px;margin-bottom:7px';
     panel.prepend(row);
     p.tabs=names.map((label,i)=>{
       const b=document.createElement('button');
-      b.textContent=label;b.style.cssText='font-size:12px;flex:1;border-radius:12px;padding:6px 0;color:#fff7e1;box-shadow:none;white-space:nowrap';
+      b.textContent=p.bank21?(i===p.spot?p.bank21:game.banks21.find(b=>b.spot===i)).name:label;b.style.cssText='font-size:12px;flex:1;border-radius:12px;padding:6px 0;color:#fff7e1;box-shadow:none;white-space:nowrap';
       b.onclick=()=>{
         if(!p.bank21)return p.changeSpot(i);
         if(p.spot===i||p.stage!=='aim'||game.E13.paused||game.trophyOpen21)return;
@@ -129,23 +98,22 @@ export function registerActivitiesFishing(game) {
   function throwLine(p){
     const power=p.castPower=castPower(p);
     p.castX=2.18+power*2.08;
-    p.castOffset=p.lane*(p.near?1:-1)*.93;
+    p.castOffset=p.lane*.93;
     p.error=Math.hypot(2.08*(power-p.targetPower),.93*(p.lane-p.targetLane));
     p.chargeAt=null;p.stage='cast';p.t=game.clock;p.next=p.t+.67+.48*power;
     p.recast=true;
     game.E13.summary=p.error<.26?'正中鱼群！':'抛竿入水';
   }
   function skitter(p,stage,t){
-    paintShore(p);
     const o=p.shadow,aim=stage==='aim';
     p.landing.visible=aim;
-    if(aim)p.landing.position.set(p.x+2.18+castPower(p)*2.08,-.20,p.z+p.lane*(p.near?1:-1)*.93);
+    if(aim)p.landing.position.set(p.x+p.reach22+2.18+castPower(p)*2.08,-.176,p.z+p.lane*.93);
     o.visible=aim||stage==='cast'||stage==='wait'||stage==='bite';
     if(!o.visible)return;
     const a=stage==='wait'?Math.max(0,1-t/Math.max(.1,p.next-p.t)):stage==='bite'?0:1;
     const drift=[.7,2.5,1.2][p.spot];
-    o.position.set(p.x+.31+p.castX+(2.18+2.08*p.targetPower-p.castX)*a,-.209,
-      p.z+p.castOffset+(p.targetLane*(p.near?1:-1)*.93-p.castOffset)*a+Math.sin(game.clock*drift)*(.06+a*.15));
+    o.position.set(p.x+p.reach22+.18+p.castX+(2.18+2.08*p.targetPower-p.castX)*a,-.188,
+      p.z+p.castOffset+(p.targetLane*.93-p.castOffset)*a+Math.sin(game.clock*drift)*(.06+a*.15));
     o.rotation.y=Math.PI+.26*Math.sin(t*9)+.47*a*Math.cos(t*drift);
     o.scale.setScalar([.74,.9,1.16][p.spot]);
   }
@@ -178,14 +146,14 @@ export function registerActivitiesFishing(game) {
         f.timer=f.run?[.69,.48,1.04][p.spot]+Math.random()*.38:[1.69,.82,1.55][p.spot]+Math.random()*1.15;
         if(f.run){
           f.dir*=-1;
-          if(p.bank21)f.timer*=[4,5,8,16].includes(p.kind)?1.22:[2,12,13,14,17].includes(p.kind)?.81:1;
+          if(p.bank21)f.timer*=[4,5,8,16,19,22,24,27,29,30].includes(p.kind)?1.22:[2,12,13,14,17,18,26,31].includes(p.kind)?.81:1;
           f.deflected21=false;
           f.burst21=f.timer;
-          f.leap21=([12,13,14,17].includes(p.kind)?.18:[3,6,7,10].includes(p.kind)?.88:.51)+.32*f.energy;
+          f.leap21=([12,13,14,17,19,29].includes(p.kind)?.18:[3,6,7,10,18,20,23,26,27].includes(p.kind)?.88:.51)+.32*f.energy;
         }
       }
       // A counter-steer cushions a run and tires the fish without replacing reel control.
-      const braced=f.run&&p.lean===f.dir*(p.near?-1:1);
+      const braced=f.run&&p.lean===-f.dir;
       const pull=f.run?([.235,.298,.278][p.spot]+.09*f.power)*(.62+.38*f.energy)*(braced?.80:1):0;
       f.tension+=d*((f.held?.29:-.34)+pull+.035*Math.sin(f.age*4.5));
       if(f.tension>=1)return '断线了，冲刺时松开收线';
@@ -306,7 +274,7 @@ export function registerActivitiesFishing(game) {
       if(p.fight){
         const f=p.fight;
         p.lean=p.lean===dir?0:dir;
-        if(p.bank21&&f.run&&!f.deflected21&&p.lean===f.dir*(p.near?-1:1)&&f.burst21-f.timer<.56){
+        if(p.bank21&&f.run&&!f.deflected21&&p.lean===-f.dir&&f.burst21-f.timer<.56){
           f.deflected21=true;
           f.energy=Math.max(0,f.energy-.085);
           f.distance=Math.max(.08,f.distance-.26);
@@ -382,7 +350,6 @@ export function registerActivitiesFishing(game) {
     p.reset=()=>{
       game.closeTrophy21?.(p);
       game.cleanTackle21?.(p);
-      game.cleanShore21?.(p);
       window.removeEventListener?.('keydown',down,true);
       window.removeEventListener?.('keyup',up,true);
       window.removeEventListener?.('blur',cancel);
@@ -392,7 +359,7 @@ export function registerActivitiesFishing(game) {
       cancel();toggle.remove();button.style.boxShadow='';button.disabled=false;
       tackle.before(button);tackle.remove();css.remove();
       button.onclick=button.onpointerdown=button.onpointerup=button.onpointercancel=button.onlostpointercapture=null;
-      readout.remove();bar.remove();p.row.remove();p.scenery.remove();track.hidden=false;
+      readout.remove();bar.remove();p.row.remove();track.hidden=false;
       button.textContent='提竿';
       track.style.background='';
       game.$('#castTrack i').style.cssText='';
@@ -429,14 +396,14 @@ export function registerActivitiesFishing(game) {
       zone.style.cssText='left:'+(100*p.targetPower-12)+'%;width:24%';
       track.style.background='#ffffff30';
       game.$('#castPin').style.left=castPower(p)*100+'%';
-      readout.textContent='鱼影 '+laneNames[1+p.targetLane]+'　·　竿位 '+laneNames[1+p.lane]+'　·　'+(2.18+castPower(p)*2.08).toFixed(1)+' m';
+      readout.textContent='鱼影 '+laneNames[1+p.targetLane]+'　·　竿位 '+laneNames[1+p.lane]+'　·　'+(p.reach22+2.18+castPower(p)*2.08).toFixed(1)+' m';
       button.textContent=p.chargeAt==null?'按住蓄力 · 空格':'松开抛竿';
       game.$('#floatNote').textContent=p.lane===p.targetLane?'对准了！白针到绿区时松开':(p.lane>p.targetLane?'← 往左':'往右 →')+' 调整落点，对准鱼影';
       return;
     }
     if(landed){
       button.disabled=false;
-      button.textContent='查看图鉴 · '+names[p.spot];
+      button.textContent='查看图鉴 · '+(p.bank21?.name||names[p.spot]);
       game.$('#floatNote').textContent=p.trophy;
       return;
     }
@@ -446,7 +413,7 @@ export function registerActivitiesFishing(game) {
       fill.style.width=f.energy*100+'%';
       readout.textContent='鱼力 '+Math.ceil(f.energy*100)+'%　距岸 '+f.distance.toFixed(1)+' 米　张力 '+Math.round(f.tension*100);
       button.textContent=f.held?'松开放线':'按住收线 · 空格';
-      const counter=f.dir*(p.near?-1:1);
+      const counter=-f.dir;
       game.$('#floatNote').textContent=f.tension>.77?'线快断了！立即松开':f.tension<.24?'鱼线太松！按住收线':
         f.run?(counter===p.lean?'压竿成功，顺势松线':'冲刺！松线 '+(counter<0?'← 左压竿':'右压竿 →')):f.energy<.08?'鱼已疲惫，收线靠岸':'收放交替，让白针留在绿区';
     }else{
@@ -469,6 +436,7 @@ export function registerActivitiesFishing(game) {
       attempts: 0
     };
     p.manual = !!game.E13.queue[game.E13.index??0]?.manual;
+    p.reach22 = p.bank21?.reach22 || 0;
     if(p.manual){prepareCast(p);fishingControls(p);updateMeter(p)}
     let x = game.cat.position.x,
       z = game.cat.position.z;
@@ -562,7 +530,7 @@ export function registerActivitiesFishing(game) {
     const sway=f?f.dir*(.54+.39*Math.sin(f.age*2.6))*(.24+.76*f.energy):0;
     if(f)pitch=.32+.39*force+.09*Math.sin(f.age*5);
     p.rod.rotation.x=-pitch;
-    const lean=stage==='aim'?p.lane*(p.near?1:-1):f?p.lean*(p.near?1:-1):0;
+    const lean=stage==='aim'?p.lane:f?p.lean:0;
     p.rod.rotation.y=Math.PI/2-sway*.26-lean*.32;
     let point=game.v(0,0,0);
     for(let j=0;j<p.shaft.length;j++){
@@ -572,18 +540,18 @@ export function registerActivitiesFishing(game) {
       shaft.scale.x=shaft.scale.z=.076-.048*r;
       point=end;
     }
-    const rise21=p.near?p.bank21?.rise||0:0;
+    const rise21=p.bank21?.rise||0;
     p.rod.position.y=.62+rise21;
     let tip=p.rod.localToWorld(point),h=p.hook.position;
-    let near = game.v(p.x + .55, 1.04+rise21, z + .1),
-      surface = game.v(p.x + 2.89 + .045 * Math.sin(game.clock), water - .39 + (stage === 'bite' ? -.22 * Math.abs(Math.sin(t * 5)) : 0), z + .085 * Math.sin(game.clock));
+    let near = game.v(p.x + 1.50, 1.04+rise21, z + .1),
+      surface = game.v(p.x + p.reach22 + 2.89 + .045 * Math.sin(game.clock), water - .39 + (stage === 'bite' ? -.22 * Math.abs(Math.sin(t * 5)) : 0), z + .085 * Math.sin(game.clock));
     if(p.manual){
       surface.x+=p.castX-2.89;
       surface.z+=p.castOffset;
       if(stage==='bite')surface.y=water-.39-(u<.18?.055*Math.abs(Math.sin(t*17)):.31*Math.abs(Math.sin(t*5)));
     }
     if(f){
-      surface.set(p.x+1.77+Math.min(2,f.distance*.36),water+.045+.078*Math.sin(t*7)+(f.run&&f.burst21?f.leap21*Math.sin(Math.PI*f.timer/f.burst21):0),z+sway);
+      surface.set(p.x+1.96+p.reach22*.54+Math.min(2+p.reach22*.46,f.distance*(.36+p.reach22*.13)),water+.045+.078*Math.sin(t*7)+(f.run&&f.burst21?f.leap21*Math.sin(Math.PI*f.timer/f.burst21):0),z+sway);
       const charge=f.run&&!f.prevRun;
       if(charge||game.clock-p.burstAt>(f.run?.57:1.25))
         splash(p,surface.x,surface.z,charge?1.04+.23*f.power:f.run?.78:.38);
@@ -596,7 +564,7 @@ export function registerActivitiesFishing(game) {
       f.prevRun=f.run;f.risk=risk;
     }
     if(stage==='lift'&&p.lastHook)surface.copy(p.lastHook);
-    h.copy(surface).lerp(game.v(tip.x + .09 * Math.sin(t * 6), tip.y - 1.22, z + .12 * Math.sin(t * 4)), raise).lerp(near, check);
+    h.copy(surface).lerp(game.v(p.x + 2.05 + .09 * Math.sin(t * 6), 1.20 + rise21 + .09 * Math.sin(t*5), z + .12 * Math.sin(t * 4)), raise).lerp(near, check);
     if (stage === 'cast') h.y += 1.08 * Math.sin(Math.PI * cast);
     if(stage==='cast'&&h.y<=water&&p.wetAt!==p.t){
       p.wetAt=p.t;
@@ -708,8 +676,11 @@ export function registerActivitiesFishing(game) {
       entry.count++;entry.last=p.cm;entry.best=Math.max(entry.best,p.cm);
       if(!entry.spots.includes(p.spot))entry.spots.push(p.spot);
       game.keep19(name, p.cm);
-      const record=game.recordCatch20?.({name,cm:p.cm,spot:p.spot,kind:p.kind,manual:!!p.manual});
-      if(record)p.catches21.unshift(record);
+      // A fish can now live in multiple waters. Preserve its canonical
+      // three-profile id in F20 codes and the actual habitat in local saves.
+      const water23=p.bank21&&game.waterType23?.(p.bank21);
+      const record=game.recordCatch20?.({name,cm:p.cm,spot:species[p.kind][3],kind:p.kind,manual:!!p.manual,water23});
+      if(record){p.catches21.unshift(record);game.scorePit23(p,record)}
       if(record?.grams)p.trophy+=' · '+record.grams+' 克 · 已收进鱼篓';
       if(p.manual)game.event9?.('fish');
       s.fish[name] = (s.fish[name] || 0) + 1;
@@ -717,7 +688,7 @@ export function registerActivitiesFishing(game) {
       s.lengths = [name + ' ' + p.cm + ' 厘米', ...(s.lengths || [])].slice(0, 12);
       game.collection10?.();
       game.save();
-      game.award9('fish13' + p.kind, '初遇' + name, '湖畔鱼获');
+      game.award9('fish13' + p.kind, '初遇' + name, (p.bank21?.name||names[p.spot])+'鱼获');
       next('land', p.manual?4:2.8, name + ' · ' + p.cm + ' 厘米 · 共 ' + p.caught + ' 尾');
       feedback(p,'land');
       game.find17?.('fish');

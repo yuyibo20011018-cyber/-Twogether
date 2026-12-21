@@ -1,6 +1,7 @@
 export function registerTank20(game) {
   const colors=[0xeffadc,0xfabc65,0xe7ffff,0xb0ddff,0xff8845,0xe7d671,0xffdb8d,0xafe2aa,0x8dd5ff,
     0xffb238,0x9ab3b3,0xffddab,0xffc4ae,0xf16937,0xee7755,0xbb9063,0xceab74,0xeefcef]
+  for(const row of game.fishTraits23||[])colors.push(row[5][4])
   game.buildTank20=()=>{
     const cottage=game.level===7 && game.shop7==='cottage19'
     if(game.tourCode19 || (!cottage && game.level!==1))return

@@ -206,7 +206,7 @@ export function registerAquarium20(game){
         return
       }
       const f=fish
-      const place=f.spot>=0?game.fishSpots10[f.spot]:'旧鱼篓'
+      const place=f.spot>=0?game.catchArea23(f):'旧鱼篓'
       const stats=el(details,'div',(f.nickname?label(f)+' · ':'')+f.name+'　'+weight(game.grown20(f))+'　成长 '+f.feeds+'/6','facts')
       el(stats,'small',place+'　捕获 '+weight(f.grams)+' · '+f.cm+' cm'+(f.at?' · '+new Date(f.at).toLocaleDateString('zh-CN'):''))
       const footer=el(details,'footer')

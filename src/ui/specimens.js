@@ -24,6 +24,13 @@ export function registerSpecimens(game){
     泥鳅:[14,'#5a4026','#c28942','#bf743b',3,'loach'],
     银鱼:[8,'#6689a1','#d3e9ee','#c2dce6',0,'glass']
   }
+  function addPlates(){
+    const rgb=c=>'#'+c.toString(16).padStart(6,'0')
+    for(const [i,[name,,,,,[,height,,back,mid,,finColor]]] of (game.fishTraits23||[]).entries()){
+      const coat=['flash','whisker','olive','marble','carp','spots','marble','spots','marble','spots','bronze','marble','silver','glass','diamond'][i]
+      atlas[name]=[Math.round(height*65),rgb(back),rgb(mid),rgb(finColor),[-6,3,0,2,8,-8,3,1,0,-4,5,-8,-3,-6,3][i],coat]
+    }
+  }
   function fin(shape,veins,c){
     return path(shape,c,ink,1.3)+path(veins,clear,paper,1,.64)
   }
@@ -106,4 +113,5 @@ export function registerSpecimens(game){
     const art=name==='河蟹'?crab():name==='河虾'||name==='小龙虾'?shrimp(name==='小龙虾'):name==='鳗鲡'?eel():fish(Object.hasOwn(atlas,name)?atlas[name]:atlas.鲫鱼,id)
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" aria-hidden="true" focusable="false" stroke-linejoin="round" stroke-linecap="round">${art}</svg>`
   }
+  return addPlates
 }

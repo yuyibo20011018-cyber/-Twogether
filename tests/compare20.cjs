@@ -48,6 +48,16 @@ async function run(){
     assert.throws(()=>y.accept(invalid))
     assert.equal(y.peers().length,2)
   }
+  const a23=player(), b23=player()
+  for(const [kind,[name,,max,spot]] of a23.species10.entries()){
+    const raw=a23.match20.share(a23.add(kind,max),'小波')
+    const f=b23.match20.decode(raw)
+    assert.equal(f.name,name)
+    assert.equal(f.spot,spot)
+    assert.equal(f.grams,a23.weigh20(kind,max))
+    b23.match20.accept(raw)
+  }
+  assert.equal(b23.match20.peers().length,a23.species10.length)
   c.save=()=>false
   assert.throws(()=>z.accept(code))
   assert.equal(z.peers().length,0)

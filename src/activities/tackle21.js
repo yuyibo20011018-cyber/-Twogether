@@ -194,8 +194,10 @@ export function registerTackle21(game) {
   // during the hold changes lanes; never emit a second "click" on release.
   function wireLake(p,hud) {
     const {water,button}=hud;
+    const scan=game.scanShore22(p,water);
     let finger=null, anchor=0;
     const down=e=>{
+      if(scan.down(e))return;
       if(e.button!==0 || !e.isPrimary || !['aim','fight','bite','miss'].includes(p.stage) ||
         game.E13.paused || document.hidden || !p.gesture21) return;
       e.preventDefault();
@@ -208,6 +210,7 @@ export function registerTackle21(game) {
       }
     };
     const move=e=>{
+      if(scan.move(e))return;
       if(e.pointerId!==finger || !p.gesture21 || game.E13.paused) return;
       const dx=e.clientX-anchor;
       if(Math.abs(dx)<24) return;
@@ -216,11 +219,13 @@ export function registerTackle21(game) {
       anchor=e.clientX;
     };
     const up=e=>{
+      if(scan.stop(e))return;
       if(e.pointerId!==finger) return;
       finger=null;
       if(e.currentTarget===water) p.gesture21?.release();
     };
     const abort=e=>{
+      if(scan.stop(e))return;
       if(finger==null || (e?.pointerId!=null && e.pointerId!==finger)) return;
       finger=null;
       p.gesture21?.cancel();
@@ -293,6 +298,7 @@ export function registerTackle21(game) {
     document.body.classList.add('angling21');
     document.body.classList.toggle('instant21',!!job?.instant10 || game.E13.queue.length<2);
     const hud=p.hud21={panel,button,water,place,bank,clock,quest,gauge,cue,note,track,style,job};
+    if(p.bank21 && document.body?.nodeType===1)game.shoreBar23(p)
     wireLake(p,hud);
     game.updateTackle21(p);
   };
@@ -306,7 +312,7 @@ export function registerTackle21(game) {
     const t=bite?(game.clock-p.t)/Math.max(.01,p.next-p.t):0;
     const strike=bite && p.hooked==null && t>=.28 && t<=.72;
     const danger=!!f && (f.tension>.77 || f.tension<.24);
-    const counter=f?.run?f.dir*(p.near?-1:1):0;
+    const counter=f?.run?-f.dir:0;
     const point=aim?Math.sign(p.targetLane-p.lane):counter===p.lean?0:counter;
     const sec=Math.max(0,Math.ceil((job?.seconds||0)-game.E13.elapsed));
     flag(panel,'step21',step);
@@ -318,6 +324,7 @@ export function registerTackle21(game) {
       text(quest,q?q.short+(q.reward?'  ·  +'+q.reward+' 金币':''):'钓一尾鱼，带回庭院');
       h.lastSecond=sec;h.step=step;h.caught=p.caught;h.spot=p.spot;h.site=p.bank21;
     }
+    if(h.bar23)h.bar23(aim);
     let verb='等漂',way='看水面',hint='';
     if(aim){
       verb=held?'抛竿':'蓄力';way=held?'松开':'按住';

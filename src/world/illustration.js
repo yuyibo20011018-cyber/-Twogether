@@ -37,13 +37,8 @@ export function registerIllustration(game){
     rug.rotation.x=-Math.PI/2;rug.scale.set(5.2,4.07,1);rug.position.set(0,.105,.53)
     rug.userData.dynamic=true;game.world.add(rug)
   }
-  let trees=[],art=[],seed=1,plane,field,visible=[],currentSeason
+  let seed=1,plane
   const rnd=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
-  const palettes=[
-    ['#294c47','#427950','#70a640','#aecf53','#f7ee9a'],
-    ['#163f43','#136347','#338737','#79b834','#cee853'],
-    ['#654430','#9b5830','#d47827','#f3a329','#ffdf73'],
-    ['#284451','#406461','#689784','#b1cba5','#ecf4de']]
   function sheet(size){
     const node=document.createElement('canvas')
     node.width=node.height=size
@@ -57,87 +52,118 @@ export function registerIllustration(game){
     t.colorSpace='srgb';t.needsUpdate=true
     return new game.T.MeshBasicMaterial({map:t,alphaTest:.38})
   }
-  function crown(i){
-    const c=sheet(384),colors=palettes[game.season]
-    if(!c.canvas?.width||!c.ellipse)return null
-    seed=2761+i*553
-    const clumps=[]
-    for(let j=0;j<26;j++){
-      const a=j*2.4,d=Math.sqrt(rnd()),x=191+Math.cos(a)*d*125,y=194+Math.sin(a)*d*111
-      clumps.push([x,y,37+rnd()*30])
+  // Shared solid meshes, culled per plant and drawn in a handful of batches.
+  // A tree keeps its own branching direction under camera rotation.
+  let trees=[], batches=[]
+  const palette=[
+    [0x315843,0x477845,0x64904d,0x8baf5f,0xb4c87a],
+    [0x214837,0x396744,0x528645,0x799d50,0xacc56a],
+    [0x744634,0x994e2d,0xbc7035,0xd48b38,0xdab453],
+    [0x324945,0x41665e,0x678677,0x98ac92,0xddeae4]
+  ]
+  function foliage(dense){
+    const key=dense?'branches22':'distantCrown22'
+    if(game.geo[key])return game.geo[key]
+    const g=new game.T.SphereGeometry(.5,dense?10:6,dense?7:4)
+    const p=g.attributes.position
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+      const d=1+.18*Math.sin(15*x+6*y)*Math.cos(12*z-5*y)+.09*Math.sin(28*z+16*y)
+      p.setXYZ(i,x*d+.14*y,y*d,z*d)
     }
-    for(const [x,y,r] of clumps)leaf(c,x,y,r,r*.91,.1,colors[0])
-    clumps.sort((a,b)=>b[1]-a[1])
-    for(const [x,y,r] of clumps){
-      const sun=rnd()*.48+(340-y)/430
-      for(let j=0;j<420;j++){
-        const a=rnd()*6.28,d=Math.sqrt(rnd()),u=Math.cos(a)*d,v=Math.sin(a)*d
-        const k=Math.min(4,Math.max(0,Math.floor(sun*3-.7*u-1.25*v+rnd()*1.12-.35)))
-        leaf(c,x+r*u,y+r*v*.94,2+rnd()*8,1+rnd()*4,-.8+u*.35+rnd()*.7,colors[k])
+    g.computeVertexNormals()
+    return game.geo[key]=g
+  }
+  function spray(){
+    if(game.geo.spray22)return game.geo.spray22
+    // Pointed three-dimensional leaves at the tips of each outer branch.
+    // Each is a folded blade with a central rib and a shaded underside.
+    const g=new game.T.SphereGeometry(.5,5,3), pos=[],idx=[]
+    const Attribute=g.attributes.position.constructor
+    for(let i=0;i<40;i++){
+      const a=i*2.4,y=(i+.5)/40-.5,r=Math.sqrt(.25-y*y),s=Math.sin(a),c=Math.cos(a)
+      const x=c*r,z=s*r,d=.072+.032*Math.sin(47*i),v=.047*Math.cos(18*i)
+      const j=pos.length/3
+      pos.push(x*.64,y*.74,z*.64,x-s*.041,y,z+c*.041,
+        x+c*d,y+v,z+s*d,x+s*.041,y,z-c*.041,x,y+.032,z)
+      idx.push(j,j+4,j+1,j+1,j+4,j+2,j+2,j+4,j+3,j+3,j+4,j,j,j+1,j+2,j,j+2,j+3)
+    }
+    g.setIndex(idx.reverse())
+    g.setAttribute('position',new Attribute(new Float32Array(pos),3))
+    g.deleteAttribute('normal');g.deleteAttribute('uv')
+    g.computeVertexNormals()
+    return game.geo.spray22=g
+  }
+  function blossom(){
+    if(game.geo.bloom22)return game.geo.bloom22
+    const g=new game.T.CylinderGeometry(.5,.13,.45,15)
+    const p=g.attributes.position
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i),z=p.getZ(i),f=.83+.24*Math.cos(5*Math.atan2(z,x))
+      p.setXYZ(i,x*f,p.getY(i)*f,z*f)
+    }
+    g.computeVertexNormals()
+    return game.geo.bloom22=g
+  }
+  function grove(){
+    const colors=palette[game.season], {T}=game
+    const material=game.neutral
+    batches=[]
+    function layer(geometry,count,shadow){
+      const mesh=new T.InstancedMesh(geometry,material,count)
+      mesh.count=0;mesh.frustumCulled=false;mesh.userData.dynamic=true
+      mesh.castShadow=shadow;mesh.receiveShadow=true
+      mesh.name='植栽 · '+geometry.name
+      game.world.add(mesh)
+      batches.push(mesh)
+      return mesh
+    }
+    const n=trees.length
+    const distant=layer(foliage(false),n*4,true)
+    const near=layer(foliage(true),n*7,true)
+    const leaves=layer(spray(),n*3,false)
+    const flowers=layer(blossom(),trees.filter(t=>t.flower).length*5,false)
+    for(const t of trees){
+      const {p,sz,flower}=t
+      const angle=13*p.x+15*p.z,h=flower?.42:.86
+      t.low=[];t.high=[]
+      const piece=(list,mesh,col,x,y,z,w,dy,d,yaw)=>{
+        const mat=new T.Matrix4().makeRotationY(yaw).scale(game.v(w*sz,dy*h*sz,d*sz))
+        mat.setPosition(p.x+x*sz,p.y+y*h*sz,p.z+z*sz)
+        list.push([mesh,mat,new T.Color(col)])
+      }
+      for(let i=0;i<7;i++){
+        const a=angle+i*2.4,x=Math.cos(a),z=Math.sin(a)
+        const y=i===0?.15:-.128+.119*Math.cos(i*11+angle)
+        const radius=i===0?0:.244+.057*Math.sin(i*16)
+        const tint=colors[i===0?2:y>-.12?2:i%2]
+        const w=i?.47+.106*Math.sin(i+angle):.65
+        if(!flower||i<4)piece(t.high,flower?distant:near,tint,radius*x,y,radius*z,w,w*.92,w*.92,a)
+        if(i<3){
+          const lift=flower?.01:.028
+          if(!flower||i===0)piece(t.high,leaves,colors[i===0?3:2],radius*x,y+lift,radius*z,w*1.12,w,w,a)
+          piece(t.low,distant,tint,x*radius*.84,y,z*radius*.84,.77,.66,.76,a)
+        }
+        if(flower&&i<5)piece(t.high,flowers,flower,x*.28,.33+.064*Math.cos(i*5),z*.27,.092,.15,.092,a)
       }
     }
-    return game.r.isWebGLRenderer?material(c):new Uint32Array(c.getImageData(0,0,384,384).data.buffer)
-  }
-  function border(i){
-    const c=sheet(384)
-    if(!c.canvas?.width)return
-    seed=6617+i
-    for(let j=0;j<2900;j++){
-      let a=rnd()*6.28,r=Math.sqrt(rnd()),x=192+Math.cos(a)*r*174,y=204+Math.sin(a)*r*133
-      const k=Math.max(0,Math.min(4,Math.floor((330-y)/95+rnd()*2)))
-      leaf(c,x,y,5+rnd()*14,2+rnd()*6,(x-196)*.008-1.4+rnd()*.6,palettes[game.season][k])
-    }
-    for(let j=0;j<65;j++){
-      let a=rnd()*6.28,r=Math.sqrt(rnd()),x=192+Math.cos(a)*r*161,y=187+Math.sin(a)*r*113
-      const color=['#fff9e4','#fffce5','#ffc051','#ff9782'][i%4]
-      for(let n=0;n<5;n++)leaf(c,x+Math.sin(n*1.257)*5,y+Math.cos(n*1.257)*4,4,3,n*1.25,color)
-      leaf(c,x,y,2.6,2,0,'#f5a021')
-    }
-    return game.r.isWebGLRenderer?material(c):new Uint32Array(c.getImageData(0,0,384,384).data.buffer)
-  }
-  function meadow(){
-    const c=sheet(768)
-    c.fillStyle=['#9cc955','#82b944','#d3b055','#afc5af'][game.season];c.fillRect(0,0,768,768)
-    seed=292
-    for(let i=0;i<30000;i++){
-      const x=rnd()*768,y=rnd()*768
-      leaf(c,x,y,rnd()*10+1,rnd()*3+.4,-.78,rnd()<.53?'#21482419':'#fffc822f')
-      if(i%160===0)for(let k=0;k<8;k++){
-        const u=x+rnd()*42,v=y+rnd()*32
-        leaf(c,u,v,1.7,4,.59,'#337229')
-        leaf(c,u,v-3,2,1.8, k%3?'#fffde2':'#ffd340')
-      }
-    }
-    const m=material(c);m.map.wrapS=m.map.wrapT=1000;m.map.repeat.set(17,16)
-    return m
   }
   game.startInk=()=>{
-    trees=[];visible=[]
-    if(currentSeason!==game.season){
-      for(const mat of [...art,field]){mat?.map?.dispose?.();mat?.dispose?.()}
-      art=[];field=null;currentSeason=game.season
-    }
-    if(!art.length)for(let i=0;i<8;i++)art.push(i<4?crown(i):border(i))
-    if(game.r.isWebGLRenderer){
-      plane??=new game.T.PlaneGeometry()
-      field??=meadow()
-      const lawn=new game.T.Mesh(plane,field)
-      game.grassSheet=lawn; lawn.rotation.x=-Math.PI/2;lawn.position.set(-77,-.024,-27);lawn.scale.set(164,154,1)
-      lawn.userData.dynamic=true;game.world.add(lawn)
-    }
+    trees=[];batches=[]
   }
   game.inkTree=(x,z,h=3.6)=>{
     h*=.86+.22*Math.abs(Math.sin(x*72+z*8))
-    const id=trees.length%4,sz=h*(.93+id*.06)
-    game.cyl(0x684432,x,h*.335,z,.29,h*.67)
-    for(let k of [-1,1])game.twig(game.v(x,h*.32,z),game.v(x+k*.65,h*.72,z+.26*k),.076,0x60422c)
-    const p=game.v(x,h*.86,z)
-    let mesh
-    if(game.r.isWebGLRenderer){
-      mesh=new game.T.Mesh(plane,art[id]);mesh.userData.dynamic=true
-      mesh.position.copy(p);mesh.scale.set(sz,sz*.94,1);game.world.add(mesh)
+    const turn=13*x+15*z,sz=h*(.87+trees.length%4*.052)
+    const trunk=game.geo.trunk22??=new game.T.CylinderGeometry(.33,.57,1,9)
+    game.mesh(trunk,0x634a36,x,h*.335,z,.28,h*.67,.28,.04*Math.sin(turn),turn)
+    for(let i=0;i<3;i++){
+      const a=turn+2.4*i
+      game.twig(game.v(x,h*(.32+.066*i),z),game.v(x+sz*.25*Math.cos(a),h*.73,z+sz*.25*Math.sin(a)),.1,0x59402c)
     }
-    trees.push({p,id,sz,mesh})
+    trees.push({p:game.v(x,h*.86,z),sz})
+  }
+  function bed(x,z,size,color){
+    trees.push({p:game.v(x,size*.17,z),sz:size,flower:[0xfff2cb,0xefbccc,0xf5a834,0xd67863][color%4]})
   }
   game.finishInk=()=>{
     seed=177
@@ -145,26 +171,14 @@ export function registerIllustration(game){
     const petal=game.geo.inkPetal??=new game.T.SphereGeometry(.5,5,3)
     const dab=(col,x,y,z,w,h,d)=>game.mesh(petal,col,x,y,z,w,h,d)
     for(const [x,z] of [[-8.1,3],[-6.6,4.4],[-6.8,7],[-5.6,7.4],[-9.4,2.84],[-10.9,2.91],[-15.9,3],[-15.9,4.4],[-15.9,5.8],[-15.9,7.2],[-15.9,8.6],[-15.9,10],[-15.9,11.4],[-15.9,12.8],[-15.9,14.2]]){
-      const p=game.v(x,.41,z),id=4+trees.length%4,sz=1.85
-      let mesh
-      if(game.r.isWebGLRenderer){
-        mesh=new game.T.Mesh(plane,art[id]);mesh.userData.dynamic=true
-        mesh.position.copy(p);mesh.scale.set(sz,1.07,1);game.world.add(mesh)
-      }
-      trees.push({p,id,sz,mesh})
+      bed(x,z,1.85,trees.length)
     }
     for(const [x,z] of [[-6.5,3.32],[-4.2,6.9],[-16,10.7]]){
       game.inkTree(x,z,3.72);game.block(x,z,.36,.36)
     }
     for(let i=0;i<52;i++){
       const x=-72+19*(i>>1)/25,z=-8.6+2.66*Math.sin((x+73)*.291)+(i%2?1:-1)*(2.07+rnd()*.29)
-      const p=game.v(x,.28,z),id=4+Math.floor(i/7)%4,sz=1.32+rnd()*.35
-      let mesh
-      if(game.r.isWebGLRenderer){
-        mesh=new game.T.Mesh(plane,art[id]);mesh.userData.dynamic=true
-        mesh.position.copy(p);mesh.scale.set(sz,.8,1);game.world.add(mesh)
-      }
-      trees.push({p,id,sz,mesh})
+      bed(x,z,1.32+rnd()*.35,Math.floor(i/7))
     }
     for(let i=0;i<95;i++){
       const x=-72+rnd()*19,z=-8.6+2.66*Math.sin((x+73)*.291)+(i%2?1:-1)*(1.56+rnd()*1.22)
@@ -174,37 +188,43 @@ export function registerIllustration(game){
     for(const [x,z] of [[-68,-3],[-57,-3],[-42,-45],[-24,12],[-28,17]]){
       for(let j=0;j<18;j++)dab(j%3?0x549535:0x98c943,x+rnd()*3-1.5,.18,z+.66+rnd()*.69,.57,.47,.55)
     }
+    grove()
   }
   game.inkFrame=()=>{
-    if(field)field.color.setHex(game.weatherKind()==='雪'?0xffffff:['雨','雷雨'].includes(game.weatherKind())?0x9cb4cb:0xffffff)
-    if(field)game.grassSheet.visible=game.weatherKind()!=='雪'
-    const cam=game.cam
-    cam.updateMatrixWorld();visible=[]
-    const cat=game.cat.position.clone();cat.y+=.55;cat.project(cam)
+    const cam=game.cam, pt=game.v(), ortho=!!cam.projectionMatrix.elements[15]
+    cam.updateMatrixWorld()
+    const inv=cam.matrixWorldInverse, proj=cam.projectionMatrix.elements
+    const cat=game.cat.position.clone();cat.y+=.55;cat.applyMatrix4(inv)
+    const limit=game.r.isWebGLRenderer?24:11
+    const following=ortho||cam.fov<48&&game.cat.visible
+    const close=following&&!game.wide11&&(!ortho||cam.top<14)
+    let dirty=false
     for(const t of trees){
-      const v=t.p.clone().project(cam),r=t.sz*.5
-      const avoid=t.id<4&&!game.wide11&&v.z<cat.z&&Math.hypot((v.x-cat.x)*cam.right,(v.y-cat.y)*cam.top)<r+.48
-      const show=!avoid&&Math.abs(v.x)<1+r/cam.right&&Math.abs(v.y)<1+r/cam.top
-      if(t.mesh){
-        t.mesh.visible=show
-        if(show){t.mesh.quaternion.copy(cam.quaternion);t.mesh.material.color.setHex(game.night?0x7395aa:0xffffff)}
-      }else if(show&&art[t.id])visible.push({v,r,ratio:t.id<4?.94:.8/t.sz,pixels:art[t.id]})
+      pt.copy(t.p).applyMatrix4(inv)
+      const r=t.sz*.71, depth=-pt.z, size=ortho?1:Math.max(0,depth+r)
+      const visible=depth+r>cam.near&&depth-r<cam.far&&
+        Math.abs(pt.x)<size/proj[0]+r&&Math.abs(pt.y)<size/proj[5]+r
+      const depthScale=ortho?1:depth/Math.max(.01,-cat.z)
+      const avoid=close&&!t.flower&&pt.z>cat.z&&Math.hypot(pt.x-cat.x*depthScale,pt.y-cat.y*depthScale)<r
+      const near=following?close&&Math.hypot(pt.x-cat.x,pt.y-cat.y,pt.z-cat.z)<limit:depth<limit
+      const active=visible&&!avoid?(near?t.high:t.low):null
+      if(t.active!==active){t.active=active;dirty=true}
+    }
+    if(!dirty)return
+    for(const m of batches)m.count=0
+    for(const t of trees)if(t.active)for(const [mesh,matrix,color] of t.active){
+      mesh.setColorAt(mesh.count,color)
+      mesh.setMatrixAt(mesh.count++,matrix)
+    }
+    for(const m of batches){
+      m.visible=m.count>0
+      if(!m.visible)continue
+      m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true
+      m.boundingSphere=m.boundingBox=null
     }
   }
-  game.inkPixels=(buf,depth,w,h)=>{
-    for(const {v,r,ratio,pixels} of visible){
-      const width=w*r/game.cam.right,height=width*ratio,x0=(1+v.x)*w/2-width/2,y0=(1-v.y)*h/2-height/2
-      for(let y=Math.max(0,Math.ceil(y0));y<Math.min(h,y0+height);y++){
-        const row=Math.floor((y-y0)*384/height)*384
-        for(let x=Math.max(0,Math.ceil(x0));x<Math.min(w,x0+width);x++){
-          const k=y*w+x
-          if(depth[k]>=-v.z)continue
-          const color=pixels[row+Math.floor((x-x0)*384/width)]
-          if(color>>>24>110){depth[k]=-v.z;buf[k]=color|0xff000000}
-        }
-      }
-    }
-  }
+  // Both renderers now use the same 3D plants.
+  game.inkPixels=()=>{}
   game.summerWalk=()=>{
     if(game.E13.running||game.playing9)return
     if(game.auto10)game.halt11()

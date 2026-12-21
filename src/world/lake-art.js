@@ -1,57 +1,112 @@
 export function registerLakeArt(game){
-  // Preserve real shadows and lamp colors, add painted pigment variation in
-  // world coordinates. The brush marks stay fixed as the camera moves.
-  let pigment
-  game.lakeMaterial15=()=>{
-    if(!game.r.isWebGLRenderer)return game.neutral
-    if(pigment)return pigment
-    pigment=game.neutral.clone()
-    pigment.onBeforeCompile=shader=>{
-      shader.vertexShader='varying vec3 lakePoint;\n'+shader.vertexShader.replace('#include <project_vertex>',`
-        vec4 lakeLocal=vec4(transformed,1.);
-        #ifdef USE_INSTANCING
-          lakeLocal=instanceMatrix*lakeLocal;
-        #endif
-        lakePoint=(modelMatrix*lakeLocal).xyz;
-        #include <project_vertex>`)
-      shader.fragmentShader=`
-        varying vec3 lakePoint;
-        float paper15(vec2 p){
-          vec3 q=fract(vec3(p.xyx)*vec3(.1031,.11369,.13787));
-          q+=dot(q,q.yzx+19.19);
-          return fract((q.x+q.y)*q.z);
-        }
-        float wash15(vec2 p){
-          vec2 a=floor(p),t=smoothstep(vec2(0.),vec2(1.),fract(p));
-          return mix(mix(paper15(a),paper15(a+vec2(1.,0.)),t.x),
-            mix(paper15(a+vec2(0.,1.)),paper15(a+1.),t.x),t.y);
-        }
-      `+shader.fragmentShader.replace('#include <opaque_fragment>',`
-        vec3 base15=diffuseColor.rgb;
-        vec2 uv15=lakePoint.xz+vec2(.31,1.)*lakePoint.y;
-        float light15=dot(outgoingLight,vec3(.24,.65,.11));
-        float key15=light15/(.04+dot(base15,vec3(.24,.65,.11)));
-        float band15=smoothstep(.57,.73,key15);
-        outgoingLight*=mix(vec3(.86,.94,1.13),vec3(1.06,1.025,.97),band15);
-        float stroke15=wash15(uv15*vec2(2.8,5.3));
-        outgoingLight*=.958+.084*stroke15;
-        if(lakePoint.y>.01&&lakePoint.y<.09&&normal.y>0.){
-          if(base15.g>base15.r*1.1){
-            float leaves15=wash15(vec2(uv15.x+uv15.y*.5,uv15.y)*vec2(14.,29.));
-            outgoingLight*=.86+.24*stroke15+.24*smoothstep(.59,.8,leaves15);
-          }else if(base15.r>.6){
-            vec2 slab=uv15*vec2(1.,1.55);
-            slab.x+=.5*mod(floor(slab.y),2.);
-            vec2 edge=abs(fract(slab)-.5);
-            outgoingLight*=.93+.12*paper15(floor(slab))-.14*smoothstep(.469,.5,max(edge.x,edge.y));
-          }
-        }
-        float rim15=1.-abs(dot(normal,normalize(vViewPosition)));
-        outgoingLight=mix(outgoingLight,vec3(.032,.045,.061),.52*smoothstep(.74,.97,rim15));
-        #include <opaque_fragment>`)
+  // The same material is used by individual meshes, rooms and instanced town
+  // blocks. All surface information is generated locally, once per renderer.
+  let detail
+  function grain(){
+    const canvas=document.createElement('canvas')
+    canvas.width=canvas.height=256
+    const ctx=canvas.getContext('2d'), image=ctx.createImageData(256,256)
+    let seed=701
+    const random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
+    // Periodic noise, packed by octave so mipmaps can filter grazing surfaces.
+    for(let channel=0;channel<3;channel++){
+      const side=[8,32,128][channel], grid=Float32Array.from({length:side*side},random)
+      const at=(x,y)=>grid[(x%side)+(y%side)*side]
+      for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+        const u=x*side/256,v=y*side/256,i=Math.floor(u),j=Math.floor(v)
+        const dx=u-i,dy=v-j,s=dx*dx*(3-2*dx),t=dy*dy*(3-2*dy),k=(y*256+x)*4
+        image.data[k+channel]=255*((1-t)*((1-s)*at(i,j)+s*at(i+1,j))+t*((1-s)*at(i,j+1)+s*at(i+1,j+1)))
+        image.data[k+3]=255
+      }
     }
-    return pigment
+    ctx.putImageData(image,0,0)
+    const tex=new game.T.Texture(canvas)
+    tex.wrapS=tex.wrapT=1000
+    tex.anisotropy=2
+    tex.needsUpdate=true
+    return tex
   }
+  const weather={get value(){
+    if(game.level!==4&&game.level!==0)return 0
+    const w=game.weatherKind?.()
+    return w==='雨'||w==='雷雨'?1:0
+  }}
+  function surface(shader){
+    shader.uniforms.grain22={value:detail??=grain()}
+    shader.uniforms.damp22=weather
+    const varyings=`
+      varying vec3 metric22;
+      varying vec3 span22;
+      varying vec3 axis22;
+      varying float elevation22;
+    `
+    shader.vertexShader=varyings+shader.vertexShader.replace('#include <project_vertex>',`
+      mat4 transform22=modelMatrix;
+      #ifdef USE_INSTANCING
+        transform22=transform22*instanceMatrix;
+      #endif
+      span22=vec3(length(transform22[0].xyz),length(transform22[1].xyz),length(transform22[2].xyz));
+      // Keep grain attached when a door or piece of furniture rotates. Offset
+      // neighbouring boards without anchoring the pattern to the camera.
+      metric22=transformed*span22;
+      axis22=normal;
+      elevation22=(transform22*vec4(transformed,1.)).y;
+      #include <project_vertex>`)
+    shader.fragmentShader=varyings+`
+      uniform sampler2D grain22;
+      uniform float damp22;
+    `+shader.fragmentShader.replace('#include <normal_fragment_maps>',`
+      #include <normal_fragment_maps>
+      vec3 base22=diffuseColor.rgb, n22=abs(axis22);
+      vec2 uv22=n22.y>=max(n22.x,n22.z) ? metric22.xz
+                   : (n22.x>n22.z?metric22.zy:metric22.xy);
+      float offset22=dot(base22,vec3(1.43,2.38,3.23));
+      float size22=max(span22.x,max(span22.y,span22.z));
+      float leaf22=smoothstep(.016,.095,base22.g-max(base22.r,base22.b));
+      float wood22=smoothstep(.04,.2,base22.r-base22.g)*smoothstep(.018,.092,base22.g-base22.b);
+      float deck22=step(.86,n22.y)*step(.42,min(span22.x,span22.z))*step(span22.y,.28);
+      float asphalt22=1.-smoothstep(.003,.016,distance(base22,vec3(.18782,.25016,.30499)));
+      float wet22=damp22*smoothstep(.54,.95,n22.y)*smoothstep(.18,.85,size22);
+      float density22=1.-smoothstep(24.,62.,length(vViewPosition));
+      // The canopy and rough masonry use differently sized pores, with fibres
+      // parallel to the long edge of each beam. All distances are in metres.
+      vec3 noise22=texture2D(grain22,uv22*.41+offset22).rgb-.5;
+      vec2 lumber22=span22.y>max(span22.x,span22.z)||(n22.y>.8&&span22.z>span22.x)
+                    ? uv22.yx:uv22;
+      lumber22.y+=.036*noise22.x+.012*noise22.y;
+      vec3 fibre22=texture2D(grain22,lumber22*vec2(.13,1.9)+offset22).rgb-.5;
+      float porous22=dot(noise22,vec3(.09,.13,.23));
+      float marks22=mix(porous22,dot(fibre22,vec3(.14,.19,.15))+.04*noise22.x,wood22);
+      marks22=mix(marks22,dot(noise22,vec3(.29,.46,.5)),leaf22);
+      float bump22=marks22;
+      float stone22=deck22*(1.-max(max(leaf22,wood22),asphalt22));
+      vec2 joint22=(.5*span22.xz-abs(metric22.xz))/max(vec2(.008),fwidth(metric22.xz));
+      float seam22=1.-smoothstep(0.,1.15,min(joint22.x,joint22.y));
+      marks22-=seam22*deck22*(.31*stone22+.23*wood22);
+      diffuseColor.rgb*=1.+density22*marks22;
+      diffuseColor.rgb*=1.-.24*asphalt22-.16*wet22;
+      diffuseColor.rgb*=mix(vec3(1.),vec3(.79,.86,.94),leaf22);
+      diffuseColor.rgb*=1.-.13*(1.-smoothstep(.0,.36,elevation22))*step(.4,span22.y);
+      roughnessFactor=clamp(roughnessFactor-.22*wood22-.12*stone22-.29*wet22+.2*noise22.b,.27,.98);
+      // Bump in the tangent plane of the actual, transformed surface.
+      vec3 dirX22=dFdx(-vViewPosition),dirY22=dFdy(-vViewPosition);
+      vec3 bx22=cross(dirY22,normal),by22=cross(normal,dirX22);
+      float det22=dot(dirX22,bx22);
+      vec3 gradient22=sign(det22)*(dFdx(bump22)*bx22+dFdy(bump22)*by22);
+      normal=normalize(normal-clamp(gradient22/max(1.e-8,abs(det22)),vec3(-75.),vec3(75.))
+        *(.0017+.002*leaf22)*density22);
+    `).replace('#include <opaque_fragment>',`
+      // Keep colour in sunlit stone and cotton while preserving lamp glows.
+      float peak22=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));
+      float high22=max(0.,peak22-.64);
+      outgoingLight*=1.-high22*high22/((high22+.4)*max(.64,peak22));
+      #include <opaque_fragment>`)
+  }
+  game.surface22=mat=>{
+    if(game.r?.isWebGLRenderer)mat.onBeforeCompile=surface
+    return mat
+  }
+  game.lakeMaterial15=()=>game.neutral
   game.lakeLens15=(x,z,rot,tilt,zoom)=>{
     game.shop7=game.keeper7=null
     game.go(4,x,z)

@@ -8,6 +8,13 @@ export function registerAtlas(game){
     河虾:'小须轻轻扫过水草，弓起腰就向后弹了出去。',小龙虾:'两把大钳子高高举着，像在指挥一支小乐队。',河蟹:'横着走也很快。它和来喜比过一次，谁也没走直线。',
     泥鳅:'从泥底钻出个小脑袋，在纸上画了一道弯。',鳗鲡:'身子像一截长长的丝带，一摆尾就滑了出去。',银鱼:'背后映着水光，几乎能透过身体看见纸上的字。'
   }
+  Object.assign(notes,{
+    马口鱼:'翻过浅石，体侧一道蓝光，鳍尖带着橙红。',江团:'两根长须探过石头，尾鳍像一把剪刀。',赤眼鳟:'转身的一瞬，眼睛上方的红斑亮了。',
+    罗非鱼:'背上的长鳍撑开，露出一道道竖纹。',镜鲤:'几片大鳞错落排在背脊边，像碎镜子。',加州鲈:'张开大嘴，沿体侧的黑线一直延伸到尾根。',
+    黑鲷:'深色背鳍像一把细齿梳，侧面泛着银光。',真鲷:'粉红的背上散着几粒蓝，一转身就看不见了。',鲐鱼:'青蓝的背上，有谁画了一排弯弯的墨线。',
+    鲅鱼:'银亮的身体两头尖，尾巴前还有两排小鳍。',黄姑鱼:'鳍边透着金黄，连水纹都像染了色。',石斑鱼:'大嘴圆尾，游近礁石就难找了。',
+    鳙鱼:'脑门宽，眼睛长得低，侧面有淡淡的云斑。',湖鲚:'长长的小银刀，尾端收成细细一线。',团头鲂:'身体又高又扁，远远看像一片菱叶。'
+  })
   const number=v=>Number.isFinite(+v)&&+v>0?+v:0
   const cm=v=>v?Number(v.toFixed(1))+' cm':'暂无'
   const crustaceans=new Set(['河虾','小龙虾','河蟹'])
@@ -91,18 +98,20 @@ export function registerAtlas(game){
     #atlas10 .pond{margin-top:6px}
   }`
   game.atlas10=name=>{
-    const pages=game.fishPages10(),spots=game.fishSpots10
+    const pages=game.fishPages10(),types=['lake','river','bay','sea','pit'],spots=['湖泊','河道','洄水湾','近海','黑坑']
+    const lives=(p,i)=>(game.habitats23?.(p.index)||[game.speciesWater23(p.index)]).includes(types[i])
+    const area=p=>spots.filter((_,i)=>lives(p,i)).join(' · ')
     let selected=pages.find(p=>p.name===name)||pages.find(p=>p.count)||pages[0],spot=-1,size='全部体型'
-    game.show('湖畔渔获图鉴','',[])
+    game.show('水域渔获图鉴','',[])
     const root=document.createElement('div')
     root.id='atlas10'
     game.$('section').append(root)
     const found=pages.filter(p=>p.count).length,total=pages.reduce((sum,p)=>sum+p.count,0)
     root.innerHTML='<style>'+css+'</style><div class="tally">已发现 '+found+' / '+pages.length+' 种　·　累计捕获 '+total+' 次<div class="progress"><b style="width:'+found*100/pages.length+'%"></b></div></div><div class="filters"></div><div class="spread"><div class="tiles"></div><div class="page" aria-live="polite"></div></div><div class="footer">浅色插画表示未发现。体型按游戏里的最大长度分组，放流和卖出都会保留记录。</div>'
     const bar=root.querySelector('.filters'),tiles=root.querySelector('.tiles'),page=root.querySelector('.page')
-    const filters=['全部钓点',...spots].map((text,index)=>{
+    const filters=['全部水域',...spots].map((text,index)=>{
       const btn=document.createElement('button')
-      btn.textContent=index?text+' '+pages.filter(p=>p.spot===index-1&&p.count).length+'/6':text
+      btn.textContent=index?text+' '+pages.filter(p=>lives(p,index-1)&&p.count).length+'/'+pages.filter(p=>lives(p,index-1)).length:text
       btn.onclick=()=>{spot=index-1;render()}
       bar.append(btn)
       return btn
@@ -118,22 +127,22 @@ export function registerAtlas(game){
       const badge=p.count?'已发现 · 鱼篓里有 '+p.kept+p.unit:'尚未发现'
       const code=String(p.index+1).padStart(2,'0')
       const played=game.E13.running||game.playing9
-      const fish=game.E13.props?.type==='fish'
-      page.innerHTML='<div class="folio"><span>湖畔手绘 · '+code+'</span><span>'+badge+'</span></div>'+
+      page.innerHTML='<div class="folio"><span>水域手绘 · '+code+'</span><span>'+badge+'</span></div>'+
         '<div class="plate">'+game.aquaticArt10(p.name)+'</div><div class="name">'+p.name+'</div>'+
-        '<div class="meta">'+p.size+' · '+p.min+' 至 '+p.max+' cm<br>'+spots[p.spot]+(p.where.includes(p.spot)?' ✓':'')+'</div>'+
+        '<div class="meta">'+p.size+' · '+p.min+' 至 '+p.max+' cm<br>'+area(p)+'</div>'+
         '<div class="note">'+notes[p.name]+'</div><div class="stats"><span>钓获<b>'+p.count+p.unit+'</b></span><span>最长<b>'+cm(p.best)+'</b></span><span>最近<b>'+cm(p.last)+'</b></span></div>'
-      if(!played||fish){
+      if(!played&&game.waterMap23){
         const go=document.createElement('button')
         go.className='pond'
-        go.textContent=(fish?'下一竿选':'去')+spots[p.spot]+(fish?'':'钓鱼')
-        go.onclick=()=>{game.dialog.close();game.goFishing10(p.spot)}
+        const type=spot>=0?types[spot]:(game.habitats23?.(p.index)?.[0]||game.speciesWater23(p.index))
+        go.textContent='去'+spots[types.indexOf(type)]+'选钓位'
+        go.onclick=()=>{game.dialog.close();game.waterMap23(type)}
         page.append(go)
       }
     }
     function render(){
       filters.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===spot+1)))
-      const list=pages.filter(p=>(spot<0||p.spot===spot)&&(size==='全部体型'||p.size===size))
+      const list=pages.filter(p=>(spot<0||lives(p,spot))&&(size==='全部体型'||p.size===size))
       tiles.replaceChildren()
       tiles.scrollTop=0
       page.hidden=!list.length
@@ -149,7 +158,7 @@ export function registerAtlas(game){
         button.className=p.count?'':'unseen'
         button.dataset.index=p.index
         button.setAttribute('aria-label',p.name+'，'+(p.count?'捕获 '+p.count+p.unit:'未发现'))
-        button.innerHTML=game.aquaticArt10(p.name)+p.name+'<small>'+(p.count?'最长 '+cm(p.best):spots[p.spot])+'</small>'+(p.count?'<i>× '+p.count+'</i>':'')
+        button.innerHTML=game.aquaticArt10(p.name)+p.name+'<small>'+(p.count?'最长 '+cm(p.best):area(p))+'</small>'+(p.count?'<i>× '+p.count+'</i>':'')
         button.onclick=()=>detail(p)
         tiles.append(button)
       }

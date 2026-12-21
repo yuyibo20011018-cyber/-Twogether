@@ -5,6 +5,7 @@ export function registerCoreNavigation(game) {
     game.clearDrive9()
     const parking = l === 0 && z > 10;
     game.resetTiming();
+    game.viewCam22=null; game.walkEye22=false;
     game.clearRegions();
     game.grid16 = null;
     game.towers16 = [];
@@ -60,6 +61,10 @@ export function registerCoreNavigation(game) {
       game.buildCauseway11()
       game.buildPavilion14()
       game.buildBanks15()
+      game.buildChannels23()
+      game.buildCoast23()
+      game.buildFishery23()
+      game.buildAnglers23()
       game.buildTerrace15()
       game.buildStrollers15()
       game.buildMarina11()

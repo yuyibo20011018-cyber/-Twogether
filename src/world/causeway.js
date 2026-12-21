@@ -120,15 +120,32 @@ export function registerCauseway(game) {
       for(const s of [-1,1])C(gold,x,y+s*.29,z,.26,.068)
       C(red,x,y-.42,z,.048,.23)
     }
+    // Break up the trunk/crown boundary without billboard foliage.
+    if(!game.geo.tuft22){
+      const g=new game.T.SphereGeometry(.5,9,6),p=g.attributes.position
+      for(let i=0;i<p.count;i++){
+        const x=p.getX(i),y=p.getY(i),z=p.getZ(i),f=1+.174*Math.sin(x*17+y*25+z*18)
+        p.setXYZ(i,x*f,y*(1+.21*Math.cos(z*29+x*23))+x*.13,z*f)
+      }
+      g.computeVertexNormals()
+      game.geo.tuft22=g
+    }
     // Reedy margins lie outside the walkable stone edge. Keep both bridge mouths open.
     const lawn=[0x93bf72,0x79ab58,0xb5af5a,0xd3dbc3][game.season]
     for(const [x,z,w,d] of [[96,-64,17,12],[107,-65,24,14],[118,-62,15,14],[122,-54,14,20],[122,-43,10,15],[115,-38,13,8],[95,-38,13,6],[89,-51,7,19],[29,-54,17,5],[75,-54,14,7],[72,-15,8,18],[118,-22,16,9],[130,-17,14,9],[139,-13,14,7]]){
+      if(x>=96&&z<=-60||x===122&&z===-54)continue
       E(lawn,x,-.24,z,w,.68,d)
       for(let j=0;j<13;j++){
         const a=j*2.4,u=x+Math.cos(a)*w*.42,v=z+Math.sin(a)*d*.42
         if(land(u,v)||land(u-1,v)||land(u+1,v)||land(u,v+1)||land(u,v-1))continue
-        E(j%2?0x658f58:0x83a94e,u,.03,v,1.86,.84,1.57)
-        if(j%3===0){C(beam,u,.79,v,.19,1.68);E(j%2?0x568a53:0x75a456,u,1.98,v,2.4,2.84,2.23)}
+        game.mesh(game.geo.tuft22,j%2?0x547445:0x7c9454,u,.03,v,1.86,.84,1.57,0,a)
+        if(j%3===0){
+          C(beam,u,.79,v,.19,1.68)
+          for(let l=0;l<4;l++){
+            game.mesh(game.geo.tuft22,[0x385844,0x527348,0x5d8248,0x76924c][l],
+              u+.56*Math.sin(l*2.18),1.55+l*.45,v+.42*Math.cos(l*2.18),1.79,1.4,1.63,.32*Math.cos(a+l),a+l)
+          }
+        }
       }
     }
     for(const [x,z,w,d] of [[105,-64,27,3],[120,-52,3,20],[90,-47,3,14],[97,-39,11,3],[115,-39,11,3]]){
@@ -144,22 +161,65 @@ export function registerCauseway(game) {
       B(stone,4.97,1.08,z,.23,.11,.23)
       for(const h of [.43,.87])B(beam,4.97,h,z,.09,.082,1.01)
     }
+    // One curved soffit from abutment to abutment. Both the granite courses
+    // and the deck follow the same analytic elevation as the walking surface.
+    const rise=x=>game.bridgeRise12(x,-46)
+    const arch=x=>1.74*Math.sqrt(Math.max(0,1-((x-13)/6.75)**2))-.37
+    if(!game.geo.arch22){
+      const g=new game.T.BoxGeometry(16,1,5.96,64),p=g.attributes.position
+      for(let i=0;i<p.count;i++){
+        const x=p.getX(i)+13
+        p.setY(i,p.getY(i)>0?rise(x)-.025:arch(x))
+      }
+      g.computeVertexNormals()
+      game.geo.arch22=g
+    }
+    game.mesh(game.geo.arch22,0x827f74,13,0,-46,1,1,1)
+    const stoneware=[0xc9c5b8,0xc3bfb1,0xc7c2b6,0xd0cbbe,0xc8c4ba]
+    // Individual wedge stones on the flanks, with an inset central keystone.
+    for(let j=-20;j<=20;j++){
+      const a=j*Math.PI/41
+      const dx=6.79*Math.cos(a),dy=-1.84*Math.sin(a)
+      const angle=Math.atan2(dy,dx)
+      for(const s of [-1,1]){
+        B(stoneware[(j+20)%5],13+6.79*Math.sin(a),1.84*Math.cos(a)-.37,
+          -46+2.982*s,Math.hypot(dx,dy)*.0756,j===0?.294:.209,j===0?.155:.074,0,angle)
+      }
+    }
+    if(!game.geo.finial22){
+      // Eight facets turn into a lipped collar and a lotus bud at the top.
+      const g=new game.T.CylinderGeometry(.5,.5,1,8,7),p=g.attributes.position
+      const widths=[.2,.78,1,.78,.52,.99,1,.86]
+      for(let i=0;i<p.count;i++){
+        const r=widths[Math.round((.5-p.getY(i))*7)]
+        p.setXYZ(i,p.getX(i)*r,p.getY(i),p.getZ(i)*r)
+      }
+      g.computeVertexNormals()
+      game.geo.finial22=g
+    }
     for(let i=0;i<32;i++){
-      const x=5+i*.5,m=x+.25,y=game.bridgeRise12(x,-46),end=game.bridgeRise12(x+.5,-46)
-      const h=(y+end)/2,slope=Math.atan2(end-y,.5)
-      B(i%2?0xe7e0d2:0xe1d9c9,m,h-.039,-46,.511/Math.cos(slope),.19,6,0,slope)
-      const span=Math.min(1,Math.abs(m-13)/6.75)
-      const base=1.76*Math.sqrt(1-span*span)-.37
-      B(0x938f81,m,(base+h-.1)/2,-46,.51,h-.1-base,5.91)
+      const x=5+i*.5,m=x+.25,y=rise(x),end=rise(x+.5)
+      const h=(y+end)/2,slope=Math.atan2(end-y,.5),length=.5/Math.cos(slope)
+      B(0x979389,m,h-.065,-46,length+.014,.19,6,0,slope)
+      for(let j=0;j<4;j++)
+        B(stoneware[(i*3+j*7)%5],m,h+.034,-48.25+1.5*j,length-.008,.049,1.487,0,slope)
       for(const s of [-1,1]){
         const z=-46+2.85*s
-        B(0xbeb9a6,m,h-.14,z,.55,.27,.36,0,slope)
-        B(0xe0dacc,m,base+.14,z,.5,.28,.36)
-        for(const rise of [.29,.82])B(stone,m,h+rise,z,.53/Math.cos(slope),.115,.17,0,slope)
+        B(0xb6b3a5,m,h-.087,z,length+.003,.208,.36,0,slope)
+        B(0x999789,m,h+.105,z,length+.001,.116,.245,0,slope)
+        B(0xbdb8ab,m,h+.267,z,length+.014,.105,.151,0,slope)
+        B(0x9b998d,m,h+.755,z,length+.002,.066,.121,0,slope)
+        B(0xd8d4c7,m,h+.823,z,length+.002,.096,.19,0,slope)
         if(i%3===0){
-          B(0xc4bfae,x,y+.52,z,.22,1.12,.22)
-          B(rice,x,y+1.07,z,.28,.085,.28)
-          E(stone,x,y+1.2,z,.23,.23,.23)
+          B(0xc4bfae,x,y+.52,z,.22,1.04,.22)
+          B(0xb4b1a5,x,y+.22,z,.274,.34,.274)
+          B(0x9a998e,x,y+.963,z,.247,.051,.247)
+          B(0xdad6ca,x,y+1.022,z,.283,.077,.283)
+          game.mesh(game.geo.finial22,0xc4c1b5,x,y+1.183,z,.204,.253,.204)
+        }else{
+          B(0xb5b2a8,x,y+.51,z,.094,.516,.11)
+          B(0xc8c3b3,x,y+.36,z,.12,.092,.13)
+          B(0xc8c3b3,x,y+.681,z,.12,.092,.13)
         }
       }
     }
@@ -204,24 +264,63 @@ export function registerCauseway(game) {
     path(128,144,-13.5,-10.5)
     path(124,128,-11,-3.5,true)
     function willow(x,z){
+      // A tree's silhouette is stable across visits. The shared fork and
+      // pendant shoot meshes replace the old ring of overlapping spheres.
+      let seed=(Math.round((x+263)*4093+z*1319)^0x2ace9)>>>0
+      const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+      const {cos,sin}=Math
+      const branch=game.geo.branch22??=new game.T.CylinderGeometry(.25,.5,1,6)
+      const clump=game.geo.shootBase22??=new game.T.SphereGeometry(.5,6,4)
+      if(!game.geo.catkin22){
+        // Long, irregularly spaced tufts tapering to a narrow tip. Six bent
+        // facets per interval, with every shoot shared between all the trees.
+        const geo=new game.T.CylinderGeometry(.5,.5,1,3,8,true)
+        const p=geo.attributes.position
+        for(let i=0;i<p.count;i++){
+          const t=.5-p.getY(i),j=Math.round(8*t)
+          const w=[.38,.91,.55,1,.59,.78,.33,.48,.04][j]
+          p.setXYZ(i,p.getX(i)*w+.34*sin(5*t)+.13*sin(14*t),
+            p.getY(i),p.getZ(i)*w+.28*t*t+.13*sin(10*t))
+        }
+        geo.computeVertexNormals()
+        game.geo.catkin22=geo
+      }
+      const palette=[[0x2d5539,0x4c733c,0x758f41,0xa9c85b],[0x244631,0x44643a,0x638439,0x91ab47],
+        [0x71462c,0x966631,0xba8e3b,0xd2b152],[0x324e43,0x536d58,0x82947d,0xadc1aa]][game.season]
+      const lean=(rand()-.5)*1.28,angle=rand()*6.28,reach=1.01+rand()*.93,skew=(rand()-.5)*.84
       const g=game.makeObj13(()=>{
-        C(0x795131,0,1.52,0,.31,3)
-        const leaf=game.willowLeaf15()
-        const dab=game.geo.willowDab15??=new game.T.SphereGeometry(.5,8,5)
-        const palette=[[0x276646,0x59a147,0xa2d447],[0x16583e,0x448c39,0x90c537],[0x9d5535,0xdf8f2a,0xffcd4a],[0x385453,0x62847a,0xabc8b8]][game.season]
-        for(let j=0;j<9;j++){
-          const a=j*.698+x*.6,u=Math.cos(a),v=Math.sin(a),h=3.15+.29*Math.sin(j*2+x)
-          game.mesh(dab,palette[0],u,h,v,1.95,1.39,1.86)
-          game.mesh(dab,palette[1],u-.1,h+.31,v,1.98,1.28,1.83)
-          game.mesh(dab,palette[2],u-.21,h+.59,v,1.57,1.01,1.49)
-          for(let k=0;k<3;k++){
-            const t=a+k*.24,L=1.4+1.2*Math.sin(t*14)**2
-            game.mesh(leaf,palette[1+(j+k)%2],1.64*Math.cos(t),h+.28-L/2,1.64*Math.sin(t),1.52,L,1.5,.12,-t)
+        const limb=(a,b,d)=>{
+          const delta=b.clone().sub(a),mid=a.clone().lerp(b,.5)
+          const s=game.mesh(branch,0x5e4431,mid.x,mid.y,mid.z,d,delta.length()+.08,d)
+          s.quaternion.setFromUnitVectors(game.v(0,1,0),delta.normalize())
+        }
+        const lower=game.v(lean*.7,1.1,0),fork=game.v(lean,1.68+rand()*.48,.16)
+        limb(game.v(0,.03,0),lower,.47)
+        limb(lower,fork,.32)
+        // Split each bough at a different height. Tips facing the walkway
+        // stay high; the other side hangs out over the water.
+        for(let j=0;j<7;j++){
+          const a=angle+j*2.4,u=cos(a),v=sin(a),top=j>=5
+          const R=(top?.47:reach)*(.86+.27*rand()),H=(top?4.04:2.65)+.84*rand()+u*skew
+          const elbow=game.v(lean+R*u*.52,H-.64,.14+R*v*.46)
+          const end=game.v(lean+R*u,H,R*v)
+          limb(j%3?fork:lower,elbow,.15)
+          limb(elbow,end,.095)
+          game.mesh(clump,palette[j%2],end.x,H,end.z,1.57,.76,1.23,.19*u,a)
+          game.mesh(clump,palette[top?3:2],end.x-.14,H+.37,end.z,1.32,.61,1.05,.24*v,a)
+          for(let k=0;k<10;k++){
+            const t=k*2.4+a,d=.49+.31*rand(),w=.24+rand()*.27
+            const X=end.x+d*cos(t),Z=end.z+.84*d*sin(t),start=H+.2+.41*rand()
+            const length=Math.min(start-(Z<-.45?1.79:.49),(.46+rand()*1.93)*(top?.58:1))
+            game.mesh(game.geo.catkin22,palette[k%3+(k%2)],X,start-length*.5,Z,w,length,w,.16*cos(t),-t)
           }
         }
-        game.mesh(dab,palette[2],-.14,4.04,.03,2.22,.87,2.06)
       })
-      game.batch(g);g.position.set(x,0,z);game.towers16.push({g,x,z,h:4.6})
+      game.batch(g)
+      g.position.set(x,0,z)
+      g.scale.y=.87+.4*rand()
+      game.towers16.push({g,x,z,h:5.62*g.scale.y})
+      game.geo.willowDab15??=new game.T.SphereGeometry(.5,6,4)
       C(0x958567,x,.109,z,1.38,.19)
       const petal=game.geo.willowDab15
       for(let i=0;i<13;i++){
@@ -295,6 +394,19 @@ export function registerCauseway(game) {
         B(ink,0,.22,0,w+.08,.37,d+.08)
         B(wood,0,1.32,f+.035,w-.1,2.41,.07)
         const door=Math.min(1.28,w*.39),bay=(w-door)*.5-.16,u=(door+bay)*.5
+        // Service windows and tile drip edge, visible from the water behind each shop.
+        const back=-f-.068
+        B(wood,0,2.54,back,w-.24,.115,.175)
+        B(tile,0,2.68,back-.073,w+.08,.074,.425).rotation.x=-.32
+        for(const side of [-1,1]){
+          const a=w*side*.231
+          B(wood,a,1.63,back,w*.338,1.356,.14)
+          B(glass,a,1.63,back-.09,w*.301,1.145,.044)
+          for(let j=-2;j<=2;j++)B(wood,a+j*w*.053,1.63,back-.128,.045,1.183,.048)
+          B(wood,a,1.837,back-.13,w*.322,.047,.046)
+          B(stone,a,.942,back-.11,w*.364,.112,.209)
+          B(wood,side*(w*.5-.13),1.403,back,.128,2.266,.107)
+        }
         // A recessed pair of folding doors, brass bosses and two lit display bays.
         B(0x382523,0,1.19,f+.075,door,2.28,.05)
         B(stone,0,.115,f+.132,door+.12,.12,.24)
@@ -509,15 +621,10 @@ export function registerCauseway(game) {
     }
     B(tile,31,3.107,-41.5,1.42,.164,.59)
     for(const s of [-1,1])B(ink,31+s*.783,3.183,-41.5,.394,.16,.59,0,.36*s)
-    for(let i=0;i<78;i++){
-      const x=5.6+(i*7.37)%24,z=-40-(i*5.29)%45
-      if(land(x,z))continue
-      B(game.night?0x64909e:0xbce2da,x,-.249,z,.47+i%6*.24,.014,.045).castShadow=false
-    }
+    // Foliage beside the carp, along the water side of the eastern terrace.
     for(let i=0;i<19;i++){
-      const x=82.51+(i%3)*.55,z=-39-i*.44
-      E(i%2?0x548858:0x6b9b50,x,-.214,z,.91,.11,.73)
-      if(i%3===0)game.flower(x,-.082,z,1.3,3)
+      const x=82.54+(i%3)*.55+.126*Math.sin(i*7.5),z=-39-i*.44+.104*Math.cos(i*2.1)
+      game.lotus22(x,z,.87+.16*Math.cos(i*1.8),8200+i)
     }
     const carp=game.makeObj13(()=>{
       E(0xf28441,0,0,0,.29,.18,.81)
@@ -530,13 +637,16 @@ export function registerCauseway(game) {
       carp.rotation.y=Math.atan2(-.4*Math.sin(t),1.1*Math.cos(t))
     })
     function sign(x,z,label,fn){
-      game.item(label,x,2.05,z,fn,()=>{
-        C(beam,x-.85,.77+game.bridgeRise12(x-.85,z),z,.11,1.48)
-        B(0x32594e,x-.85,1.31+game.bridgeRise12(x-.85,z),z,.92,.57,.11)
-        B(gold,x-.85,1.31+game.bridgeRise12(x-.85,z),z+.067,.48,.065,.034)
-        B(ink,x-.85,1.68+game.bridgeRise12(x-.85,z),z,1.15,.12,.46)
+      // Keep the listening point in the centre, with its marker on the rail.
+      const edge=game.bridgeRise12(x,z)>0?z-2.66:z
+      const rise=game.bridgeRise12(x-.85,edge)
+      game.item(label,x,2.05+rise,edge,fn,()=>{
+        C(beam,x-.85,.77+rise,edge,.11,1.48)
+        B(0x32594e,x-.85,1.31+rise,edge,.92,.57,.11)
+        B(gold,x-.85,1.31+rise,edge+.067,.48,.065,.034)
+        B(ink,x-.85,1.68+rise,edge,1.15,.12,.46)
       },x,z,7)
-      game.block(x-.85,z,.33,.28)
+      game.block(x-.85,edge,.33,.28)
     }
     sign(78,-29,'听潮埠',mooring)
     sign(65,-53,'望湖台',lookout)

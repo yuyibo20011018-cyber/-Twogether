@@ -13,6 +13,9 @@ export function registerCoreFrame(game) {
     game.last = time;game.dt8=dt;
     if (game.dialog.open || game.playing9 && game.paused9 || game.E13.paused || game.trophyOpen21) dt = 0;
     if(game.compareOpen20){game.resetTiming();return requestAnimationFrame(tick)}
+    // Resizing a WebGL canvas clears it. Apply the new size immediately before
+    // drawing, never between presenting a frame and the browser's composite.
+    if(game.resizeNext22){game.resizeNext22=false;game.resize()}
     game.clock += dt;
     game.smart16.tick(dt);
     if (game.dialog.open) { game.resetTiming(); return requestAnimationFrame(tick); }
@@ -25,15 +28,15 @@ export function registerCoreFrame(game) {
       dz = +(k.s || k.arrowdown || 0) - (k.w || k.arrowup || 0),
       step = Math.min(.27, dt) * (game.level === 4 ? game.clock < game.rideUntil12 ? 13 : 8 : 5);
     game.walk = false;
-    if(!dx&&!dz)game.heldHeading=null;else if(game.heldHeading==null)game.heldHeading=game.rot
+    if(!dx&&!dz)game.heldHeading=null;else if(game.heldHeading==null)game.heldHeading=game.heading22()
     if (dt && !game.E13.running && (dx || dz)) {
     if(game.level===4&&game.zoom>2.05)game.resetView()
     step = Math.min(step*game.opts.speed, .32);
     if(game.opts.reverse)dz=-dz
-    const tank=game.opts.direction===2
+    const tank=game.opts.direction===2&&!game.walkEye22
     if(tank)game.cat.rotation.y-=dx*2.8*dt
     game.wake();
-    let a = tank?game.cat.rotation.y+(dz>0?Math.PI:0):Math.atan2(dx, dz) + (game.opts.direction?0:game.heldHeading),
+    let a = tank?game.cat.rotation.y+(dz>0?Math.PI:0):Math.atan2(dx, dz) + (game.walkEye22?game.heading22():game.opts.direction?0:game.heldHeading),
       sx = tank&&!dz?0:Math.sin(a),
       sz = tank&&!dz?0:Math.cos(a),
       x = p.x + step * sx,
@@ -118,13 +121,14 @@ export function registerCoreFrame(game) {
     game.avatarTick19(dt)
     game.follow8(dt)
     const ratio = game.updateCamera(p, dt);
+    game.viewCam22=null;
     game.portraitFrame9?.(dt)
     let stage = game.E13.props;
     if (game.dinnerFrame10(dt)) {
       game.sample(time)
       return requestAnimationFrame(tick)
-    } else if (stage?.type === "fish"  && !stage.near) {
-      game.fishLandscape(stage,ratio);
+    } else if (stage?.type === "fish" && stage.trophyOpen21) {
+      game.fishPortrait22(stage,ratio);
     } else if (stage?.room) {
       let h = Math.max(stage.span, stage.span * 1.08 / ratio),
         w = h * ratio;
@@ -140,14 +144,7 @@ export function registerCoreFrame(game) {
       for (let sign of Object.values(game.signs17)) sign.hidden = true;
       game.r.render(stage.room, game.cam);
     } else {
-      const restoreBank = game.bankView21(stage);
-      try {
-        game.cull16();
-        if (game.level === 4) {game.updateRegions();game.inkFrame()}
-        game.groundWeather();game.renderHomeHD(time);
-      } finally {
-        restoreBank?.();
-      }
+      game.renderLens22(stage, ratio, dt, time);
     }
     if (game.firstFrame) {
       game.firstFrame = false;
@@ -166,7 +163,8 @@ export function registerCoreFrame(game) {
     if (!b.hidden) {
       const q = p.clone();
       q.y += napTime ? .74 : 1.24;
-      q.project(game.cam);
+      q.project(game.viewCam22||game.cam);
+      if(game.walkEye22){q.x=0;q.y=.36}
       b.style.left = game.T.MathUtils.clamp((q.x + 1) * innerWidth / 2, b.offsetWidth / 2 + 6, innerWidth - b.offsetWidth / 2 - 6) + 'px';
       b.style.top = Math.max(innerWidth < 661 && innerHeight > 570 ? 214 : 83, (1 - q.y) * innerHeight / 2) + 'px';
     }

@@ -9,6 +9,7 @@ export function registerCorePathfinding(game) {
       z,
       h
     } of game.towers16) {
+      if(game.walkEye22||game.E13.props?.type==='fish'){g.visible=true;continue}
       if(lakeView&&x<0){g.visible=false;continue}
       let a = x - game.cat.position.x,
         b = z - game.cat.position.z,

@@ -3,15 +3,15 @@ export function registerFishModel21(game) {
   // the original hook space (+X mouth, +Y dorsal, +Z near cheek).
   const patterns = [
     [1.12,.39,.24,0x365769,0x9fc4ce,0xf1f3df,0x526c7d], // 白鲢
-    [.70,.34,.19,0x654d31,0xceb471,0xffe6b8,0xc27b48],
+    [.70,.34,.19,0x423e32,0xb69f70,0xf7e8c8,0x796549],
     [.83,.16,.11,0x2c6071,0x9ad2e5,0xf1faff,0x6398af],
     [1.25,.26,.17,0x244765,0x8aaebe,0xeaf8eb,0x597090],
-    [1.25,.49,.33,0x784224,0xe9993f,0xffdea0,0xdb5e30], // 鲤鱼
-    [1.25,.34,.25,0x3d513d,0x9dba70,0xf5e1a2,0x6f7e48],
-    [1.25,.48,.30,0x3d503c,0xe4bd5c,0xffe9b6,0xcd772b], // 鳜鱼
+    [1.25,.49,.33,0x414238,0xc5a365,0xf2e5c1,0x9d4c2c], // 鲤鱼
+    [1.25,.34,.25,0x313b37,0x939b75,0xe6ddbd,0x59684e],
+    [1.25,.48,.30,0x394335,0xc8b270,0xf7e5be,0xaf7730], // 鳜鱼
     [1.25,.37,.25,0x244443,0x81a797,0xe5e9cf,0x537975],
     [1.25,.34,.26,0x233442,0x5a7883,0xb2cfc9,0x30485b],
-    [1.25,.29,.25,0x60402d,0xf2a22c,0xffde76,0xe98530],
+    [1.25,.29,.25,0x463a27,0xdca635,0xead387,0xad7338],
     [1.25,.24,.21,0x233833,0x727d4d,0xcfd392,0x4b5638],
     [1.25,.61,.25,0x496173,0xbcbb93,0xffefd4,0x8f6550],
     null,null,null,
@@ -19,22 +19,23 @@ export function registerFishModel21(game) {
     [1.25,.15,.14,0x173542,0x568a81,0xc2dbbe,0x355552],
     [1.25,.13,.10,0x639bab,0xd1f9f5,0xffffff,0x98cbda]
   ]
+  for(const row of game.fishTraits23||[])patterns.push(row[5])
   const store = new Map(), materials = new Map()
   const {sin,cos,PI,pow,max,min}=Math, tau=2*PI
-  const ink=0x14202d, glint=0xfffeeb, amber=0xf7b341
+  const ink=0x14202d, glint=0xfffeeb
   const mix=(a,b,t)=>a+(b-a)*t
   function tint(c,b,t){
     let v=0
     for(let i=0;i<=16;i+=8)v|=Math.round(mix(c>>i&255,b>>i&255,t))<<i
     return v
   }
-  // Each fixed pigment on one joint becomes a single indexed mesh. The
-  // software path reads material.color and does not read UVs or vertex colors.
+  // Keep profile, pigmentation and caudal hinge in a shared mesh per species.
   function sculpt(k){
     const T=game.T, layers=new Map()
     const [l,h,w,dark,side,belly,fin]=patterns[k]||[]
     const Geometry=game.BG7||Object.getPrototypeOf(T.BoxGeometry.prototype).constructor
     const Attribute=game.FA7||new T.BoxGeometry().attributes.position.constructor
+    const color=new T.Color()
     const hinge=patterns[k]?-.38*l:k===14?.155:-.16
     function grid(c,n,m,at,dir=1,joint=0){
       if(!dir){
@@ -42,11 +43,15 @@ export function registerFishModel21(game) {
         grid(c,n,m,at,-1,joint)
         return
       }
-      const key=c+joint*0x1000000
-      if(!layers.has(key))layers.set(key,{c,joint,pos:[],idx:[]})
-      const {pos,idx}=layers.get(key)
+      const key=(c??-1)+joint*0x1000001
+      if(!layers.has(key))layers.set(key,{c,joint,pos:[],idx:[],rgb:[]})
+      const {pos,idx,rgb}=layers.get(key)
       for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
-        const [x,y,z]=at(i/n,j/m)
+        const [x,y,z,pigment]=at(i/n,j/m)
+        if(c===null){
+          color.setHex(pigment)
+          rgb.push(color.r,color.g,color.b)
+        }
         const d=pos.length/3
         pos.push(x-(joint?hinge:0),y,z)
         if(!i||!j)continue
@@ -70,160 +75,257 @@ export function registerFishModel21(game) {
       },dir)
     }
     function aquatic(){
-      const bright=tint(fin,belly,.61),shadow=tint(dark,ink,.28)
-      const eel=k===16, smooth=eel||k===15||k===9||k===17, spiny=k===6||k===7
-      const round=k===1||k===4||k===11, long=k===10||eel||k===15
-      const shoulder=round?.30:long?.16:.255
-      // A rounded skull passes into a tapered peduncle. Separate vertical and
-      // lateral profiles leave the cheeks full on otherwise narrow species.
+      const spiny=[6,7,21,23,24,25,28,29].includes(k), high=[1,4,11,21,22,24,25,32].includes(k), eel=k===16
+      const runner=k===26||k===27, barbel=k===19||k===9, broadjaw=[3,6,7,18,23,27,29,31].includes(k)
+      const long=eel||k===10||k===15, slick=long||barbel||runner||k===17||k===31
+      const silver=[0,2,3,17,26,27,30,31].includes(k)
+      const shadow=tint(dark,0x0c1d23,.39), gleam=tint(side,0xf2fbff,.65)
+      const clamp=x=>max(0,min(1,x))
+      const smooth=x=>clamp(x)**2*(3-2*clamp(x))
+      const bump=(x,r)=>max(0,1-(x/r)**2)**2
+      // Station along the spine, widest section, and dorsal aspect vary by
+      // species. A stout caudal peduncle carries the trailing pair of fins.
+      const shoulder=k===30?.25:k===31?.195:long?.205:high?.363:spiny?.35:.318
       function radius(t){
-        const front=min(1,t/shoulder)
-        const rear=max(0,(t-shoulder)/(1-shoulder))
-        return .17+.83*pow(front*(2-front),long||k===9?.58:.86)*(1-pow(rear,long?2.1:1.35)*(1.92-.98*rear))
+        const u=clamp(t/shoulder),v=clamp((t-shoulder)/(1-shoulder))
+        const head=.135+.865*pow(sin(u*PI/2),long||barbel||k===30?.57:.86)
+        const end=k===31?.089:runner?.185:long?.28:high?.256:.336
+        const taper=smooth(pow(v,long?2.28:high?1.1:1.25))
+        return head*(1-(1-end)*taper)+.035*bump(1-t,.043)
       }
-      const lift=t=>h*((k===3?.12:k===4?-.08:0)*max(0,1-t*7)+
-        (round?.11:.049)*sin(PI*t)-.057*sin(2*PI*t))
-      const depth=t=>radius(t)*h*.5
-      const width=t=>radius(t)*w*.5*(1+.19*cos(PI*t))
-      const shell=(t,a,r=0)=>[l*(.49-.91*t),lift(t)+sin(a)*(depth(t)+r),cos(a)*(width(t)+r)]
-      const skin=(s,t,a,r=0)=>shell(t,s===1?a:PI-a,r)
-      const pearlLight=tint(side,belly,.55)
-      const bands=[[-1.571,-.75,belly],[-.75,-.36,pearlLight],[-.36,.38,side],
-        [.38,.74,tint(side,dark,.33)],[.74,1.03,tint(side,dark,.62)],[1.03,PI*.5,dark]]
-      for(const s of [1,-1])for(const [a,b,c] of bands){
-        grid(c,30,3,(u,v)=>skin(s,u,mix(a,b,v)),s)
+      const lift=t=>h*((broadjaw?-.109:high?.132:.055)*sin(PI*clamp(t/.72))+
+        (high?.013:-.024)*sin(PI*t)-.025*sin(PI*2*t))
+      const depth=t=>h*radius(t)*.5
+      const width=t=>w*.5*(.063*(1-smooth(t/.28))+radius(t)*(.9+.115*cos(PI*t)))
+      const skin=(s,t,a,r=0)=>[l*(.49-.896*t),lift(t)+(depth(t)+r)*sin(a),s*(width(t)+r)*cos(a)]
+      // Cold back, warmer shoulders, pale reflected light beneath the lateral
+      // line. Pigment is part of the mesh, including on the software path.
+      function pigment(t,a){
+        const back=smooth((a-.06)/1.25)
+        const bottom=smooth((-.09-a)/1.08)
+        let c=tint(tint(side,dark,back),belly,bottom)
+        c=tint(c,gleam,(.14+.105*sin(8*t))*bump(a-.35+.13*sin(6*t),.35))
+        if(t<.28)c=tint(c,tint(0x9c8068,c,.48),(.79-.55*cos(a))*clamp(1-t*3))
+        if(k===3||k===2||k===15||k===7)c=tint(c,shadow,(k===7?.7:.44)*bump(a-.11-.064*cos(t*8),.168))
+        if(k===23)c=tint(c,shadow,bump(a-.011-.066*sin(8*t),.214)*(.55+.36*sin(t*92)))
+        if(k===30)c=tint(c,shadow,.37*bump(a-.35,.9)*(.53+.45*sin(48*t+sin(a*13))))
+        return c
       }
-      // Terminal planes inside the lips and the root of the caudal fin.
-      for(const t of [0,1])grid(dark,16,1,(u,v)=>{
-        const [x,y,z]=shell(t,u*tau)
-        return [x,lift(t)+v*(y-lift(t)),v*z]
-      },t? -1:1)
-      // Folded scales change aperture near the lateral line and diminish toward
-      // the tail. The flank is lit by two staggered rows of pearl highlights.
       for(const s of [1,-1]){
-        if(!smooth){
-          const rows=round?10:8, cols=round?15:19
-          for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
-            const t=.287+.62*(x+(y%2)*.5)/cols
-            const a=-.74+1.64*y/(rows-1)
-            if(t<.31-.077*a||t>.9-.15*a*a)continue
-            const height=(.84/rows),len=.022*radius(t)
-            const pigment=y>rows*.65?tint(side,dark,.6):y<rows*.32?belly:
-              (x*3+y*17)%5===0?pearlLight:tint(side,dark,.29)
-            ribbon(pigment,3,u=>skin(s,t+len*sin(u*PI),a+(2*u-1)*height,.0023*l),
-              ()=>[.0048*l,0,0],s)
+        grid(null,44,24,(t,v)=>{
+          const a=PI*(v-.5)
+          return [...skin(s,t,a),pigment(t,a)]
+        },s)
+      }
+      for(const t of [0,1])grid(shadow,22,1,(u,v)=>{
+        const [x,y,z]=skin(1,t,u*tau)
+        return [x,lift(t)+v*(y-lift(t)),v*z]
+      },t?-1:1)
+      // Soft lip contours over a recessed, elliptical mouth.
+      grid(null,22,6,(u,v)=>{
+        const r=1-.82*v
+        const [x,y,z]=skin(1,0,tau*u)
+        return [x+.008*l*sin(PI*v),y*r,z*(.21+.79*r),
+          tint(tint(side,0xc38773,.35),v>.6?shadow:belly,v>.6?v:.27*sin(PI*v))]
+      },0)
+      // Thin, slightly convex tiles close the tessellated scale pattern. The
+      // free edge is darker above, with a reflective rim near the belly.
+      for(const s of [1,-1]){
+        const operculum=u=>(spiny?.275:long?.188:.227)+.025*sin(u*PI)-.018*u
+        if(!slick){
+          const rows=k===22?8:high?13:9, cols=k===22?17:high?25:33, pitch=2.23/rows, stride=.745/cols
+          for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+            const center=-1.00+row*pitch
+            const start=.215+stride*(col+.5*(row%2))+.014*center**2
+            if(start<operculum((.9-center)/2)-.001||start>.975-.076*center**2)continue
+            const tone=.5+.5*sin(31*row+112.39*col+s)
+            if(k===22&&row<7&&col<15&&(row!==4||tone<.42))continue
+            const base=pigment(start,center)
+            const scaleColor=tint(base,tone<.35?shadow:gleam,.12*Math.abs(2*tone-1))
+            const edge=tint(base,shadow,(high?.56:.39)*smooth((center+1.4)/1.7))
+            const spot=tint(scaleColor,glint,(.13+.22*tone)*(1-.4*Math.abs(center)))
+            grid(null,4,2,(u,v)=>{
+              const t=start+stride*(v<.5?0:v<1?.79:1)*(.6+.79*sin(PI*u))
+              const a=center+(u-.5)*pitch*1.36
+              const ridge=.0038*l*(.32+sin(PI*u)*.68)*(v===.5?1:.55)
+              const c=v===1?edge:v===.5&&u===.75?spot:scaleColor
+              return [...skin(s,t,a,ridge),c]
+            },-s)
           }
         }
-        // Species markings: jagged saddle bars, a broken stripe, asymmetric
-        // clouds of dark spots, and the loach's dotted lateral line.
+        // Independent markings remain visible on either side when rotated.
+        // Curved bands, iridescent flecks and speckled saddle markings.
+        if([18,21,24,26,28,29].includes(k)){
+          const count=k===26?15:k===18?10:6
+          for(let j=0;j<count;j++){
+            const t=.285+.61*j/count
+            grid(null,9,2,(u,v)=>{
+              const a=1.42-(k===26?1.25:k===28?1.65:2.15)*u
+              const x=t+(k===28?.072:.012)*sin(PI*u)+.012*sin(11*u+j)+(v-.5)*(k===26?.023:k===29?.058:.041)
+              return [...skin(s,x,a,.0052*l),tint(pigment(x,a),shadow,(v===.5?.88:.25)*sin(PI*u)**.5)]
+            },0)
+          }
+        }
+        if([25,27,29,30].includes(k)){
+          const hue=k===25?0x62cde6:k===29?0x743722:shadow
+          const rows=k===29?5:k===27?1:3
+          for(let j=0;j<rows;j++)for(let i=0;i<14;i++){
+            const t=.27+i*.046+.017*sin(i*3+j)
+            const a=(k===25?.34:k===27?.12:-.38)+.29*j+.124*cos(j*3+i*7)
+            const d=k===27?.012:k===25?.004:.007+.006*(1+sin(i*4+j*3))
+            grid(hue,7,1,(u,v)=>skin(s,t+d*cos(tau*u)*v,a+d*8*sin(tau*u)*v,.0059*l),-s)
+          }
+        }
         if(k===6||k===7||k===9||k===10||k===15){
           const bars=k===6||k===9
-          for(let j=0;j<(bars?7:14);j++){
-            const t=.264+(bars?.095:.049)*j
-            if(bars){
-              grid(dark,8,1,(u,v)=>skin(s,t+.053*u+.021*sin(8*u+j)+
-                (v-.5)*(.045+.025*cos(u*12+j)),1.34-(1.2+.52*(j%2))*u,.004*l),0)
-            }
+          for(let j=0;j<(bars?7:15);j++){
+            const t=.289+(bars?.092:.043)*j
+            if(bars)grid(null,9,2,(u,v)=>{
+              const a=1.34-(1.25+.58*(j%2))*u,x=t+.055*u+.022*sin(8*u+j)+(v-.5)*(.05+.024*cos(u*12+j))
+              return [...skin(s,x,a,.0046*l),tint(pigment(x,a),shadow,v===.5?.86:.37)]
+            },0)
             for(let i=0;i<(k===15?1:3);i++){
-              const a=k===15?.12:.31+i*.42-.73*(.5+.5*sin(9*j+i+s))
+              const a=k===15?.12:.31+i*.42-.85*(.5+.5*sin(9*j+i+s))
               const size=k===10?.018+.011*sin(j*i):.007+.004*sin(j+i)
-              grid(shadow,6,1,(u,v)=>skin(s,t+size*cos(u*tau)*v,
-                a+(.08+size*3)*sin(u*tau)*v,.006*l),-s)
+              grid(shadow,7,1,(u,v)=>skin(s,t+size*cos(u*tau)*v,a+(.08+size*3)*sin(u*tau)*v,.005*l),-s)
             }
           }
         }
-        if(!smooth&&k!==10)ribbon(pearlLight,24,u=>skin(s,.27+.64*u,.08-.09*sin(4*u),.005*l),
-          ()=>[0,.015*h,0])
-        if(k===3||k===2||k===15)ribbon(dark,22,u=>skin(s,.22+.7*u,.13+.09*cos(4*u),.004*l),
-          ()=>[0,.075*h,0])
-        // Operculum, lower lip and a lacquered iris.
-        const gill=u=>(spiny?.275:.239)+.038*sin(PI*u)-.049*u
-        for(const [c,d] of [[shadow,0],[pearlLight,-.013]]){
-          ribbon(c,16,u=>skin(s,gill(u)+d,.62-u*1.68,.005*l),()=>[.008*l,0,0])
+        if(!slick)for(let j=0;j<26;j++){
+          const t=.265+.026*j,a=.014-.088*sin(t*6)
+          grid(tint(pigment(t,a),dark,.5),4,1,(u,v)=>skin(s,t+.0038*cos(u*tau)*v,a+.016*sin(u*tau)*v,.0045*l),-s)
         }
-        const lip=spiny||k===3?.16:.095
-        ribbon(shadow,13,u=>skin(s,.001+lip*u,-.12-.11*sin(u*PI)+(k===3?-.5:-.11)*u,.005*l),
-          ()=>[0,.028*h,0])
-        ribbon(tint(fin,belly,.35),10,u=>skin(s,.005+lip*u,-.27-.14*sin(u*PI)+(k===3?-.5:-.11)*u,.005*l),()=>[0,.032*h,0])
-        const [x,y,z]=skin(s,k===0?.14:.136,k===0?-.05:.27)
-        const nose=skin(s,.062,.35)
-        pearl(shadow,...nose,.009*l,.016*h,.009*l,0,6)
-        const e=min(.042*l,.155*h)
-        pearl(dark,x,y,z,e,e,e*.62)
-        pearl(amber,x,y,z+s*.29*e,e*.84,e*.84,e*.54)
-        pearl(ink,x+.11*e,y,z+s*.58*e,e*.58,e*.64,e*.43)
-        pearl(glint,x+.27*e,y+.31*e,z+s*.96*e,e*.185,e*.185,e*.12,0,8)
-        pearl(tint(side,glint,.62),x-.18*e,y-.32*e,z+s*.93*e,e*.10,e*.08,e*.065,0,7)
-        if(k===4||k===9||k===15){
-          for(let j=0;j<(k===4?1:2);j++)ribbon(dark,14,u=>[l*(.47-.024*u-(k===9?.36:.12)*u*u),
-            lift(0)-h*(.07+(.22+j*.25)*sin(PI*u*.65)),s*w*(.09+.45*u+.27*j*u)],
-            u=>[.009*l*(1-.9*u),.018*h*(1-.9*u),0])
+        // The bony gill cover flares at its back edge over a narrow recess.
+        grid(null,16,6,(u,v)=>{
+          const a=.86-u*2,t=operculum(u)-(.116+.034*sin(PI*u))*(1-v)
+          let c=tint(pigment(t,a),gleam,.18+.17*sin(PI*v))
+          if(v===1)c=tint(shadow,0x783d36,.3)
+          else if(v>.8)c=tint(c,0xfff5ce,.35)
+          return [...skin(s,t,a,.0058*l*sin(PI*u)*(v===1?.19:v)),c]
+        },0)
+        for(let i=0;i<2;i++)ribbon(tint(side,i?gleam:shadow,.39),16,
+          u=>skin(s,operculum(u)-.028-.047*u+.003*i,.51-1.5*u,.0061*l),()=>[.003*l,0,0])
+        const lip=broadjaw?.165:.074
+        const seam=u=>-.05-(broadjaw?.44:.15)*u+.021*sin(PI*u)
+        ribbon(shadow,13,u=>skin(s,.0001+lip*u,seam(u),.003*l),u=>[0,.025*h*(1-.57*u),0])
+        for(const j of [-1,1]){
+          grid(null,12,4,(u,v)=>{
+            const c=tint(tint(side,0xab7158,.24),j>0?gleam:belly,.32*sin(v*PI))
+            return [...skin(s,.0001+lip*u,seam(u)+j*(.073+.37*v)*(1-u),.0043*l*(1-u)*sin(v*PI)),c]
+          },0)
+        }
+        // Smaller, recessed irises on a sloping cheek, with a corneal dome.
+        const [x,y,z]=skin(s,long?.083:k===30?.16:k===0?.137:.114,k===30?-.26:k===0?-.11:spiny?.43:.26)
+        const e=min((silver?.030:spiny?.030:k===4||long?.021:.023)*l,h*.114)
+        const iris=k===20?0xea432f:tint(silver?0xc4c9c1:0xc59c4e,side,.22)
+        pearl(tint(dark,side,.36),x,y,z,e*1.18,e*1.12,e*.52,0,17)
+        pearl(shadow,x,y,z+s*.19*e,e,e,e*.51,0,17)
+        pearl(iris,x,y,z+s*.28*e,e*.88,e*.86,e*.54,0,17)
+        pearl(0x091922,x+.025*e,y+.1*e,z+s*.57*e,e*.58,e*.6,e*.35,0,16)
+        pearl(glint,x+.13*e,y+.38*e,z+s*.884*e,e*.137,e*.107,e*.095,0,8)
+        pearl(tint(side,glint,.67),x-.14*e,y-.24*e,z+s*.88*e,e*.083,e*.055,e*.061,0,7)
+        pearl(shadow,...skin(s,.057,.43),.0053*l,.013*h,.006*l,0,6)
+        if(k===4||barbel||k===15||k===22)for(let j=0;j<(barbel||k===15?2:1);j++){
+          grid(null,6,12,(u,v)=>{
+            const r=.005*l*(1-.87*v)
+            return [l*(.472-.024*v-(barbel?.36:.09)*v*v)+r*cos(tau*u),
+              -h*(.049+(.246+j*.25)*sin(PI*v*.65)),
+              s*w*(.09+.45*v+.27*j*v)+r*sin(tau*u),tint(dark,side,v*.62)]
+          },0)
         }
       }
-      // Each fin is a ruled surface between its base and a scalloped edge.
-      function fan(shape,rays,color,joint=0,winding=-1){
-        grid(color,rays*2,2,shape,0,joint)
-        for(let j=0;j<=rays;j++)for(const face of [1,-1]){
-          grid(j%3?bright:shadow,1,2,(u,v)=>{
-            const [x,y,z]=shape(max(0,min(1,(j+(u-.5)*.16)/rays)),v)
-            return [x,y,z+face*.0021*l]
-          },face*winding,joint)
-        }
+      // Corrugated paired fins and tail consist of alternating translucent-
+      // coloured membrane and raised radial bones. Both windings are lit.
+      function fan(shape,rays,color,joint=0){
+        grid(null,rays*2,4,(u,v)=>{
+          const [x,y,z]=shape(u,v)
+          const ray=Math.round(2*u*rays)%2===0
+          const base=tint(color,shadow,(ray?.36:.13)*(.76+.24*cos(tau*u)))
+          const c=tint(base,ray?belly:gleam,(ray?.16:.38)*v)
+          return [x,y,z+(ray?.0016:-.0016)*l*sin(PI*v),v===1?tint(c,shadow,.22):c]
+        },0,joint)
       }
       for(const s of [1,-1]){
-        // Thin paired pectoral fins fold back behind the gill covers.
-        fan((u,v)=>skin(s,.29+.045*u+v*(.105+.12*sin(PI*u*.82)),
-          -.3+.37*u-v*(.48-.36*u),v*(.1+.16*sin(u*PI))*w),8,fin)
+        fan((u,v)=>skin(s,(long?.195:.259)+.025*u+v*(.106+.106*sin(PI*u*.74)),
+          -.297+.18*u-v*(.72-.415*u),w*(.006+.178*v*sin(u*PI*.88))),11,fin)
         if(!long)fan((u,v)=>{
-          const t=.41+.059*u
-          return [l*(.49-.91*t-.123*v),lift(t)-depth(t)*.76-h*v*(.19+.116*sin(u*PI)),s*w*(.08+.26*u*v)]
-        },5,fin)
+          const t=(k===11?.368:.457)+.079*u
+          return [l*(.49-.896*t-.093*v),lift(t)-depth(t)*.81-h*v*(.17+.086*sin(u*PI)),s*w*(.082+.21*u*v)]
+        },7,fin)
       }
       function crest(x,len,high,dir,rays,saw=false){
         fan((u,v)=>{
           const t=x+u*len
-          const fall=long?pow(sin(u*PI),.34):pow(1-u,.55)*(.61+.76*sin(PI*pow(u,.66)))
-          const edge=(saw?.19*cos(tau*u*rays):.035*cos(tau*u*rays))
-          return [l*(.49-.91*t-v*(long?.025:.067)),lift(t)+dir*(depth(t)*.84+v*h*(.11+high*fall*(1+edge))),.01*w*sin(PI*v)]
-        },rays,tint(fin,dark,.34),0,dir)
+          const fall=long?pow(sin(u*PI),.47):(.26+.74*(1-u)**2)*(.31+1.03*min(1,7*u))
+          const edge=(saw?.24:.056)*cos(tau*u*rays)
+          return [l*(.49-.896*t-v*(long?.037:.083)),lift(t)+dir*(depth(t)*.58+v*(depth(t)*.39+h*(.041+high*fall*(1+edge)))),.051*w*sin(PI*v)]
+        },rays,tint(fin,dark,.34))
       }
-      crest(long?.31:.29,long?.61:spiny?.34:round?.36:.23,long?.35:spiny?.34:.28,1,spiny?10:13,spiny)
-      if(spiny)crest(.65,.18,.225,1,7)
-      crest(long?.58:k===11?.49:.66,long?.36:k===11?.36:.13,long?.22:.25,-1,8)
-      // Caudal fork. The eel and snakehead end in a rounded paddle instead.
-      const pad=long||spiny
+      if(runner){
+        // Scombrids have two separated dorsal fins and rows of finlets.
+        crest(.285,.172,.44,1,9)
+        crest(.567,.093,.34,1,6)
+        for(const dir of [-1,1])for(let j=0;j<5;j++)crest(.67+j*.057,.026,.093,dir,3)
+      }else if(k===19){
+        crest(.248,.152,.33,1,9)
+        crest(.62,.19,.115,1,7)
+      }else{
+        crest(long?.276:k===28?.293:.357,long?.66:spiny?.265:high?.403:.204,long?.31:spiny?.339:.243,1,spiny?10:15,spiny)
+        if(spiny)crest(.637,.172,.27,1,8)
+      }
+      const fanAnal=k===11||k===32||k===31
+      crest(long?.566:fanAnal?.506:runner?.561:.682,long?.365:fanAnal?.313:runner?.08:.149,long?.21:.19,-1,9)
+      const pad=long||k===6||k===21||k===28||k===29
       fan((u,v)=>{
         const n=2*u-1
-        const x=pad?.68-.08*n*n:.54+.19*pow(Math.abs(n),1.43)
-        const spread=eel?.61*h:k===15?.65*h:max(.45*h,.128*l)
-        return [-l*mix(.367,x,v),n*mix(h*.104,spread,v),w*.026*sin(PI*v)]
-      },16,fin,1)
+        const x=k===31?.548-.063*n*n:runner?.493+.232*pow(Math.abs(n),1.57):pad?.617-.09*n*n:k===7||k===23?.571+.044*n*n:.539+.15*pow(Math.abs(n),1.57)-.018*bump(Math.abs(n)-1,.08)
+        const spread=k===31?.29*h:runner?.139*l:long?.50*h:max(.408*h,.121*l)
+        return [-l*mix(.377,x,v),n*mix(h*.132,spread,v),w*.055*sin(PI*v)]
+      },21,fin,1)
     }
     function shellfish(){
       const crab=k===14,prawn=k===12
-      const shell=crab?0x72613d:prawn?0xf4a174:0xb93122
-      const coral=crab?0xa8884a:prawn?0xffcfac:0xeb5d27
-      const joint=crab?0x3e3d2d:prawn?0xb65e42:0x71262a
+      const shell=crab?0x4d4d33:prawn?0x789182:0x6e2b21
+      const coral=crab?0x897453:prawn?0xb9c6b2:0xb74f38
+      const joint=crab?0x39352d:prawn?0x476052:0x491f1b
       function rod(a,b,r,r2,c,bone=0){
         const dir=new T.Vector3(...b).sub(new T.Vector3(...a)).normalize()
         const n=new T.Vector3(0,1,0).cross(dir).normalize()
         const m=dir.clone().cross(n)
-        grid(c,5,1,(u,v)=>a.map((q,i)=>mix(q,b[i],v)+mix(r,r2,v)*
+        grid(c,8,1,(u,v)=>a.map((q,i)=>mix(q,b[i],v)+mix(r,r2,v)*
           (n.getComponent(i)*cos(u*tau)+m.getComponent(i)*sin(u*tau))),-1,bone)
       }
       pearl(shell,.042,0,0,.31,.171,crab?.389:.158,0,20)
-      pearl(coral,.031,.043,0,.287,.142,crab?.363:.142,0,18)
+      grid(null,36,14,(u,v)=>{
+        const a=tau*u,b=v*PI,r=sin(b),d=crab?.381:.152
+        const freckle=.5+.5*sin(69*a+88*b+sin(17*b))
+        return [.034+.297*r*cos(a),.04-.146*cos(b),d*r*sin(a),
+          tint(shell,coral,(.244+.65*r)*(.5+.5*freckle))]
+      })
       for(const s of [-1,1]){
         const eyeZ=crab?.185:.113
         pearl(shell,.254,.057,s*eyeZ,.071,.076,.046)
-        pearl(ink,.284,.094,s*eyeZ,.041,.048,.044)
-        pearl(glint,.302,.123,s*(eyeZ+.02),.014,.014,.012,0,7)
+        pearl(ink,.291,.108,s*eyeZ,.027,.026,.028)
+        pearl(glint,.307,.123,s*(eyeZ+.017),.005,.005,.006,0,7)
         for(let i=0;i<4;i++){
           const x=.152-i*.112
           const z=crab?.32:.12
-          const a=[x,0,s*z*.82],b=[x*1.66,-.024,s*z*1.51],d=[x*1.46,-.117,s*(z*1.82-.012*i)],e=[x*1.29-.042,-.196,s*z*1.96]
-          rod(a,b,.046,.032,shell);rod(b,d,.029,.023,coral);rod(d,e,.023,.002,joint)
+          const a=[x,-.029,s*z*.82],b=[x*1.84,crab?.066:-.073,s*z*1.48],
+            d=[x*2.09,-.097,s*(z*1.82-.012*i)],e=[x*2.48-.044,-.219,s*z*1.92]
+          if(prawn){
+            const end=[x*1.5+.21,-.247,s*.146]
+            rod(a,b,.016,.013,shell)
+            rod(b,d,.011,.008,coral)
+            rod(d,end,.008,.002,joint)
+            continue
+          }
+          rod(a,b,.037,.031,shell);rod(b,d,.029,.023,coral);rod(d,e,.023,.002,joint)
           pearl(joint,...b,.039,.039,.04,0,7)
+        }
+        if(crab)for(let i=0;i<5;i++){
+          const a=.42+.21*i
+          const start=[.035+.282*cos(a),.036,s*.347*sin(a)]
+          rod(start,[start[0]+.018,.07,s*(.028+.393*sin(a))],.026,.002,shell)
         }
         if(!prawn){
           const a=[.155,.015,s*(crab?.31:.13)],b=[.213,-.024,s*(crab?.51:.31)],c=[.397,.023,s*(crab?.43:.29)]
@@ -231,7 +333,12 @@ export function registerFishModel21(game) {
           rod(a,b,.069,.058,joint,claw)
           rod(b,c,.05,.094,coral,claw)
           pearl(shell,...c,.144,.103,.096,claw)
-          for(const jaw of [-1,1])rod([c[0]+.05,c[1]+jaw*.047,c[2]],[.6,.026+jaw*.024,c[2]-s*.045],.051,.009,coral,claw)
+          for(const jaw of [-1,1])grid(null,9,9,(u,v)=>{
+            const r=.054*(1-.974*v),a=tau*u
+            return [c[0]+.047+.18*v,c[1]+jaw*(.067+.008*sin(v*PI)-.058*v*v)+r*cos(a),
+              c[2]-s*.056*v*v+r*sin(a),tint(coral,joint,v*v)]
+          },1,claw)
+          for(let i=0;i<5;i++)pearl(joint,c[0]-.074+.031*i,c[1]+.09,c[2]+s*.024,.01,.012,.01,claw,6)
         }
         if(!crab)for(let i=0;i<2;i++){
           let a=[.296,.054,s*.057]
@@ -243,23 +350,29 @@ export function registerFishModel21(game) {
         }
       }
       if(!crab){
+        rod([.262,.112,0],[.454,.162,0],.038,.002,shell)
         for(let i=0;i<6;i++){
           const x=-.181-i*.074,y=.015-i*i*.008,z=.144-i*.011
           pearl(i%2?coral:shell,x,y,0,.094,z,z,1)
           pearl(joint,x-.016,y+.002,0,.021,z+.002,z+.002,1)
+          if(i<4)for(const s of [-1,1]){
+            rod([x,y-z*.69,s*.06],[x+.068,y-z-.056,s*.082],.014,.003,coral,1)
+          }
         }
         for(let i=-1;i<=1;i++)pearl(coral,-.585,-.242,i*.079,.116,.036,.063,1)
       }
     }
     if(patterns[k])aquatic();else shellfish()
     const meshes=[]
-    for(const {c,joint,pos,idx} of layers.values()){
+    for(const {c,joint,pos,idx,rgb} of layers.values()){
       const g=new Geometry()
       g.setAttribute('position',new Attribute(pos,3));g.setIndex(idx)
+      if(c===null)g.setAttribute('color',new Attribute(rgb,3))
       g.computeVertexNormals()
       if(!materials.has(c))materials.set(c,new T.MeshStandardMaterial({
-        color:c,roughness:c===ink||c===glint?.16:.39,metalness:.075
+        color:c??0xffffff,vertexColors:c===null,roughness:c===ink||c===glint?.16:.31,metalness:.105
       }))
+      materials.get(c).userData.wet22=true
       meshes.push([g,materials.get(c),joint])
     }
     return {meshes,hinge,mouth:patterns[k]?l*.49:.32}

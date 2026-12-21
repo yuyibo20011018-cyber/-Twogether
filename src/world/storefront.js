@@ -83,7 +83,15 @@ export function registerStorefront(game) {
       game.memory12(s.keeper, '在店里聊了聊新到的衣服');
       game.effect('桃桃说：草莓兔今天卖得最好哦！', 'mood', 4);
     }], ['逛逛', () => {}]]);
-    if (id === 'sell19') return game.show(s.keeper, game.purse.fish.length ? '鱼篓里有 ' + game.purse.fish.length + ' 尾鱼，一共能卖 ' + game.fishVal19() + ' 金币。' : '鱼篓还是空的，先去湖边钓几尾再来吧。', game.purse.fish.length ? [['全部卖给小王', () => game.act7('sell19')], ['先不卖', () => {}]] : [['去湖边钓鱼', () => game.leave7(() => game.quick13('fish'))], ['看看水箱', () => game.speak('白鲢、鲫鱼、餐条、翘嘴，都在水箱里游呢。')]]);
+    if (id === 'sell19') {
+      const n = game.purse.fish.length
+      return game.show(s.keeper, n ? '鱼篓里有 ' + n + ' 尾鱼，一共能卖 ' + game.fishVal19() + ' 金币。' : '今天想钓什么？鲜虾刚到，蚯蚓照旧免费。', [
+        ['小王渔具 · 买饵问鱼情', game.openTackle23],
+        ...(n ? [['全部卖给小王', () => game.act7('sell19')], ['先不卖', () => {}]] :
+          [['去湖边钓鱼', () => game.leave7(() => game.quick13('fish'))]]),
+        ['看看水箱', () => game.speak('白鲢、鲫鱼、餐条、翘嘴，都在水箱里游呢。')]
+      ])
+    }
     let [title,, desc] = game.errands17[id];
     game.show(s.keeper, desc, [['选购礼物 · 购物车', () => game.openMarket()], [title, () => game.act7(id)], ['加入活动清单', () => {
       game.E13.queue.push({
@@ -401,6 +409,7 @@ export function registerStorefront(game) {
       }
     }
     if (th === 'fish') {
+      game.tackleRack23(false)
       game.makeObj13(() => {
         game.box(0xffffff, -2.4, 1.13, -2.0, 3.4, .06, .62);
         for (let j = 0; j < 6; j++) {

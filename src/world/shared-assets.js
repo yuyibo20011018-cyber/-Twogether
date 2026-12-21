@@ -29,7 +29,7 @@ export function registerSharedAssets(game) {
         wall: 0xfbeedd
       },
       sell19: {
-        name: '小王鲜鱼铺',
+        name: '小王鲜鱼铺 · 渔具',
         keeper: '鱼贩小王',
         c: 0x338695,
         x: -54,

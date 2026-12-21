@@ -46,7 +46,7 @@ export function registerWorldRegions(game) {
   // A wider exit margin prevents rapid mount/unmount at the viewport edge.
   function updateRegions() {
     if (!records.length) return;
-    const cam = game.cam;
+    const cam = game.viewCam22||game.cam;
     cam.updateMatrixWorld();
     const e = cam.matrixWorldInverse.elements;
     const stats = game.regionStats;
@@ -59,7 +59,13 @@ export function registerWorldRegions(game) {
       const y = Math.abs(e[1]*c.x+e[5]*c.y+e[9]*c.z+e[13])
         - Math.abs(e[1])*h.x - Math.abs(e[5])*h.y - Math.abs(e[9])*h.z;
       const pad = b.mesh ? 15 : 9;
-      if (!game.wide11 && (x > cam.right+pad || y > cam.top+pad)) {
+      const depth=-(e[2]*c.x+e[6]*c.y+e[10]*c.z+e[14])
+      const span=Math.abs(e[2])*h.x+Math.abs(e[6])*h.y+Math.abs(e[10])*h.z
+      const far=depth+span
+      const away=cam.isPerspectiveCamera
+        ? far < cam.near-1 || depth-span > cam.far || x>far/cam.projectionMatrix.elements[0]+pad*.23 || y>far/cam.projectionMatrix.elements[5]+pad*.23
+        : x > cam.right+pad || y > cam.top+pad
+      if (!game.wide11 && away) {
         if (b.mesh) {
           b.mesh.removeFromParent();
           b.mesh.dispose();
@@ -75,7 +81,7 @@ export function registerWorldRegions(game) {
       const dx = Math.max(0, Math.abs(c.x-game.focus.x)-h.x);
       const dz = Math.max(0, Math.abs(c.z-game.focus.z)-h.z);
       const distance = b.low ? 28 : 36;
-      b.low = b.coarse !== b.geometry && (game.wide11 || (cam.top > 12 && dx*dx+dz*dz > distance*distance));
+      b.low = b.coarse !== b.geometry && (game.wide11 || ((cam.isPerspectiveCamera || cam.top > 12) && dx*dx+dz*dz > distance*distance));
       const target = b.low ? b.coarse : b.geometry;
       if (b.mesh.geometry !== target) {
         b.mesh.geometry = target;

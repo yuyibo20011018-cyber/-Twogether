@@ -106,14 +106,7 @@ export function registerWorldShops(game) {
       for (let x of [5.1, 6.45, 7.8]) game.cyl(game.wood, x, .63, Z, .14, 1.27);
       game.box(0x865a42, 6.48, 1.27, Z, 3.17, .14, .15);
     }
-    for (let k of [-1, 1]) {
-      let g = game.makeObj13(() => {
-        game.egg(0xf3e6bc, 0, 0, 0, 1.4, .64, 3.9);
-        game.cyl(game.wood, 0, 1.66, 0, .086, 3.4);
-        game.mesh(game.cap16, k < 0 ? 0xf69572 : 0x65b4bd, 0, 1.78, 0, .25, 3.1, 2.84, 0, .78);
-      });
-      game.motions.push(() => g.position.set(12 + 3 * k, .03 + .075 * Math.sin(game.clock * 2), (k < 0 ? -12 : 10) + 4 * Math.sin(game.clock * .15)));
-    }
+    // Both harbour sails now share the hull and offshore routes in buildJinji13.
   }
   function build19() {
     game.world19 = {};
@@ -225,7 +218,8 @@ export function registerWorldShops(game) {
         game.box(game.wood, X, .32, 30.38, 2.6, .64, .5, .04);
         game.box(game.cream, X, .66, 30.38, 2.7, .06, .56);
         game.block(X, 30.38, 2.6, .5);
-        for (let j = 0; j < 4; j++) {
+        if (id === 'sell19' && s === 1) game.tackleRack23(true);
+        else for (let j = 0; j < 4; j++) {
           let A = X - .9 + j * .6;
           if (id === 'store19') {
             game.cyl(j % 2 ? 0xf49a50 : game.teal, A, .9, 30.36, .36, .4);

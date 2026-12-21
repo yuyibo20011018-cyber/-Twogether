@@ -15,11 +15,12 @@ export function registerCatch20(game) {
   // Game balance curve, indexed by species10. Weigh only at capture.
   const build = [14,19,7,10,17,14,19,16,15,13,11,20,8,23,130,5,2.8,4]
   function weigh20(kind,cm) {
-    return Math.max(1,Math.round(cm ** 3 * (build[kind] ?? 12) / 1000))
+    return Math.max(1,Math.round(cm ** 3 * (build[kind] ?? game.fishTraits23?.[kind-18]?.[4] ?? 12) / 1000))
   }
   function grown20(fish) {
     return fish.grams + Math.max(1,Math.round(fish.grams * .04)) * count(fish.feeds)
   }
+  const waterFields=row=>['lake','river','bay','sea','pit'].includes(row.water23)?{water23:row.water23}:{}
   function inspect(row) {
     if (!row || typeof row !== 'object' || Array.isArray(row)) return
     const kind = game.species10.findIndex(s=>s[0]===row.name)
@@ -33,7 +34,7 @@ export function registerCatch20(game) {
     const spot = at && game.species10[kind][3]===row.spot ? row.spot : -1
     const grams = Number.isSafeInteger(row.grams) && row.grams>0 && row.grams<=20000 ?
       row.grams : weigh20(kind,cm)
-    return {id,name:row.name,kind,cm,grams,spot,manual:spot>=0 && row.manual===true,at,
+    return {id,name:row.name,kind,cm,grams,spot,...waterFields(row),manual:spot>=0 && row.manual===true,at,
       nickname:nickname(row.nickname),feeds:count(row.feeds),fedAt:time(row.fedAt)}
   }
   function pond20() {
@@ -61,11 +62,11 @@ export function registerCatch20(game) {
     }
     return false
   }
-  function recordCatch20({name,cm,spot,kind,manual}) {
+  function recordCatch20({name,cm,spot,kind,manual,water23}) {
     const bag = array(game.purse?.fish), last = bag.at(-1), species = game.species10[kind]
     if(!species || species[0]!==name || species[3]!==spot || !Number.isFinite(cm) ||
       cm<species[1] || cm>species[2] || last?.name!==name || last.len!==cm || last.id) return
-    const record = {id:newId(),name,kind,cm,grams:weigh20(kind,cm),spot,manual:manual===true,
+    const record = {id:newId(),name,kind,cm,grams:weigh20(kind,cm),spot,...waterFields({water23}),manual:manual===true,
       at:Date.now(),nickname:'',feeds:0,fedAt:0}
     // Retain recent catches and all-time heaviest hand-caught fish per species.
     const history = [record,...array(game.purse.catches20)]

@@ -422,11 +422,16 @@ export function registerWorldGarden(game) {
     game.box(0x7caaa7, 14.42, .051, -2.08, 5.34, .195, 4.43, .093);
     game.box([0x59bdc6, 0x379fba, 0x79a798, 0x95c1cf][game.season], 14.42, .173, -2.08, 5.14, .123, 4.23, .061);
     game.block(14.42, -2.08, 5.02, 4.11);
+    const surface = .173 + .123 / 2;
     for (let i = 0; i < 8; i++) {
-      let x = 14.39 + 1.83 * Math.cos(i * .56),
-        z = -2.12 + 1.49 * Math.sin(i * .56);
-      game.cyl(i % 2 ? game.green : 0x9cce67, x, .243, z, .44, .031);
-      if (game.season === 1 && game.phase < 2 && i % 2 === 0) game.flower(x, .338, z, .99, 3);
+      const angle = i * .56 + .06 * Math.sin(4 * i);
+      const x = 14.39 + (1.83 + .14 * Math.sin(i * 2)) * Math.cos(angle);
+      const z = -2.12 + (1.49 + .12 * Math.cos(i * 3)) * Math.sin(angle);
+      game.lotus22?.(x, z, .51 + .08 * Math.sin(i * 5), 3100 + i, surface);
+      if (game.season === 1 && game.phase < 2 && i % 2 === 0) {
+        // Each flower rises beside its leaf, leaving the koi feeding lane open.
+        game.bloom22?.(x - .24 * Math.sin(angle), z + .24 * Math.cos(angle), .57, 3200 + i, surface);
+      }
     }
     let fed = 0;
     for (let i = 0; i < 4; i++) {

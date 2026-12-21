@@ -3,10 +3,11 @@ export function registerStateJournal(game) {
     const caught=social12().fish
     const complete=entries=>entries.length&&entries.every(([name])=>caught[name]>0)
     game.fishSpots10.forEach((spot,index)=>{
-      if(complete(game.species10.filter(row=>row[3]===index)))
+      if(complete(game.species10.slice(0,18).filter(row=>row[3]===index)))
         game.award9('lakeCollection'+index,['柳影初夏','芦间来信','晚风入潭'][index],spot+' · 收集全部六种渔获')
     })
-    if(complete(game.species10))game.award9('allWaters10','小小博物家','三处水域的十八种渔获已收齐')
+    if(complete(game.species10.slice(0,18)))game.award9('allWaters10','小小博物家','三处水域的十八种渔获已收齐')
+    if(complete(game.species10))game.award9('allWaters23','水域博物家',game.species10.length+' 种渔获全部收齐')
   }
   function social12() {
     return game.data.social12 ??= {

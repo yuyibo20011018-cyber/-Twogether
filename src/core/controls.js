@@ -17,7 +17,7 @@ export function registerCoreControls(game) {
     game.ray.setFromCamera({
       x: 2 * e.clientX / innerWidth - 1,
       y: 1 - 2 * e.clientY / innerHeight
-    }, game.cam);
+    }, game.viewCam22||game.cam);
     if(game.level===4&&game.zoom===7){
       const hit=game.ray.ray.intersectPlane(game.plane,game.v())
       resetView()
@@ -30,7 +30,7 @@ export function registerCoreControls(game) {
       if(hit){const home=game.homes16.find(([,x,z])=>Math.abs(x-hit.x)<4&&Math.abs(z-hit.z)<3.8);if(home)return game.neighborMenu(home[0]);game.move(hit.x,hit.z)}
       return
     }
-    let hits = game.ray.intersectObjects([game.petObj10 || game.cat, ...game.people.filter(a => a.parent === game.world), ...game.targets.filter(t=>t[0].visible).map(t => t[0])], true);
+    let hits = game.ray.intersectObjects([...(game.walkEye22?[]:[game.petObj10 || game.cat]), ...game.people.filter(a => a.parent === game.world), ...game.targets.filter(t=>t[0].visible).map(t => t[0])], true);
     if (hits.length) {
       let o = hits[0].object;
       while (o) {
@@ -55,7 +55,21 @@ export function registerCoreControls(game) {
         o = o.parent;
       }
     }
-    let p = game.ray.ray.intersectPlane(game.plane, game.v());
+    const ray=game.ray.ray
+    let p = ray.intersectPlane(game.plane, game.v());
+    if(game.level===4&&game.viewCam22?.isPerspectiveCamera){
+      // Intersect the actual arch before the flat ground beyond it. March
+      // only inside the narrow height band where the bridge can be hit.
+      const {origin:o,direction:d}=ray
+      if(d.y<-.0001&&o.y>0){
+        const start=Math.max(0,(2.13-o.y)/d.y),end=Math.min(140,-o.y/d.y)
+        for(let t=start;t<end;t+=.07){
+          const x=o.x+t*d.x,z=o.z+t*d.z
+          if(x<5||x>21||Math.abs(z+46)>3)continue
+          if(o.y+t*d.y<=game.bridgeRise12(x,z)){p=ray.at(t,game.v());break}
+        }
+      }
+    }
     if (p) {
       if (game.level === 4 && game.spot14(p)) return;
       if (game.level === 0 && Math.abs(p.x + 5.37) < 1.1 && Math.abs(p.z + 4.88) < .93) return game.toDoor14();
@@ -106,17 +120,20 @@ export function registerCoreControls(game) {
       game.canvas.setPointerCapture(e.pointerId);
       game.fingers.set(e.pointerId, [e.clientX, e.clientY]);
       if (game.fingers.size >= 2) {
-        game.pinch = [game.gap9(), game.zoom];
+        game.pinch = [game.gap9(), game.walkEye22?game.focusEye22():game.zoom, game.walkEye22];
         game.drag = null;
         return;
       }
       game.drag = [e.clientX, e.clientY, game.rot, game.tilt];
+      if(game.walkEye22)game.drag.gaze=game.gaze22();
     };
     game.canvas.onpointermove = e => {
       if (!game.fingers.has(e.pointerId)) return;
       game.fingers.set(e.pointerId, [e.clientX, e.clientY]);
       if (game.pinch && game.fingers.size >= 2) {
-        game.zoom = zoom(game.pinch[1]*game.pinch[0]/game.gap9());
+        const scale=game.pinch[1]*game.pinch[0]/game.gap9()
+        if(game.pinch[2])game.focusEye22(scale)
+        else game.zoom=zoom(scale)
         return;
       }
       if (!game.drag) return;
@@ -125,6 +142,7 @@ export function registerCoreControls(game) {
       if (Math.hypot(dx, dy) > 5 || game.drag[4]) {
         game.drag[4] = true;
         if(game.wide11||game.E13.running||!game.opts.drag)return
+        if(game.walkEye22)return game.gaze22(dx,dy,game.drag.gaze)
         const shop=game.level===7,clamp=game.T.MathUtils.clamp
         game.streetGoal=null;game.manualView=true
         const yaw=game.drag[2]-dx*.004*game.opts.drag
@@ -144,7 +162,11 @@ export function registerCoreControls(game) {
       game.drag = null;
       game.pinch = null;
     };
-    game.canvas.onwheel = e => game.zoom = zoom(game.zoom*Math.exp(e.deltaY*.0007));
+    game.canvas.onwheel = e => {
+      if(game.E13.running)return
+      if(game.walkEye22)game.focusEye22(game.focusEye22()*Math.exp(e.deltaY*.00165))
+      else game.zoom=zoom(game.zoom*Math.exp(e.deltaY*.0007))
+    };
     game.pcKeys = game.$('#pcKeys');
     game.pcFull = game.$('#pcFull');
     game.$('#pcHelp').onclick = () => game.pcKeys.showModal();
@@ -190,7 +212,8 @@ export function registerCoreControls(game) {
         return;
       }
       if (!panel.hidden) return;
-      if(k==='r'&&!e.repeat)return resetView();
+      if(k==='c'&&!e.repeat)return game.toggleEye22()
+      if(k==='r'&&!e.repeat){game.eye22(false);return resetView()}
       if(k==='m'&&!game.mini10) {
         if (!e.repeat) {
           game.resetKeys();

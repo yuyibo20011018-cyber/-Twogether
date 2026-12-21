@@ -97,7 +97,7 @@ export function registerCompare20(game) {
     const d=active=document.createElement('dialog')
     game.compareOpen20=true
     d.id='duel20'
-    d.setAttribute('aria-label','湖畔鱼友赛')
+    d.setAttribute('aria-label','水域鱼友赛')
     d.onclose=()=>{if(active===d)game.closeCompare20()}
     d.onkeydown=e=>e.stopPropagation()
     document.body.append(d)
@@ -143,7 +143,7 @@ export function registerCompare20(game) {
       @media(max-width:400px){#duel20 main{padding:10px 10px 0}#duel20 header{padding:10px}#duel20 .row20{flex-wrap:wrap}#duel20 button{padding-inline:8px}#duel20 header svg{width:39px}}
     </style>
     <header><svg viewBox="0 0 64 50" fill="none" aria-hidden="true"><path d="M3 30Q15 5 45 21L60 12L56 26L61 38L45 32Q19 49 3 30Z" fill="#ffcf72"/><path d="M17 18Q31 17 24 37M30 22Q44 25 32 31M6 45Q17 41 26 45T46 44" stroke="#fff5d7" stroke-width="3"/><circle cx="12" cy="26" r="2.6" fill="#19525a"/><circle cx="5" cy="15" r="3" stroke="#fff"/><circle cx="17" cy="7" r="4" fill="#fffb"/></svg>
-      <div><b>湖畔鱼友赛</b><small>亲手钓的鱼，按上岸时的大小比</small></div><button data-c="close" aria-label="关闭鱼友赛">×</button></header>
+      <div><b>水域鱼友赛</b><small>亲手钓的鱼，按上岸时的大小比</small></div><button data-c="close" aria-label="关闭鱼友赛">×</button></header>
     <main>
       <div class="pair"><article></article><article></article></div>
       <div class="verdict"></div>
@@ -183,7 +183,7 @@ export function registerCompare20(game) {
       picture.innerHTML=game.aquaticArt10(f.name)
       add(root,'b',metric(f,mode))
       add(root,'span',f.name+' · '+metric(f,mode==='cm'?'grams':'cm'))
-      add(root,'small',game.fishSpots10[f.spot]+' · '+new Date(f.at).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'}))
+      add(root,'small',(index===1&&f.kind<18?'好友鱼获':game.catchArea23(f))+' · '+new Date(f.at).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'}))
     }
     function update(){
       const f=own.find(x=>x.id===select.value)
@@ -257,7 +257,7 @@ export function registerCompare20(game) {
     if(!/^https?:$/.test(location.protocol))q('[data-c=code]').hidden=true
     const actions={
       close:game.closeCompare20,
-      fish:()=>{game.closeCompare20();game.startFishing20(rival?.spot)},
+      fish:()=>{game.closeCompare20();rival?game.waterMap23(game.speciesWater23(rival.kind)):game.startFishing20()},
       tank:()=>{game.closeCompare20();game.aquarium20()},
       accept:()=>{
         try{

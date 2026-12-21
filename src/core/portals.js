@@ -110,6 +110,10 @@ export function registerPortals(game) {
         visit.hidden=false
         visit.textContent='在这里钓 · '+shore.name
         visit.onclick=()=>game.startFishing20()
+      }else if(!game.moving.length&&!game.walk&&!game.tourCode19&&game.bridgeRise12(game.cat.position.x,game.cat.position.z)>0){
+        visit.hidden=false
+        visit.textContent='走到桥边钓鱼'
+        visit.onclick=()=>game.startFishing20()
       }else game.quayNearby13(visit)
       const house=game.homes16.find(([n,x,z])=>Math.abs(game.cat.position.x-x)<3.85&&(n===24?Math.abs(game.cat.position.z-z)<6.4:Math.abs(game.cat.position.z-z-4.4)<1.8))
       if(house){
@@ -118,9 +122,9 @@ export function registerPortals(game) {
       }
     }
     for(const d of doors){
-      const v=game.v(d.x,.12,d.z).project(game.cam)
+      const v=game.v(d.x,.12,d.z).project(game.viewCam22||game.cam)
       const x=(v.x+1)*innerWidth*.5,y=(1-v.y)*innerHeight*.5
-      d.button.hidden=!!(hide||game.wide11||distance(d)>10||x<38||x>innerWidth-38||y<64||y>innerHeight-20)
+      d.button.hidden=!!(hide||game.wide11||v.z < -1||v.z > 1||distance(d)>10||x<38||x>innerWidth-38||y<64||y>innerHeight-20)
       if(!d.button.hidden)d.button.style.transform='translate('+Math.round(x)+'px,'+Math.round(d.to==='park'?y-32:level===7?Math.min(y,innerHeight-92):y)+'px) translate(-50%,-165%)'
     }
   }

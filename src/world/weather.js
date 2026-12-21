@@ -5,6 +5,7 @@ export function registerWorldWeather(game) {
     game.season = game.data.season ?? Math.floor((now.getMonth() + 10) % 12 / 3);
     game.phase = game.data.phase ?? (h < 5 || h >= 19 ? 3 : h < 9 ? 0 : h < 17 ? 1 : 2);
     if(game.summerDay&&game.level===4){game.phase=1;game.season=1}
+    if(game.level===4&&Number.isInteger(game.fishPhase23))game.phase=game.fishPhase23
     if(game.level===7&&game.shop7==='cottage19'&&game.profile19)game.phase=game.profile19.night?3:1
     game.night = game.phase === 3;
   }
@@ -58,6 +59,7 @@ export function registerWorldWeather(game) {
         el.textContent = name;
         el.className = (key === 'phase' ? game.phase : game.season) === i ? 'action' : '';
         el.onclick = () => {
+          game.fishPhase23=null;game.summerDay=false
           if (key === 'phase') {
             game.data.minute = [450, 690, 1080, 1260][i];
             game.timerMode = false;
@@ -75,6 +77,7 @@ export function registerWorldWeather(game) {
     info.textContent = game.seasons[game.season] + '季 · ' + game.phases[game.phase] + '，花径上盛开着' + game.blooms[game.season][game.phase] + '。' + (game.data.minute == null && game.data.season == null ? '当前跟随设备日期与时间。' : '手动选择会保留，未调整的项目仍跟随设备。');
     box.append(info);
     game.btn('section', '沿用本地时间', () => {
+      game.fishPhase23=null;game.summerDay=false
       delete game.data.season;
       delete game.data.minute;
       game.timerMode = false;

@@ -1,6 +1,7 @@
 export function registerWorldPond21(game) {
   const colors=[0xbde5e2,0xefbe6b,0xd3f6ff,0xaadaea,0xff8141,0xbdd46d,0xf1ae55,0x8ace9d,0x6095ac,
     0xffbb31,0x608868,0xeee4ad,0xffc7ac,0xec6230,0xc37a43,0xbf9558,0x9c845c,0xf0fbff]
+  for(const row of game.fishTraits23||[])colors.push(row[5][4])
   game.buildPond21=()=>{
     if(game.level!==0||game.tourCode19)return
     // A marker on the original pond rim, in reach from its existing path.
@@ -16,8 +17,8 @@ export function registerWorldPond21(game) {
     }
     const root=game.item('庭院鱼塘',14.6,1.45,-3.6,()=>game.pondView21(),()=>{
       // The little lily at the edge is interactive before the first catch.
-      game.cyl(0xa8d466,12.39,.246,-3.65,.57,.025,.5)
-      game.flower(12.37,.329,-3.64,1.08,3)
+      game.lotus22(12.39,-3.65,.625,3300,.2345)
+      game.bloom22(12.64,-3.58,.68,3301,.2345)
       gift(()=>{
         game.cyl(game.wood,12.12,.53,-4.24,.095,.93)
         game.box(0xffdfa3,12.12,1.03,-4.24,.88,.49,.115,.04)
@@ -29,12 +30,12 @@ export function registerWorldPond21(game) {
         game.cyl(0xb45736,16.61,.32,-3.95,.53,.31)
         game.cyl(0xe89f5c,16.61,.46,-3.95,.61,.13)
         game.cyl(0x447e67,16.61,.535,-3.95,.54,.035)
-        for(let i=0;i<3;i++){
-          const x=16.41+.17*i,z=-3.96+.12*(i%2),h=.24+i*.18
-          game.cyl(0x4e7b3f,x,.54+h/2,z,.035,h)
-          game.cyl(0x8bae51,x,.54+h,z,.38,.036,.33)
-          if(i!==1)game.flower(x,.63+h,z,.92,1)
-        }
+        const surface=.535+.035/2
+        game.lotus22(16.46,-3.94,.23,3310,surface)
+        game.lotus22(16.66,-3.81,.21,3311,surface)
+        game.lotus22(16.71,-4.05,.25,3312,surface)
+        game.bloom22(16.54,-4.02,.39,3320,surface)
+        game.bloom22(16.74,-3.91,.29,3321,surface)
       })
       gift(()=>{
         game.cyl(game.wood,13.21,.53,-4.24,.095,.93)
@@ -72,7 +73,7 @@ export function registerWorldPond21(game) {
         stock=game.yardFish21()
         stock.forEach((f,i)=>{
           f.scale=(.2+f.cm*.0027+f.feeds*.005)*(stock.length>12?.75:1)
-          f.slim=[15,16,17].includes(f.kind)
+          f.slim=[15,16,17,18,26,27,31].includes(f.kind)
           school.setColorAt(3*i,shade.setHex(colors[f.kind]))
           school.setColorAt(3*i+1,shade.multiplyScalar(.74))
           school.setColorAt(3*i+2,shade.setHex(0x2c302f))

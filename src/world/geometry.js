@@ -4,11 +4,12 @@ export function registerWorldGeometry(game) {
     parent.add(g);
     return g;
   }
+  function finish(color, roughness){
+    const material = new game.T.MeshStandardMaterial({color, roughness});
+    return game.surface22?.(material) || material;
+  }
   function mesh(g, c, x, y, z, w, h, d, rz = 0, ry = 0) {
-    let mat = game.cache[c] ??= new game.T.MeshStandardMaterial({
-      color: c,
-      roughness: .87
-    });
+    let mat = game.cache[c] ??= finish(c, .87);
     let o = new game.T.Mesh(g, mat);
     o.position.set(x, y, z);
     o.scale.set(w, h, d);
@@ -60,9 +61,7 @@ export function registerWorldGeometry(game) {
         for (const o of ar) { o.parent = null; batched.add(o); }
         continue;
       }
-      let m = new game.T.InstancedMesh(ar[0].geometry, game.cache[game.white] ??= new game.T.MeshStandardMaterial({
-        color: game.white
-      }), ar.length);
+      let m = new game.T.InstancedMesh(ar[0].geometry, game.neutral, ar.length);
       let glowing = ar[0].material === game.glow20 || ar[0].material === game.mist20;
       m.material = glowing ? ar[0].material : game.neutral;
       m.castShadow = m.receiveShadow = !glowing;
@@ -226,9 +225,7 @@ export function registerWorldGeometry(game) {
     game.orb = new game.T.SphereGeometry(.5,game.HQ7?20:12,game.HQ7?13:8);
     game.tube = new game.T.CylinderGeometry(.5, .5, 1, 32);
     game.cone = new game.T.CylinderGeometry(.33,.5,1,game.HQ7?32:16);
-    game.neutral = new game.T.MeshStandardMaterial({
-      roughness: .88
-    });
+    game.neutral = finish(0xffffff, .88);
     game.shrineView = false;
     game.season = 0;
     game.phase = 1;

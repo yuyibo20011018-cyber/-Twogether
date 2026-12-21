@@ -63,12 +63,9 @@ export function registerWorldCommunity(game) {
         if (game.night) game.lightAt(.21, 2.5, z, .8);
       }
     }
-    for (let i = 0; i < 110; i++) {
-      let x = 5.9 + game.rand() * 21,
-        z = -38 + game.rand() * 56;
-      let o = game.box(i % 4 === 0 ? 0xc4e0de : 0x8bbdc6, x, -.245, z, .27 + game.rand() * 2.2, .012, .03 + game.rand() * .05);
-      o.castShadow = false;
-    }
+    // The lake surface creates its own reflections. Keep the old seeded
+    // sequence for the surrounding buildings and trees.
+    for (let i=0;i<440;i++) game.rand();
     // Villa façade derived from the existing warm stucco, walnut beams, dark hip roof style.
     function facade(x, z, w, d, h, kind = 0) {
       let c = [0xe8dbc2, 0xd4c3a5, 0xb9a49a, 0xcbd1cc][kind % 4],

@@ -23,6 +23,14 @@ export function registerCorePerformance(game) {
       bad = good = 0;
     }
     game.frameStats = { fps, p95, pressure, shadowMs: [32, 50, 83][pressure] };
+    if(game.r.isWebGLRenderer&&!game.bench&&game.canvas&&typeof game.resize==='function'){
+      // Lower fill cost only under sustained load. Leave the selected quality
+      // preset and localStorage untouched and avoid resize thrashing.
+      const adaptive=game.adaptive22||0
+      const next=fps<16&&pressure===2?2:fps<26&&pressure>=1?Math.max(1,adaptive):
+        fps>44&&pressure<2?Math.max(0,adaptive-1):adaptive
+      if(next!==adaptive){game.adaptive22=next;game.resizeNext22=true}
+    }
     const meter = game.$('#fps');
     meter.textContent = fps.toFixed(1) + ' FPS';
     meter.title = '95% 帧耗时 ≤ ' + p95.toFixed(1) + ' ms';

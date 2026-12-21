@@ -129,8 +129,27 @@ export function registerCoreBoot(game) {
     if (["#mall","#soft-mall"].includes(location.hash))game.jumpTo("mall")
     if(demo==='#fish')game.firstCast21()
     if(demo==='#pond21')game.afterStart9=()=>game.pondView21()
-    if(demo==='#spots21')game.afterStart9=game.spots21
+    if(demo==='#spots21'||demo==='#waters23')game.afterStart9=()=>game.waterMap23()
+    if(demo==='#shop23')game.afterStart9=()=>game.openTackle23()
+    const expedition={'#bay23':5,'#sea23':7,'#pit23':6,'#river23':2,'#lake23':3}[demo]
+    if(expedition!=null){
+      game.summerDay=true
+      game.previewWeather('晴')
+      game.firstCast21(game.banks21[expedition])
+    }
     if(demo==='#bridge21')game.go(4,13,-44)
+    // The direct sightseeing links are summer previews. Never change the saved climate.
+    if(['#lotus22','#walk22','#bridge22','#causeway22','#pavilion22','#willow22'].includes(demo)){
+      game.summerDay=true
+      game.previewWeather('晴')
+    }
+    if(demo==='#willow22')game.firstCast21()
+    if(demo==='#bridge22')game.firstCast21(game.banks21[2])
+    if(demo==='#causeway22')game.firstCast21(game.banks21[3])
+    if(demo==='#pavilion22')game.firstCast21(game.banks21[4])
+    if(demo==='#walk22'){game.go(4,11.6,-46); game.eye22(true,-Math.PI/2)}
+    if(demo==='#lotus22'){game.go(4,23.72,-40);game.eye22(true,-Math.PI-.26,.292,.259)}
+    if(demo==='#home22')game.eye22(true)
     if(demo==='#market'){game.summerDay=true;game.go(4,-11.85,9.15);game.rot=-.53;game.tilt=.56;game.zoom=.94;game.preferredView()}
     if(demo==='#quay'||demo==='#album'){game.go(4,23,-46);game.afterStart9=demo==='#album'?game.lakeStory13:game.quayIndex13}
     if(/^#quay[0-5]$/.test(demo))game.openQuayDemo13(+demo.slice(-1))

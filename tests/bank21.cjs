@@ -17,6 +17,28 @@ function check(g, step) {
   assert.equal(g.banks21[0].name,'柳堤浅湾')
   assert.equal(g.banks21[0].spot,0)
   assert(g.banks21.length >= 6)
+  g.go(4,11.6,-46)
+  step()
+  assert(g.walkEye22 && g.viewCam22.isPerspectiveCamera)
+  assert(g.free(12.15,-46),'stone bridge centre line is clear of the sign')
+  const yaw=g.gaze22()
+  g.gaze22(70,10,yaw)
+  assert(g.heading22()!==yaw[0])
+  assert(g.startFishing20())
+  assert.equal(g.E13.stage,'travel','walk to the bridge rail instead of teleporting')
+  step()
+  assert(g.walkEye22)
+  for(let i=0;i<55&&!g.E13.props;i++)step()
+  assert.equal(g.E13.props?.bank21?.name,'石拱桥')
+  assert(g.viewCam22.isPerspectiveCamera)
+  g.stop13()
+  step()
+  assert(g.walkEye22)
+  g.toggleEye22()
+  step()
+  assert(!g.walkEye22 && g.viewCam22.isPerspectiveCamera)
+  g.go(4,3,-9)
+  step()
   const saved = {id:'dad', seconds:30}
   g.E13.queue = [saved]
   // No fishing in a shop or street, on the middle of the arch, on a bench,
@@ -33,7 +55,7 @@ function check(g, step) {
     if (!b) continue
     assert(g.free(x,z))
     for (const dist of [2.18,3.2,4.26]) for (const lane of [-.93,0,.93]) {
-      const u=x+dist*b.dx-lane*b.dz, v=z+dist*b.dz+lane*b.dx
+      const u=x+(dist+b.reach22)*b.dx-lane*b.dz, v=z+(dist+b.reach22)*b.dz+lane*b.dx
       if (u<=5 || g.allowed13(u,v)) assert.fail('landed on dry ground from '+[x,z]+' at '+[u,v])
     }
     found++
@@ -57,23 +79,62 @@ function check(g, step) {
     assert.equal(p.bank21.name,name)
     assert.equal(p.spot,spot)
     assert(!g.castHere21(b), 'double tap must not restart the activity')
+    let real=false
+    g.r.render=(s,lens)=>{
+      if(s===g.scene || s===g.world || s===g.sceneHD || s===g.world.parent) {
+        assert(lens.isPerspectiveCamera)
+        assert.equal(g.cat.visible,false)
+        assert.equal(p.rod.visible,false)
+        real=true
+      }
+    }
+    step()
+    assert(real,'actual world should render while angling')
+    if(name==='李公堤'){
+      const kinds=new Set()
+      g.world.traverseVisible(obj=>{
+        const geo=obj.geometry, meta=geo?.userData?.lotus22
+        if(meta?.detail!==2)return
+        kinds.add(meta.kind)
+        assert(obj.isInstancedMesh && obj.count>0)
+        assert(geo.index.count>9000)
+        for(const field of ['position','color','normal','uv'])assert(geo.attributes[field].array.every(Number.isFinite))
+        geo.computeBoundingBox()
+        assert(geo.boundingBox.max.y-geo.boundingBox.min.y>.04)
+      })
+      assert.deepEqual(kinds,new Set(['leaf','bloom','bud']))
+    }
+    assert.equal(g.cat.visible,true)
+    const wide=g.viewCam22.fov
+    close(g.viewCam22.position.y,rise+1.28)
+    assert(g.viewCam22.position.distanceTo(g.cat.position)<4)
     g.$('#fishView').onclick()
     step()
     assert(p.near)
+    assert(g.viewCam22.fov<wide)
+    g.r.render=()=>{}
     close(p.rod.position.y,.62+rise)
     // Check the live model matrix, then verify that the simulation is restored.
     const restore = g.bankView21(p)
     const landing = p.landing.getWorldPosition(g.v(0,0,0))
-    close(landing.x,x+2.18*dx)
-    close(landing.z,z+2.18*dz)
+    close(landing.x,x+(2.18+bank.reach22)*dx)
+    close(landing.z,z+(2.18+bank.reach22)*dz)
     close(g.cat.position.y,.32+rise)
     for (const [w,h] of [[1280,720],[390,844]]) {
       Object.assign(global,{innerWidth:w,innerHeight:h})
-      g.updateCamera(g.cat.position,.1)
-      g.cam.updateMatrixWorld()
-      for (const lane of [-.93,.93]) {
-        const far = g.v(x+4.26*dx-lane*dz,-.2,z+4.26*dz+lane*dx).project(g.cam)
-        assert(Math.abs(far.x)<1 && Math.abs(far.y)<1, 'cast out of view '+name)
+      for(const near of [false,true]) {
+        p.near=near
+        for(const lane of [-.93,0,.93]) {
+          p.lane=Math.sign(lane)
+          let cam
+          for(let i=0;i<6;i++)cam=g.fishCamera22(p,w/h,.31)
+          for(const d of [2.18,4.26]) {
+            const far = g.v(x+(bank.reach22+d)*dx-lane*dz,-.2,z+(bank.reach22+d)*dz+lane*dx).project(cam)
+            assert(Math.abs(far.x)<1 && Math.abs(far.y)<1 && far.z<1, 'cast out of view '+name)
+          }
+          const a=landing.clone(), right=g.v(a.x-dz*.93,a.y,a.z+dx*.93)
+          assert(right.project(cam).x>a.project(cam).x,'right cast moves right in both lenses')
+        }
       }
     }
     Object.assign(global,{innerWidth:1280,innerHeight:720})
@@ -82,7 +143,7 @@ function check(g, step) {
     close(g.cat.position.y,.32)
     g.$('#fishView').onclick()
     step()
-    close(p.rod.position.y,.62)
+    close(p.rod.position.y,.62+rise)
     g.stop13()
     assert.deepEqual([g.cat.position.x,g.cat.position.z],[x,z])
     assert.deepEqual([g.rot,g.tilt,g.zoom,g.cat.rotation.y],original)

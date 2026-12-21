@@ -162,6 +162,10 @@ export function registerPond21(game) {
     ['#533427','#ab6e45','#fff1a9',1],['#604430','#b48244','#ffdda4',.63],
     ['#312d37','#80774e','#f0d79a',.54],['#4b839b','#b2dae4','#fffefc',.51]
   ]
+  const hex=c=>'#'+c.toString(16).padStart(6,'0')
+  for(const [,,,,,[,h,,dark,side,belly]] of game.fishTraits23||[]){
+    markings.push([hex(dark),hex(side),hex(belly),Math.min(1.17,.38+h*1.6)])
+  }
   function invertebrate(c,kind,dark,base,bright,phase) {
     const crab=kind===14
     for(const s of [-1,1]){
@@ -233,7 +237,7 @@ export function registerPond21(game) {
     for(const s of [-1,1]) {
       for(let n=0;n<6;n++){
         const x=19-n*6,y=s*(5+n%2)+bend*Math.max(0,-x/30)
-        if([6,7,10].includes(f.kind)) oval(c,x,y,2,4,dark,n*.5)
+        if([6,7,10,21,23,24,25,26,27,29,30].includes(f.kind)) oval(c,x,y,2,4,dark,n*.5)
         else {
           c.beginPath();c.arc(x,y,2,1,5)
           stroke(c,'#fff6cb70',.7)
@@ -243,7 +247,7 @@ export function registerPond21(game) {
       stroke(c,dark,1)
       oval(c,32,7*s,3.3,3,bright)
       oval(c,33,7*s,2.35,2.2,'#1c3131');oval(c,34,6*s,.9,.9,'#fff')
-      if(f.kind===4||f.kind===9||f.kind===15) {
+      if([4,9,15,19,22].includes(f.kind)) {
         c.beginPath();c.moveTo(40,4*s);c.quadraticCurveTo(41,14*s,30,16*s);stroke(c,bright,.8)
       }
     }
@@ -485,7 +489,7 @@ export function registerPond21(game) {
       }
       const f=fish,inside=active==='pond'
       const info=el(details,'strong',(f.nickname?f.nickname+' · ':'')+f.name+'　'+game.grown20(f)+' g　成长 '+f.feeds+'/6')
-      el(info,'small',(f.spot>=0?game.fishSpots10[f.spot]:'旧鱼篓')+'　捕获 '+f.grams+' g · '+f.cm+' cm')
+      el(info,'small',(f.spot>=0?game.catchArea23(f):'旧鱼篓')+'　捕获 '+f.grams+' g · '+f.cm+' cm')
       const actions=el(details,'footer')
       if(inside) {
         button(actions,'喂食',()=>{

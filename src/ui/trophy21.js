@@ -9,7 +9,12 @@ export function registerTrophy21(game) {
     const motion=state.still?1:Math.min(1,time*1.9)
     const scale=1-Math.pow(1-motion,3)
     const bounds=state.size
-    const h=Math.max(bounds.y*2.54,bounds.x*1.32,bounds.x*1.29/aspect)
+    // Fit the longer axis even when a crab turns its outstretched legs
+    // broadside or a fish faces the camera while the player tilts it.
+    const pitch=state.pitch, yaw=state.yaw
+    const span=Math.hypot(bounds.x,bounds.z)
+    const rise=Math.abs(Math.sin(pitch))*Math.hypot(Math.sin(yaw)*bounds.x,Math.cos(yaw)*bounds.z)
+    const h=Math.max(bounds.y*2.54,bounds.x*1.32,span*1.26/aspect,2.22*(rise+Math.cos(pitch)*bounds.y))
     const w=h*aspect
     Object.assign(cam,{left:-w/2,right:w/2,top:h/2,bottom:-h/2})
     cam.position.set(0,0,8);cam.lookAt(0,0,0);cam.updateProjectionMatrix()
@@ -18,8 +23,8 @@ export function registerTrophy21(game) {
     try {
       o.scale.setScalar(.52+.48*scale)
       const wave=state.still?0:Math.sin(time*2.1)
-      o.rotation.set(.14+wave*.04,state.yaw-.16+wave*.13,.064+.40*(1-scale))
-      o.position.copy(state.center).multiplyScalar(-1).applyQuaternion(o.quaternion)
+      o.rotation.set(pitch+wave*.04,yaw+wave*.13,.064+.40*(1-scale))
+      o.position.copy(state.center).multiplyScalar(-o.scale.x).applyQuaternion(o.quaternion)
       o.position.y+=h*((aspect<.82?.055:.075)+wave*.009-.12*(1-scale))
       if(!state.still)o.userData.swim21?.(time*.7,.43)
       room.add(o)
@@ -43,7 +48,6 @@ export function registerTrophy21(game) {
   }
   function trophy21(p,record){
     if(state||!p.fish||!game.E13.queue[game.E13.index]?.instant10)return
-    if(p.near)game.$('#fishView').onclick()
     p.gesture21?.cancel()
     const o=p.fish, restore=new game.T.Group()
     restore.position.copy(o.position); restore.quaternion.copy(o.quaternion); restore.scale.copy(o.scale)
@@ -70,10 +74,10 @@ export function registerTrophy21(game) {
     panel.querySelector('small').textContent=(p.bank21?.name||game.fishSpots10[p.spot])+'   ✦   '+title+(p.perfect21?'   ✦   完美提竿':'')
     panel.querySelector('h2').textContent=name
     panel.querySelector('span').textContent=cm.toFixed(1)+' cm　·　'+(grams>=1000?(grams/1000).toFixed(3)+' kg':grams+' g')
-    const action=[p.error<.26?'正中鱼群':'',p.counters21?'卸力成功 × '+p.counters21:'',game.quest21().species.includes(kind)?'':'鱼塘未收集'].filter(Boolean)
+    const action=[p.pitNote23||'',p.error<.26?'正中鱼群':'',p.counters21?'卸力成功 × '+p.counters21:'',game.quest21().species.includes(kind)?'':'鱼塘未收集'].filter(Boolean)
     panel.querySelector('.story21').textContent=action.join('　·　')
     const msg=panel.querySelector('p')
-    msg.textContent=['已收入鱼篓','大鱼！已收入鱼篓','巨物！已收入鱼篓'][level]+'　/　拖动看另一面'
+    msg.textContent=['已收入鱼篓','大鱼！已收入鱼篓','巨物！已收入鱼篓'][level]+'　/　拖动查看细节'
     const [stock,more,duel,exit]=panel.querySelectorAll('button')
     const leave=fn=>{
       if(state?.panel!==panel)return
@@ -105,14 +109,16 @@ export function registerTrophy21(game) {
     exit.onclick=()=>leave()
     const turn=panel.querySelector('.turn21')
     let drag
+    const tilt=delta=>{state.pitch=Math.max(-1.44,Math.min(1.44,state.pitch+delta))}
     turn.onpointerdown=e=>{
       if(!e.isPrimary)return
-      drag=e.clientX;turn.setPointerCapture(e.pointerId)
+      drag=[e.clientX,e.clientY??0];turn.setPointerCapture(e.pointerId)
     }
     turn.onpointermove=e=>{
       if(drag==null||!e.isPrimary||!state)return
-      state.yaw+=(e.clientX-drag)*6/Math.min(650,innerWidth)
-      drag=e.clientX
+      state.yaw+=(e.clientX-drag[0])*6/Math.min(650,innerWidth)
+      tilt(((e.clientY??0)-drag[1])*3.4/Math.min(640,innerHeight))
+      drag=[e.clientX,e.clientY??0]
     }
     turn.onlostpointercapture=turn.onpointerup=turn.onpointercancel=()=>{drag=null}
     function key(e){
@@ -121,11 +127,13 @@ export function registerTrophy21(game) {
       e.preventDefault();e.stopImmediatePropagation()
       if(e.code==='ArrowLeft')state.yaw-=.15
       if(e.code==='ArrowRight')state.yaw+=.15
+      if(e.code==='ArrowUp')tilt(-.11)
+      if(e.code==='ArrowDown')tilt(.11)
       if(!e.repeat&&e.code==='Space')more.click()
       if(!e.repeat&&e.key==='Escape')exit.click()
     }
     p.trophyOpen21=game.trophyOpen21=true
-    state={p,panel,key,start:performance.now(),yaw:0,restore,still:!!matchMedia('(prefers-reduced-motion: reduce)').matches,
+    state={p,panel,key,start:performance.now(),yaw:kind===14?-1.26:-.16,pitch:kind===14?.78:.14,restore,still:!!matchMedia('(prefers-reduced-motion: reduce)').matches,
       size:bounds.getSize(game.v(0,0,0)),center:bounds.getCenter(game.v(0,0,0))}
     document.body.classList.add('trophy21')
     game.canvas.classList.add('prizeLake21')

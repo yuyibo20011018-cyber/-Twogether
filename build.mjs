@@ -18,7 +18,7 @@ const game = [
   ';(() => {',
   ...code,
   read('src/home/letters.js'), read('src/home/room.js'), opening(read('src/home/entry.js')),
-  `if(typeof document!=="undefined" && document.body?.nodeType===1 && (!location.hash || /^#(home|TW18_|friends)/.test(location.hash)) && !document.querySelector('meta[name="twogether-local"]')) return home18()`,
+  `if(typeof document!=="undefined" && document.body?.nodeType===1 && (!location.hash || /^#(home(?!22)|TW18_|friends)/.test(location.hash)) && !document.querySelector('meta[name="twogether-local"]')) return home18()`,
   'const game = {}',
   'const registrations = [' + Array.from(names).join(',') + ']',
   'const initializers = registrations.map(register => register(game))',
@@ -29,10 +29,10 @@ const game = [
 ].join('\n')
 // Expose the texture classes already bundled with our pinned Three build.
 const three=read('vendor/lion-three.js')
-if(!['gn=class','Sl=class','wi=class','window.LionVendor={T:{'].every(k=>three.includes(k)))throw Error('Update Three texture exports')
+if(!['mn=class extends Ml','Ji=class extends eu','Ti=class extends Wn','gn=class','Sl=class','wi=class','window.LionVendor={T:{'].every(k=>three.includes(k)))throw Error('Update Three texture exports')
 const parts = {
   version, game, css: read('src/ui/style.css')+read('src/ui/lettering.css'),
-  startup: read('src/startup.js'), vendor: three.replace('window.LionVendor={T:{','window.LionVendor={T:{Texture:gn,PlaneGeometry:Sl,MeshBasicMaterial:wi,'),
+  startup: read('src/startup.js'), vendor: three.replace('window.LionVendor={T:{','window.LionVendor={T:{PerspectiveCamera:mn,WebGLRenderTarget:Ji,ShaderMaterial:Ti,Texture:gn,PlaneGeometry:Sl,MeshBasicMaterial:wi,'),
   model: 'window.LionModel=' + JSON.stringify(read('assets/family.lz4.b64').trim()) + ';',
   speech: 'window.LionSpeech=' + JSON.stringify(JSON.parse(read('assets/speech.json'))).replaceAll('<','\\u003c') + ';'
 }

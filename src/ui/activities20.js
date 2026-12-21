@@ -10,6 +10,8 @@ export function registerActivities20(game) {
     if(Number.isInteger(spot))return game.firstCast21(game.banks21.find(b=>b.spot===spot))
     const bank=game.bank21()
     if(bank)return game.castHere21(bank)
+    if(game.level===4&&game.bridgeRise12(game.cat.position.x,game.cat.position.z)>0)
+      return game.castHere21(game.banks21.find(b=>b.name==='石拱桥'))
     return game.firstCast21()
   }
   // Only quick manual sessions get a recap. Never interrupt an activity queue.
@@ -22,7 +24,7 @@ export function registerActivities20(game) {
     const items=receipt
     receipt=null
     const fish=items.reduce((a,b)=>a.grams>=b.grams?a:b)
-    game.show('今天带什么回家？','这趟钓到 '+items.length+' 尾，最重的是'+fish.name+'。\n'+game.fishSpots10[fish.spot]+' · '+fish.cm+' 厘米 · '+fish.grams+' 克',[
+    game.show('今天带什么回家？','这趟钓到 '+items.length+' 尾，最重的是'+fish.name+'。\n'+game.catchArea23(fish)+' · '+fish.cm+' 厘米 · '+fish.grams+' 克',[
       ['送进庭院鱼塘',()=>game.pondView21(fish.id)],['带去鱼缸',()=>game.aquarium20(fish.id)],['和好友比鱼',()=>game.compare20('',fish.id)],['再钓一轮',game.startFishing20],['收进鱼篓',()=>{}]
     ])
     const picture=document.createElement('div')

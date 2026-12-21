@@ -23,7 +23,9 @@ new Function('require','check',harness)(require,check).catch(e=>{
 })
 
 function models(g) {
-  assert.equal(g.species10.length,18)
+  assert(g.species10.length>=33)
+  assert.deepEqual(g.species10.slice(0,18).map(x=>x[0]),'白鲢 鲫鱼 餐条 翘嘴 鲤鱼 草鱼 鳜鱼 鲈鱼 青鱼 黄颡鱼 黑鱼 鳊鱼 河虾 小龙虾 河蟹 泥鳅 鳗鲡 银鱼'.split(' '))
+  assert(g.species10.filter((_,i)=>g.speciesWater23(i)==='sea').length>=6)
   for(const [k,[name]] of g.species10.entries()){
     const fish=g.makeFish21(k)
     const {mouth21,swim21}=fish.userData
@@ -55,8 +57,8 @@ function mountLake(g,p,hook) {
     const el=create(tag)
     const listeners=new Map()
     el.addEventListener=(name,fn)=>listeners.set(name,fn)
-    el.pointer=(name,x)=>listeners.get('pointer'+name)({
-      currentTarget:el,button:0,isPrimary:true,pointerId:8,clientX:x,preventDefault(){}
+    el.pointer=(name,x,y)=>listeners.get('pointer'+name)({
+      currentTarget:el,button:0,isPrimary:true,pointerId:8,clientX:x,clientY:y,preventDefault(){}
     })
     return el
   }
@@ -84,6 +86,14 @@ function land({g,step}) {
   assert.equal(p.hud21.quest.textContent,g.quest21().short+'  ·  +12 金币')
   assert.equal(p.hud21.bank.textContent,p.bank21.name)
   assert(!/\d+:\d+/.test(p.hud21.clock.textContent),'unlimited casts have no countdown')
+  water.pointer('down',170,20)
+  water.pointer('move',350,40)
+  assert(p.look22.turn>0)
+  step()
+  water.pointer('up',350,40)
+  assert.equal(p.look22,null)
+  assert.equal(p.stage,'aim')
+  assert.equal(p.chargeAt,null)
   water.pointer('down',170)
   step()
   water.pointer('cancel',170)
@@ -116,7 +126,7 @@ function land({g,step}) {
   for(let i=0;i<350&&p.stage==='fight';i++){
     const f=p.fight
     if(f.run){
-      const dir=f.dir*(p.near?-1:1)
+      const dir=-f.dir
       if(p.lean!==dir)p.meter.sides[dir>0?1:0].onclick()
       assert.equal(p.lean,dir)
       braced=true
@@ -142,7 +152,8 @@ function land({g,step}) {
   assert.deepEqual(p.catches21.map(f=>f.id),[fish.id])
   assert(fish.manual && fish.grams===g.weigh20(p.kind,p.cm))
   assert.equal(fish.name,g.fishNames13[p.kind])
-  assert.equal(fish.spot,p.spot)
+  assert.equal(fish.spot,g.species10[fish.kind][3])
+  assert.equal(fish.water23,g.waterType23(p.bank21))
   assert.equal(g.data.fishBook10[fish.name].last,fish.cm)
   // Render the actual catch with the bundled Three build at two aspect ratios.
   const create=document.createElement, actions=Array.from({length:4},()=>create('button'))
@@ -249,5 +260,5 @@ async function check(boot) {
     assert.equal(again.purse.cash,cash+(i<2?0:i<5?25:75))
   }
   assert.equal(localStorage[key],privateSave)
-  console.log('Beta 21 direct fishing, 18 models, guided pond, records, private save and reload passed',fish.name)
+  console.log('Beta 21 direct fishing, all models, guided pond, records, private save and reload passed',fish.name)
 }

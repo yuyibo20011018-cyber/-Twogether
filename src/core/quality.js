@@ -4,6 +4,8 @@ export function registerCoreQuality(game) {
     let ratio = Math.min(original, [.76, 1, original][game.tier], Math.sqrt([680000, 1450000, Infinity][game.tier] / (innerWidth * innerHeight)));
     if (game.r.isWebGLRenderer && game.tier === 2 && innerWidth >= 820 && devicePixelRatio === 1)
       ratio = Math.max(1, Math.min(1.6, Math.sqrt(5600000 / (innerWidth * innerHeight))));
+    if (game.adaptive22 && game.r.isWebGLRenderer && !game.bench)
+      ratio=Math.min(ratio,Math.sqrt((game.adaptive22===2?410000:780000)/(innerWidth*innerHeight)))
     const key = [innerWidth, innerHeight, ratio, game.tier].join('/');
     if (game.lastViewport !== key || game.lastRenderer !== game.r) {
       game.r.setPixelRatio(ratio);
@@ -15,6 +17,7 @@ export function registerCoreQuality(game) {
   }
   function choose(i) {
     game.tier = i;
+    game.adaptive22 = 0;
     game.mode.value = String(i);
     let size = [512, 1024, innerWidth < 820 ? 1024 : 2048][i];
     if (game.sun.shadow.mapSize.x !== size && game.sun.shadow.map) {

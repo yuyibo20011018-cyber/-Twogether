@@ -32,59 +32,77 @@ export function registerBanks(game){
     const pick=ar=>ar[Math.floor(rand()*ar.length)]
     const dab=(...args)=>mesh(pebble,...args)
     function willow(x,z,scale,yaw){
+      // Lower shoreline trees lean over the water. Each split keeps a visible
+      // elbow between the trunk and its cascades of fine trailing shoots.
       const g=game.makeObj13(()=>{
-        const branch=(a,b,w)=>{
-          const delta=b.clone().sub(a)
-          const stem=dab(0x644638,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2,w,delta.length()*1.39,w)
-          stem.quaternion.setFromUnitVectors(game.v(0,1,0),delta.normalize())
+        const stem=(a,b,d)=>{
+          const v=b.clone().sub(a),m=a.clone().lerp(b,.5)
+          const o=mesh(game.geo.branch22,0x614336,m.x,m.y,m.z,d,v.length()+.06,d)
+          o.quaternion.setFromUnitVectors(game.v(0,1,0),v.normalize())
         }
-        const shoulder=game.v(.36,1.64,.14)
-        branch(game.v(-.16,-.21,0),shoulder,.49)
-        branch(shoulder,game.v(.13,3.48,.61),.32)
+        const bend=game.v(.42,1.32,.18),fork=game.v(.29,1.97,.37)
+        stem(game.v(-.18,-.12,0),bend,.51)
+        stem(bend,fork,.37)
         for(let j=0;j<7;j++){
-          const a=2*PI*j/7,u=1.2*cos(a),v=.49+sin(a)
-          const y=2.76+rand()*.78
-          if(j%2===0)branch(shoulder,game.v(u,y,v),.196)
-          dab(j%2?dark:fern,u,y,v,2.13,1.2,1.88)
-          dab(j%3?grass:sun,u-.21,y+.41,v,1.84,.91,1.54)
+          const a=j*2.4+x*.67,u=cos(a),v=sin(a),size=j<5?1.42:.62
+          const y=(j<5?2.61:3.47)+rand()*.83+u*.33
+          const shoulder=game.v(.32+size*u*.57,y-.43,.43+size*v*.56)
+          const tip=game.v(.25+u*size,y,.54+v*size)
+          stem(j%2?bend:fork,shoulder,.179)
+          stem(shoulder,tip,.118)
+          dab(j%2?dark:fern,tip.x,y,tip.z,1.46,.62,1.25,.2*v,a)
+          dab(j%2?fern:grass,tip.x-.18,y+.29,tip.z,1.18,.49,1.08,.24*u,-a)
           for(let k=0;k<4;k++){
-            const angle=a+k*.25-.375
-            const h=1.21+rand()*1.46
-            const o=mesh(leaf,pick([grass,fern,sun]),u+.8*cos(angle),y+.28-h*.5,v+.73*sin(angle),1.29,h,1.21,0,-angle)
-            o.rotation.order='YXZ'
-            o.rotation.z=.082+.17*rand()
+            const t=a+1.57*k,L=Math.min(y-.36,.79+rand()*1.68)
+            const tint=pick([fern,grass,fern]),turn=rand()*.34-.17
+            for(let n=0;n<2;n++){
+              const angle=t+.72*n,h=L*(n?.67:1)
+              mesh(game.geo.catkin22,tint,tip.x+.67*cos(angle),y+.29-h*.5,tip.z+.52*sin(angle),.43,h,.46,turn,-angle)
+            }
+            if(!k)mesh(leaf,grass,tip.x+.76*u,y+.19-L*.52,tip.z+.68*v,1.09,L*1.16,1.09,turn,-a)
           }
         }
-        dab(grass,0,3.69,.47,2.97,1.04,2.76)
-        dab(sun,-.21,3.99,.29,2.34,.71,2.17)
       })
       game.batch(g)
       g.position.set(x,0,z)
       g.rotation.y=yaw
       g.scale.setScalar(scale)
-      game.towers16.push({g,x,z,h:4.56*scale})
+      game.towers16.push({g,x,z,h:5.19*scale})
     }
     function reeds(x,z){
-      for(let k=-2;k<=2;k++){
-        const h=.49+rand()*.69
-        dab(k%2?fern:grass,x+k*.14,h*.45-.16,z+.11*cos(k*3),.122,h,.096,-.2*k)
-        if(!k)dab(straw,x,h-.15,z+.11,.127,.35,.12,.08)
-      }
+      const k=Math.round((x+z*17)*50)
+      game.reed22(x,z,.76+.31*rand(),k)
+      for(let i=0;i<4;i++)rand()
     }
     function lotus(x,z){
-      for(let j=0;j<11;j++){
-        const a=j*2.4,r=.53*Math.sqrt(j)
-        const u=x+r*cos(a),v=z+r*.78*sin(a)
-        const w=.66+rand()*.61
-        dab(pick([dark,fern,0x539451]),u,-.209+.022*sin(j),v,w,.095,w*.8,.071,a)
-        if(j===0||j===7){
-          for(let k=0;k<6;k++){
-            const q=PI*k/3
-            dab(k%2?0xffb5bf:0xffecdc,u+.134*cos(q),-.022,v+.134*sin(q),.17,.355,.15,-.84,-q)
-          }
-          dab(0xf2be4f,u,.067,v,.166,.152,.166)
-        }
+      if(x===23&&z===-36){
+        // Two local colonies frame the casting channel, with the tallest
+        // stems behind the rod's reach. Avoid concentric rings around flowers.
+        for(const [u,v,r,i] of [
+          [22.04,-36.29,1.03,4],[22.63,-36.8,.76,3],[22.11,-37.34,1.06,2],
+          [22.82,-37.47,.82,1],[23.41,-37.08,.93,4],[23.15,-36.47,.8,0],
+          [22.5,-35.84,.95,3],[21.99,-35.07,.78,5],[21.44,-36.6,1.06,1],
+          [23.42,-37.85,.9,2],[22.77,-38.15,1.03,5],[21.97,-38,1.07,3],
+          [23.98,-37.52,.54,0],[23.78,-36.56,.49,1],[21.64,-35.76,.84,5],
+          [25.57,-36.7,1.09,1],[26.23,-36.92,.73,3],[26.71,-36.69,.91,2],
+          [26.75,-35.86,1.18,4],[26.71,-37.36,1.3,1],[25.58,-37.48,.79,2]
+        ])game.lotus22(u,v,r,i)
+        game.bloom22(22.94,-37.06,1.07,0)
+        game.bloom22(21.11,-35.27,.84,1)
+        game.bloom22(26,-36.72,.9,2)
+        game.bud22(22.43,-36.73,.95,2)
+        game.bud22(23.58,-36.31,.61,1)
+        for(let i=0;i<22;i++)rand()
+        return
       }
+      const id=Math.round(Math.abs(17*x+z*9))
+      for(let j=0;j<11;j++){
+        const a=j*2.4,r=.49*Math.sqrt(j),u=x+r*cos(a),v=z+r*.8*sin(a)
+        game.lotus22(u,v,.61+rand()*.47,id+j)
+        rand()
+        if(j===0||j===7)game.bloom22(u+.14,v-.18,j?.59:.79,id+j)
+      }
+      game.bud22(x+.35,z+.36,.67,id)
     }
     // Follow the exposed edges only. The central path and boat basin retain
     // their original bounds. All low plants use the district's spatial batches.
@@ -99,10 +117,17 @@ export function registerBanks(game){
         const [u,v]=spot(reach*.42)
         dab(i%3?grass:fern,u,-.195,v,3.95,.68,reach*1.48+.43,0,angle)
         const [a,b]=spot(reach*.82)
-        dab(pick([0x84877b,0x9d988a,0xb9b39f]),a,-.11,b,1.15+rand(),.46+rand()*.27,.74+rand()*.48,0,angle+.35*rand())
+        dab(pick([0x84877b,0x9d988a,0xb9b39f]),a,z===-39&&x<26?-.28:-.11,b,1.15+rand(),.46+rand()*.27,.74+rand()*.48,0,angle+.35*rand())
         const [m,n]=spot(reach+.54)
-        dab(i%2?0x75bcb2:0x8cc8bc,m,-.235,n,1.65,.024,.178,0,angle)
-        if(i%4===1)reeds(m,n)
+        // Shore reflections are provided by the water material.
+        if(i%4===1){
+          if(z===-39&&x<25){
+            game.reed22(21.91,-37.39,.82,48)
+            game.reed22(21.64,-37.78,.95,56)
+            game.reed22(25.73,-37.54,.69,37)
+            for(let j=0;j<5;j++)rand()
+          }else reeds(m,n)
+        }
         if(i%3!==1){
           const [p,t]=spot(reach*.46,.59)
           dab(fern,p,.111,t,1.34,.62,.96,0,angle)
