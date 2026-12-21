@@ -116,7 +116,7 @@ export function registerCoreBoot(game) {
     game.bind13();
     game.run.disabled = false;
     game.$('#load').remove();
-    if(!game.profile19)game.speak(game.purse.check.Lion && Date.now() - game.purse.check.Lion >= 604800000 ? 'Lion 该去北区复查啦' : game.purse.check['来喜'] && Date.now() - game.purse.check['来喜'] >= 604800000 ? '来喜该去北区复查啦' : '点「安排活动」，看看今天去哪里玩。', 5);
+    if(!game.profile19)game.speak(game.purse.check.Lion && Date.now() - game.purse.check.Lion >= 604800000 ? 'Lion 该去北区复查啦' : game.purse.check['来喜'] && Date.now() - game.purse.check['来喜'] >= 604800000 ? '来喜该去北区复查啦' : game.quest21().step===0?'爸爸换好池水啦，去柳堤钓一尾鱼吧！':'点「家里的心愿」，看看下一件事。', 5);
     if (['#summer','#soft-summer'].includes(location.hash))game.summerWalk()
     game.initForecast()
     const demo=location.hash.replace('#soft-','#')
@@ -127,7 +127,10 @@ export function registerCoreBoot(game) {
     }
     if(demo==='#shops'){game.jumpTo('mall');game.cat.position.set(-4.4,.08,-11.4);game.focus.set(-4.4,1,-14);game.tilt=.66;game.preferredView()}
     if (["#mall","#soft-mall"].includes(location.hash))game.jumpTo("mall")
-    if (["#fish","#soft-fish"].includes(location.hash)) {game.jumpTo("lake");game.quick13("fish",true)}
+    if(demo==='#fish')game.firstCast21()
+    if(demo==='#pond21')game.afterStart9=()=>game.pondView21()
+    if(demo==='#spots21')game.afterStart9=game.spots21
+    if(demo==='#bridge21')game.go(4,13,-44)
     if(demo==='#market'){game.summerDay=true;game.go(4,-11.85,9.15);game.rot=-.53;game.tilt=.56;game.zoom=.94;game.preferredView()}
     if(demo==='#quay'||demo==='#album'){game.go(4,23,-46);game.afterStart9=demo==='#album'?game.lakeStory13:game.quayIndex13}
     if(/^#quay[0-5]$/.test(demo))game.openQuayDemo13(+demo.slice(-1))

@@ -105,7 +105,12 @@ export function registerPortals(game) {
     const visit=game.$('#knock7')
     visit.hidden=true
     if(level===4&&!hide&&!game.wide11){
-      game.quayNearby13(visit)
+      const shore=!game.moving.length&&!game.walk&&!game.tourCode19&&game.bank21?.()
+      if(shore){
+        visit.hidden=false
+        visit.textContent='在这里钓 · '+shore.name
+        visit.onclick=()=>game.startFishing20()
+      }else game.quayNearby13(visit)
       const house=game.homes16.find(([n,x,z])=>Math.abs(game.cat.position.x-x)<3.85&&(n===24?Math.abs(game.cat.position.z-z)<6.4:Math.abs(game.cat.position.z-z-4.4)<1.8))
       if(house){
         visit.hidden=false;visit.textContent=house[0]+' 幢 · 敲门'

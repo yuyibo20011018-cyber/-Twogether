@@ -114,7 +114,7 @@ export function registerCatch20(game) {
     next[index]=fish
     return commit({tank20:next}) ? message : failed
   }
-  Object.assign(game,{pond20,recordCatch20,grown20,weigh20,
+  Object.assign(game,{pond20,recordCatch20,grown20,weigh20,inspectCatch21:inspect,commitCatch21:commit,cleanName21:nickname,
     moveFish20:id=>change(id,'move'), feedFish20:id=>change(id,'feed'),
     nameFish20:(id,text)=>change(id,'name',text)})
 }

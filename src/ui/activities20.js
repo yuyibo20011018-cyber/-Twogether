@@ -7,13 +7,15 @@ export function registerActivities20(game) {
   game.startFishing20=spot=>{
     if(game.tourCode19||game.E13.running||game.mischiefActive20||game.playing9)return
     game.resetKeys()
-    const selected=Number.isInteger(spot)?spot:game.data.spot10
-    game.goFishing10(game.fishSpots10[selected]?selected:0)
+    if(Number.isInteger(spot))return game.firstCast21(game.banks21.find(b=>b.spot===spot))
+    const bank=game.bank21()
+    if(bank)return game.castHere21(bank)
+    return game.firstCast21()
   }
   // Only quick manual sessions get a recap. Never interrupt an activity queue.
   game.fishingRecap20=p=>{
-    if(p?.type!=='fish'||!p.manual||!p.caught||document.body?.nodeType!==1)return
-    const catches=game.pond20().records.filter(f=>f.manual).slice(0,p.caught)
+    if(p?.skipReceipt21||p?.type!=='fish'||!p.manual||!p.caught||document.body?.nodeType!==1)return
+    const catches=p.catches21||[]
     if(catches.length)receipt=catches
   }
   function openReceipt(){
@@ -21,7 +23,7 @@ export function registerActivities20(game) {
     receipt=null
     const fish=items.reduce((a,b)=>a.grams>=b.grams?a:b)
     game.show('今天带什么回家？','这趟钓到 '+items.length+' 尾，最重的是'+fish.name+'。\n'+game.fishSpots10[fish.spot]+' · '+fish.cm+' 厘米 · '+fish.grams+' 克',[
-      ['带去鱼缸',()=>game.aquarium20(fish.id)],['和好友比鱼',()=>game.compare20()],['再钓一轮',game.startFishing20],['收进鱼篓',()=>{}]
+      ['送进庭院鱼塘',()=>game.pondView21(fish.id)],['带去鱼缸',()=>game.aquarium20(fish.id)],['和好友比鱼',()=>game.compare20('',fish.id)],['再钓一轮',game.startFishing20],['收进鱼篓',()=>{}]
     ])
     const picture=document.createElement('div')
     picture.innerHTML=game.aquaticArt10(fish.name)
@@ -35,6 +37,8 @@ export function registerActivities20(game) {
     dock.setAttribute('aria-label','垂钓与捣蛋')
     const options=[
       ['钓鱼',game.startFishing20,'<path d="M4 25L18 5Q24 1 26 8V18" fill="none"/><path d="M26 12q-5 4 0 10q5-6 0-10" fill="#f87d42"/><circle cx="10" cy="20" r="3" fill="#ffbf50"/><path d="M14 26q3-3 7 0t7 0" fill="none"/>'],
+      ['钓位',()=>game.spots21(),'<path d="M4 10L12 6L21 10L28 6V23L21 26L11 23L4 26Z" fill="#93d9c6"/><path d="M11 7V23M21 10V26"/><path d="M17 18Q5 4 17 3Q29 4 17 18Z" fill="#fe9c6d"/><circle cx="17" cy="9" r="2" fill="white"/>'],
+      ['鱼塘',()=>game.pondView21(),'<ellipse cx="16" cy="19" rx="14" ry="8" fill="#8ad5dc"/><path fill="#68b978" d="M17 19C-5 28 0 6 16 14L9 17Z"/><path fill="#ffa49b" d="M20 18Q12 17 11 9L16 11L20 4L24 11L29 9Q28 18 20 18Z"/>'],
       ['鱼缸',()=>game.aquarium20(),'<path d="M7 6H25Q34 18 23 26H9Q-2 18 7 6Z" fill="#ace8eb"/><path d="M6 6H26M4 12q5-2 12 0t12 0" fill="none"/><path d="M8 18q6-7 12 0l4-3v6l-4-3q-6 7-12 0" fill="#fa9b56"/>'],
       ['比鱼',()=>game.compare20(),'<path d="M8 8H3Q3 16 12 16M24 8H29Q29 16 20 16M16 20V26M10 27H22" fill="none"/><path d="M8 5H24V12a8 8 0 0 1-16 0Z" fill="#ffcc55"/><path d="M16 7l2 4 4 1-4 1-2 4-2-4-4-1 4-1Z" stroke="none" fill="#fffce0"/>'],
       ['拆家',()=>game.mischief20(),'<g fill="#fa9b71"><ellipse cx="6" cy="14" rx="3" ry="4"/><ellipse cx="12" cy="8" rx="3" ry="4"/><ellipse cx="20" cy="8" rx="3" ry="4"/><ellipse cx="26" cy="14" rx="3" ry="4"/><path d="M7 22Q16 6 25 22Q27 29 16 26Q5 29 7 22"/></g>']
@@ -51,7 +55,7 @@ export function registerActivities20(game) {
   game.activitiesTick20=()=>{
     if(document.body?.nodeType!==1||game.tourCode19)return
     if(!dock)mount()
-    const hide=!(game.level===4||game.level===1||game.shop7==='cottage19')||!!away()
+    const hide=!(game.level===4||game.level===0||game.level===1||game.shop7==='cottage19')||!!away()
     if(dock.hidden!==hide)dock.hidden=hide
     if(!hide&&receipt)openReceipt()
   }

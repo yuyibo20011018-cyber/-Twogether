@@ -229,6 +229,7 @@ export function registerAquarium20(game){
         form.onsubmit=e=>{e.preventDefault();render(f.id,game.nameFish20(f.id,field.value))}
         field.focus()
       })
+      button(footer,'庭院鱼塘',exit(()=>game.pondView21(f.id)))
       button(footer,'去钓鱼',exit(()=>game.startFishing20()))
       notice.textContent=message||(inside?'每尾鱼每分钟可喂一次，成长不改变比赛成绩。':'放进鱼缸后可以喂养，长大后仍保留原始纪录。')
     }

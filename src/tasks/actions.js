@@ -53,7 +53,7 @@ export function registerTasksActions(game) {
     let now = performance.now(),
       delta = Math.min(2, Math.max(0, (now - game.E13.lastWall) / 1000));
     game.E13.lastWall = now;
-    if (game.E13.paused || game.dialog.open || document.hidden) {
+    if (game.E13.paused || game.dialog.open || game.trophyOpen21 || document.hidden) {
       if (game.E13.props?.type === 'tennis') game.rally14(game.E13.props, 0);
       return;
     }
@@ -72,6 +72,8 @@ export function registerTasksActions(game) {
       let p = game.E13.props;
       game.E13.elapsed += p?.type === 'district' || p?.type === 'fish' || p?.type === 'tennis' || p?.type === 'shop' ? Math.min(dt, .33) : delta;
       if (p?.type === 'fish') {
+        // Explicit shore outings end when the player puts down the rod.
+        if(p.manual && p.bank21 && q.instant10)game.E13.elapsed=0;
         game.fishTick13(p);
       }
       if (p?.type === 'tennis') game.rally14(p, delta);

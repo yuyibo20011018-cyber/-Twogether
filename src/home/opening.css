@@ -50,3 +50,4 @@
  .nest{display:block}.viewRoom svg{max-height:23vh}.viewRoom{padding:12px 2%}.viewRoom h2{font-size:16px}
  .moving form{padding:16px}.moving h2{font-size:19px}.moving button{min-height:38px;padding:7px 11px}
 }
+.twoDoors{display:flex;gap:8px}.twoDoors button{flex:auto;font-size:clamp(13px,min(1.34vw,2.4vh),18px);white-space:nowrap}

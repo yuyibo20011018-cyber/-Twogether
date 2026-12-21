@@ -11,7 +11,7 @@ export function registerCoreFrame(game) {
     if (game.bench && game.dialog.open) game.finishBench("请关闭弹窗后重新测试。");
     let dt = Math.min(.33, (time - game.last) / 1000);
     game.last = time;game.dt8=dt;
-    if (game.dialog.open || game.playing9 && game.paused9 || game.E13.paused) dt = 0;
+    if (game.dialog.open || game.playing9 && game.paused9 || game.E13.paused || game.trophyOpen21) dt = 0;
     if(game.compareOpen20){game.resetTiming();return requestAnimationFrame(tick)}
     game.clock += dt;
     game.smart16.tick(dt);
@@ -140,9 +140,14 @@ export function registerCoreFrame(game) {
       for (let sign of Object.values(game.signs17)) sign.hidden = true;
       game.r.render(stage.room, game.cam);
     } else {
-      game.cull16();
-      if (game.level === 4) {game.updateRegions();game.inkFrame()}
-      game.groundWeather();game.renderHomeHD(time);
+      const restoreBank = game.bankView21(stage);
+      try {
+        game.cull16();
+        if (game.level === 4) {game.updateRegions();game.inkFrame()}
+        game.groundWeather();game.renderHomeHD(time);
+      } finally {
+        restoreBank?.();
+      }
     }
     if (game.firstFrame) {
       game.firstFrame = false;

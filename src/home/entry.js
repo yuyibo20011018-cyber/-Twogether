@@ -74,7 +74,7 @@ function home18(){
     const extra=primary==='world'?b('lion',paw+'去找 Lion'):primary==='lion'?b(p?'home':'new',house+(p?'我的小屋':'布置我的小屋')):''
     page(`<section class="porch">
       <div class="logo"><h1>${[...'Twogether'].map((c,i)=>'<span style="transform:rotate('+[-6,4,-4,3,-2,5,-5,3,7][i]+'deg)">'+c+'</span>').join('')}</h1><b>Lion 的小家</b></div>
-      <div class="choices">${b(primary,(primary==='lion'?paw:house)+(primary==='world'?'继续回家':primary==='lion'?'和 Lion 玩':'进入小屋'),'play')}${extra}</div>
+      <div class="choices">${primary==='lion'?b('firstcast',paw+'跟 Lion 去钓鱼','play')+'<div class="twoDoors">'+b('lion','回 29 幢')+extra+'</div>':b(primary,house+(primary==='world'?'继续回家':'进入小屋'),'play')+extra}</div>
       <button class="petLion" aria-label="摸摸 Lion"></button>
       <nav>${b('homes','小屋管理')}${b(p?'friends':'open',p?'好友与来信':'收邀请')}</nav>
       ${volatile?'<strong style="position:absolute;bottom:0;background:white">临时模式，请导出备份。</strong>':''}
@@ -287,6 +287,7 @@ function home18(){
       location.hash='tour19-'+code
       location.reload()
     },
+    firstcast:()=>{location.hash='fish';location.reload()},
     lion:()=>{location.hash='lion';location.reload()},
     world:()=>{
       if(!p||volatile)throw Error('请先备份小屋，恢复本机存档后再进入。')

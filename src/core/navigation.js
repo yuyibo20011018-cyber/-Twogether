@@ -67,6 +67,7 @@ export function registerCoreNavigation(game) {
     }
     if(l===0||l===4)game.parkedCar11()
     game.batch(game.world, l === 4);
+    if(l===0)game.buildPond21?.()
     if(l===1||l===7&&game.shop7==="cottage19")game.buildTank20?.()
     if (game.data.tidy === game.day()) game.crumbs.forEach(o => o.visible = false);
     if (l === 4) game.hideLabels = true;

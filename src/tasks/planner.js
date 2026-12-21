@@ -7,7 +7,7 @@ export function registerTasksPlanner(game) {
     p.hidden = !game.E13.running;
     if (game.E13.running && j) {
       game.$('#activityName13').textContent = j.name + (!q.instant10 && game.E13.queue.length > 1 ? ' · 待办 ' + (game.E13.queue.length - 1) : '');
-      game.$('#activityInfo13').textContent = (game.E13.paused ? '已暂停 · ' : game.E13.stage === 'travel' ? '正在前往 · ' : '') + (game.E13.summary || '') + (game.E13.stage === 'action' ? '  ' + game.time13(q.seconds - game.E13.elapsed) : '');
+      game.$('#activityInfo13').textContent = (game.E13.paused ? '已暂停 · ' : game.E13.stage === 'travel' ? '正在前往 · ' : '') + (game.E13.summary || '') + (game.E13.stage === 'action' && !game.E13.props?.bank21 ? '  ' + game.time13(q.seconds - game.E13.elapsed) : '');
       game.$('#stop13').textContent = q.id==='fish'&&q.manual?'收竿':'结束';
       game.$('#pause13').textContent = game.E13.paused ? '继续' : '暂停';
     }
@@ -455,6 +455,7 @@ export function registerTasksPlanner(game) {
       return;
     }
     let start = () => game.beginAction13(q.id);
+    if(q.id==='fish' && q.instant10 && q.manual && game.startBank21?.(start)){update13();return}
     if (q.id === 'ball' || q.id === 'dad' || q.id === 'mom') toHome13(() => move13(-1.3, 1.8, start));else if (q.id === 'garden') game.garden14(start);else if (q.id === 'nap') toHome13(() => move13(-3.29, 3.45, start));else if (q.id === 'eat') toHome13(() => move13(-4.83, .66, start));else if (q.id === 'fish') toOutside13(3.75, -9, start);else if (q.id === 'tennis') toOutside13(-22, -14.8, start);else if (q.id === 'cycle') toOutside13(-4, 11.7, start);else if (q.id === 'shop') toOutside13(-11, 8.15, start);else toOutside13(2.45, -1.25, start);
     update13();
   }

@@ -128,14 +128,16 @@ export function registerSummer(game){
     const pos=game.cat.position,focus=game.v(pos.x+1.15,1.13,p.z)
     cam.position.copy(focus).add(game.v(17,6,-26))
     cam.lookAt(focus);cam.updateProjectionMatrix();cam.updateMatrixWorld()
-    const key=innerWidth+'x'+innerHeight
+    const key=innerWidth+'x'+innerHeight+'-'+p.manual
     if(stamp!==key){
       const at=game.v(pos.x,.12,p.z).project(cam)
       sky.width=Math.min(2200,Math.round(innerWidth*Math.min(devicePixelRatio,1.5)))
       sky.height=Math.round(sky.width/ratio)
-      paint(sky,(1+at.x)/2,(1-at.y)/2)
+      if(!p.manual||!game.paintShore21)paint(sky,(1+at.x)/2,(1-at.y)/2)
       stamp=key
     }
+    if(p.manual)game.paintShore21?.(p,sky,cam)
+    if(p.trophyOpen21 && game.renderTrophy21?.(p,room,cam,ratio))return
     const all=[game.petObj10||game.cat,...p.remove].filter(o=>o.parent)
     const parents=all.map(o=>o.parent)
     try{

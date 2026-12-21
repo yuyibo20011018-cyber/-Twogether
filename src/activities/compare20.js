@@ -90,7 +90,7 @@ export function registerCompare20(game) {
     game.compareOpen20=false
     d.close();d.remove()
   }
-  game.compare20=(raw='')=>{
+  game.compare20=(raw='',initialId)=>{
     game.closeAquarium20?.()
     game.closeCompare20()
     if(game.dialog?.open)game.dialog.close()
@@ -234,7 +234,10 @@ export function registerCompare20(game) {
     })
     select.onchange=()=>{hideShare();update()}
     nick.oninput=hideShare
-    choose()
+    if(own.some(f=>f.id===initialId)){
+      select.value=initialId
+      update()
+    }else choose()
     async function copy(asLink){
       hideShare()
       try{

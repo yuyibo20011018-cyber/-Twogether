@@ -382,3 +382,61 @@ body.swat20 #play20,body.mini10 #play20,body.summerView #play20,body.road9 #play
 @media(max-width:520px){
   body.lionDay #play20:not([hidden]){display:grid;grid-template-columns:repeat(2,44px);top:calc(111px + env(safe-area-inset-top));left:max(9px,env(safe-area-inset-left));right:auto}
 }
+/* 金鸡湖钓位与鱼获特写 */
+dialog:has(#banks21){width:min(770px,96vw);padding:clamp(11px,2.5vw,26px);background:#fff7df;max-height:94dvh}
+dialog:has(#banks21) #close{z-index:2}
+#banks21{color:#164c46;text-align:left;font-family:system-ui,sans-serif}
+#banks21 header{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding-right:26px}
+#banks21 strong{font-size:clamp(18px,2.4vw,24px)}
+#banks21 p{font-size:14px;color:#715c42;font-weight:550;margin:10px 0 14px}
+#banks21 main{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#banks21 button{margin:0;box-shadow:none;padding:8px;background:#e3f1cf;border-radius:19px;line-height:1.5;min-width:0}
+#banks21 button.shoal1{background:#ffdeb4}
+#banks21 button.shoal2{background:#cce9ec}
+#banks21 button:hover{box-shadow:0 0 0 3px #db8037}
+#banks21 main b,#banks21 main small{display:block}
+#banks21 main b{font-size:17px}#banks21 small{font-size:13px}
+#banks21 main span{display:block;height:clamp(40px,9vh,90px)}
+#banks21 svg{width:100%;height:100%}
+#banks21 footer{display:flex;gap:6px;margin-top:14px}
+#banks21 footer button{background:#19665c;color:#fff7d4;flex:auto;min-height:44px;font-size:14px}
+@media(max-width:590px){
+ #banks21 main{grid-template-columns:1fr 1fr;gap:6px}
+ #banks21 main span{height:clamp(33px,7.2vh,62px)}
+ #banks21 small,#banks21 footer button{font-size:12px}#banks21 main b{font-size:15px}
+ #banks21 main button{padding:4px}
+}
+body.trophy21 :is(#activity13,#fishControls,#fishView,#say){display:none!important}
+canvas.prizeLake21{
+ --tint21:#157d85;
+ background:radial-gradient(ellipse at 50% 44%,#fffbdb 0%,#83f0deaa 18%,#95fffc00 53%),
+ repeating-conic-gradient(from 20deg at 50% 44%,#cee49900 0deg,#ffffd314 2deg,#dcffde00 7deg,#fff0 15deg),
+ linear-gradient(#132f44,var(--tint21) 45%,#072936 93%)!important}
+canvas.prizeLake21[data-grade21="1"]{--tint21:#536c9d}
+canvas.prizeLake21[data-grade21="2"]{--tint21:#ab7338}
+#trophy21{position:fixed;inset:0;z-index:210;color:#fffade;text-shadow:0 2px 9px #0d393088;text-align:center;font:700 16px/1.35 system-ui,sans-serif;touch-action:none;overflow:hidden}
+#trophy21 header,#trophy21 footer{position:absolute;left:0;width:100%;z-index:1;pointer-events:none}
+#trophy21 header{top:max(5vh,env(safe-area-inset-top))}
+#trophy21 small{color:#fbe4ad;letter-spacing:.1em;font-size:clamp(12px,2vh,19px)}
+#trophy21 h2{font-size:clamp(29px,min(9vw,7vh),72px);letter-spacing:.07em;margin:3px auto}
+#trophy21 .turn21{position:absolute;inset:0;cursor:grab}
+#trophy21 .turn21:active{cursor:grabbing}
+#trophy21 footer{bottom:max(5vh,env(safe-area-inset-bottom));padding:0 9px}
+#trophy21 span{font-size:clamp(23px,min(7vw,5vh),48px);font-variant-numeric:tabular-nums;color:#ffdf8b}
+#trophy21 p{margin:7px auto 3vh;font-size:clamp(13px,2.1vh,21px);line-height:1.45}
+#trophy21 nav{display:flex;justify-content:center;gap:clamp(5px,1vw,14px);pointer-events:auto}
+#trophy21 button{padding:10px clamp(10px,2.4vw,32px);min-height:44px;font-size:clamp(13px,2.25vh,22px);color:#06434b;background:#fff8df;box-shadow:0 4px 0 #b7b299;border-radius:24px}
+#trophy21 button:first-child{background:#ffcc6a;box-shadow:0 4px 0 #c98839;color:#54300b}
+#trophy21 button:last-child{background:#ffffff1e;color:white;box-shadow:none;border:1px solid #fff6}
+#trophy21 button:focus-visible{outline:3px solid white;outline-offset:4px}
+@media(max-height:480px){
+ #trophy21 header{top:max(2vh,env(safe-area-inset-top))}
+ #trophy21 h2{margin:0;font-size:23px}
+ #trophy21 footer{bottom:max(3vh,env(safe-area-inset-bottom))}
+ #trophy21 p{margin:0 0 6px;font-size:12px}
+ #trophy21 span{font-size:19px}
+ #trophy21 button{min-height:34px;padding:5px 14px}
+}
+body.trophy21 #skyFX{display:none!important}
+#trophy21 .story21{color:#bcfbe6;letter-spacing:.06em;font-size:clamp(12px,2vh,18px);margin-bottom:1vh}
+@media(max-height:550px){#trophy21 .story21{display:none}}

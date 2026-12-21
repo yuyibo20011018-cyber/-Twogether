@@ -417,8 +417,10 @@ export function registerWorldGarden(game) {
     pond();
   }
   function pond() {
-    game.box(0x7caaa7, 14.42, .051, -2.08, 5.02, .195, 4.11, .093);
-    game.box([0x59bdc6, 0x379fba, 0x79a798, 0x95c1cf][game.season], 14.42, .173, -2.08, 4.66, .123, 3.78, .061);
+    // Widen the shallows inside the original blocked area, including its
+    // 22 cm margin on each side. The adjacent garden paths stay unchanged.
+    game.box(0x7caaa7, 14.42, .051, -2.08, 5.34, .195, 4.43, .093);
+    game.box([0x59bdc6, 0x379fba, 0x79a798, 0x95c1cf][game.season], 14.42, .173, -2.08, 5.14, .123, 4.23, .061);
     game.block(14.42, -2.08, 5.02, 4.11);
     for (let i = 0; i < 8; i++) {
       let x = 14.39 + 1.83 * Math.cos(i * .56),

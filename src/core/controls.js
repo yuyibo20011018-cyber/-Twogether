@@ -214,6 +214,7 @@ export function registerCoreControls(game) {
         game.keys[k] = true;
       }
       if (k === 'e' && !e.repeat) {
+        if(!game.tourCode19&&game.bank21?.())return game.startFishing20()
         let t = game.targets.filter(t=>t[0].visible).sort((a, b) => dist(a) - dist(b))[0];
         if (t) game.move(t[1], t[2], t[3]);
       }

@@ -16,7 +16,7 @@ export function registerDayView(game){
   #dayView .wish .flip{font-size:12px;color:#98602f;letter-spacing:1px}
   #dayView .wish .visit{font-size:15px}
   #dayView .visit b{font:inherit;font-weight:700;white-space:nowrap}
-  #dayView .visit i{font-style:normal;background:#307460;color:#fffbe4;font-size:16px;border-radius:50%;width:28px;text-align:center;line-height:28px}
+  #dayView .visit i{font-style:normal;background:#307460;color:#fffbe4;font-size:16px;border-radius:50%;width:28px;justify-content:center;flex:none;text-align:center;line-height:28px}
   #dayView .wish small{display:block;font-size:12px;color:#62776a;margin-top:4px}
   #dayView .morning strong{font-size:19px;font-variant-numeric:tabular-nums}
   #dayView .sun{color:#c87326;font-size:22px;line-height:1}
@@ -65,6 +65,17 @@ export function registerDayView(game){
     #dayView .wish .visit{min-height:43px}
   }
   `
+  function wishes(){
+    const q=game.quest21(), jobs=game.jobs17()
+    const waiting=game.purse.fish?.some?.(f=>f?.manual&&!q.species.includes(f.kind))
+    const job={
+      title:['带一尾鱼回家','鱼塘的三位邻居','六种鱼的小画板','金鸡湖水族图鉴'][q.step],
+      hint:q.short,who:['爸爸','妈妈','小波','Lion'][q.step],needs:[],
+      fishing: (q.step?q.species.length+'/'+q.target+' 种':'手钓 1 尾')+(waiting?' · 去入塘':q.reward?' · +'+q.reward+' 金币':' · 去钓鱼'),
+      go:()=>waiting?game.pondView21(game.pond20().bag.find(f=>f.manual&&!q.species.includes(f.kind))?.id):q.step?game.spots21():game.firstCast21()
+    }
+    return [job,...jobs]
+  }
   function mount(){
     root=document.createElement('div')
     root.id='dayView'
@@ -82,8 +93,8 @@ export function registerDayView(game){
     el('#loc').onclick=()=>game.$('#destinations').click()
     el('#cash').onclick=()=>game.town19()
     el('#packDay').onclick=()=>game.bag()
-    el('.flip').onclick=()=>{focus=(focus+1)%4;refresh()}
-    el('.visit').onclick=()=>game.jobs17()[focus].go()
+    el('.flip').onclick=()=>{focus=(focus+1)%wishes().length;refresh()}
+    el('.visit').onclick=()=>wishes()[focus].go()
     el('#classic').onclick=()=>toggle(false)
     el('#backDay').onclick=()=>toggle(true)
     el('#prefsDay').onclick=()=>game.show('小家设置','',[
@@ -93,9 +104,9 @@ export function registerDayView(game){
   }
   function toggle(v){enabled=v;next=0;game.dayViewTick()}
   function refresh(){
-    const s=game.data,j=game.jobs17()[focus],room=game.$('#where').dataset.t||levels[game.level]
+    const s=game.data,list=wishes(),j=list[focus],room=game.$('#where').dataset.t||levels[game.level]
     const time=game.hm(game.nowMin()),season=game.seasons[game.season]
-    const key=[focus,j.done,j.hint,JSON.stringify(j.needs),s.name,s.food,s.water,s.mood,time,room,season,game.purse.cash,game.phase].join('|')
+    const key=[focus,j.done,j.hint,j.fishing,JSON.stringify(j.needs),s.name,s.food,s.water,s.mood,time,room,season,game.purse.cash,game.phase].join('|')
     if(stamp===key)return
     stamp=key
     el('.sun').textContent=game.night?'☾':'☀'
@@ -103,9 +114,9 @@ export function registerDayView(game){
     el('strong').textContent=time
     el('#loc').textContent='29 幢 · '+room.replace(/^\dF\s*/,'').split(' · ')[0]+' ›'
     el('#cash span:last-child').textContent=game.purse.cash
-    el('.flip span:last-child').textContent=(focus+1)+' / 4　›'
+    el('.flip span:last-child').textContent=(focus+1)+' / '+list.length+'　›'
     el('.visit b').textContent=j.title
-    el('.visit small').textContent=j.who+' · '+(j.done?'再去看看':j.needs.map(n=>n.name+' '+n.have+'/'+n.need).join('  '))
+    el('.visit small').textContent=j.who+' · '+(j.fishing||(j.done?'再去看看':j.needs.map(n=>n.name+' '+n.have+'/'+n.need).join('  ')))
     el('.mood b').textContent=s.name
     el('.mood small').textContent=s.water<=35?'想喝水':s.food<=35?'肚子饿了':s.mood<=45?'陪我玩吧':'自在'
     root.querySelectorAll('.meters span').forEach((span,i)=>{

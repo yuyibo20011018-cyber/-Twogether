@@ -1,6 +1,8 @@
 # Twogether · Lion 的小家
 
-**1.2.0 Beta 19 从小家出发**　[进入游戏](https://twogether-lion-play.quickactor2.chatgpt.site/) · [本版更新](docs/TEAM19.md) · [开发指南](docs/DEVELOPMENT.md) · [文档目录](docs/README.md)
+**1.2.0 Beta 21 给鱼塘带回第一尾鱼**　[进入游戏](https://twogether-lion-play.quickactor2.chatgpt.site/) · [本版更新](docs/BETA21.md) · [开发指南](docs/DEVELOPMENT.md) · [文档目录](docs/README.md)
+
+[直接钓第一竿](https://twogether-lion-play.quickactor2.chatgpt.site/#fish) · [选钓位](https://twogether-lion-play.quickactor2.chatgpt.site/#spots21) · [庭院鱼塘](https://twogether-lion-play.quickactor2.chatgpt.site/#pond21) · [好友比鱼](https://twogether-lion-play.quickactor2.chatgpt.site/#compare20)
 
 从白猫首页创建自己的房间，走进 3D 小家、去金鸡湖收集贝壳、邀请朋友异步串门，或在 29 幢照顾 Lion，沿湖走到北岸，或跟家人开车去西郊风铃乐园。在线版沿用原站访问权限。离线试玩可下载根目录的 [index.html](index.html)，用浏览器打开。存档保存在当前浏览器，不同站点之间独立。
 
